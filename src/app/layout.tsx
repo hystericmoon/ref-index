@@ -22,6 +22,13 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://ref-index.vercel.app"),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description,
+  // Hints for AI agents and crawlers: where the machine-readable versions live.
+  alternates: {
+    types: {
+      "text/plain": [{ url: "/llms.txt", title: "Instructions for AI agents" }],
+      "application/json": [{ url: "/showcase.json", title: "Search API" }],
+    },
+  },
   openGraph: { type: "website", siteName: SITE_NAME, title: SITE_NAME, description, url: "/" },
   twitter: { card: "summary_large_image", title: SITE_NAME, description },
 };

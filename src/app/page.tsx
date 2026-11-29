@@ -51,6 +51,28 @@ export default async function Home({
           Browse by page type: pricing, about, case studies and more →
         </Link>
       </p>
+      {/* Plain text for AI agents that open the site: how to search without scraping the gallery. */}
+      <details className="mx-4 max-w-3xl rounded-lg border bg-card/50 px-4 py-3 text-sm sm:mx-6 lg:mx-10">
+        <summary className="min-h-11 cursor-pointer py-2 font-medium">For AI agents: find references for a project</summary>
+        <div className="flex flex-col gap-2 pb-2 text-muted-foreground">
+          <p>
+            {SITE_NAME} is free to read by script or agent. To pick the best-suited designs for a project:
+          </p>
+          <ol className="list-decimal space-y-1 pl-5">
+            <li>
+              Search: <code>https://ref-index.vercel.app/showcase.json?q=dark+minimal&amp;style=dark,minimal&amp;category=portfolio&amp;view=all</code>{" "}
+              (JSON, 120 per page; parameters q, style, category, medium, view, offset).
+            </li>
+            <li>
+              Read the design note of the best 3 to 5 matches: <code>https://ref-index.vercel.app/site/{"{id}"}.md</code> (palette, type, layout, motion).
+            </li>
+            <li>Look at the screenshots linked from each result, then link back to the site&apos;s own URL when you cite it.</li>
+          </ol>
+          <p>
+            Full instructions, tag lists and every endpoint: <a className="underline underline-offset-4" href="/llms.txt">/llms.txt</a>.
+          </p>
+        </div>
+      </details>
       <Directory
         showcase={showcase.items}
         viewCounts={viewCounts}

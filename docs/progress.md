@@ -1017,3 +1017,8 @@ _(ideas and out-of-scope items noted during sessions)_
 - Open: scroll-jacked/WebGL sites still flat after the hero (Noomo, Stone and Style); the 6 hidden homes could be retried with a longer wait; Grids (429) and Union (timeout) still have short notes; notes for the 25 inner-only-recaptured sites were not rewritten; Clipboard API path of Copy as prompt untested; /site/{id}.md is edge-cached up to an hour (clear-cache.ts does not clear it).
 - Lessons: node cannot spawn node_modules/.bin/supabase directly on Windows (run it from bash and read the output file); new image paths are needed for any changed capture (Pages caches a year); a command with several heredocs plus node -e quoting can fail to parse as a whole, so write scripts to files.
 - Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
+
+### Agent discoverability (2026-11-29)
+- Shipped: homepage "For AI agents" details block (3-step recipe), head alternate links to /llms.txt and /showcase.json (layout metadata), "Quick start" section at the top of public/llms.txt, and docs/use-openrefs-in-a-project.md (CLAUDE.md snippet for other projects). No new endpoint: /showcase.json already was the search API.
+- Checked: typecheck and build pass; changed files lint clean (lint errors are only in old tmp/ scripts); block and head links confirmed in the served HTML.
+- Next: pending issues in order: 6 hidden homes, Grids/Union notes, 25 inner-only notes, Clipboard test, flat scroll-jacked sites (report options first).

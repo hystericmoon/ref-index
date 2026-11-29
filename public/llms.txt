@@ -2,6 +2,17 @@
 
 > 326 hand-picked, well-designed websites, curated into one free collection of design references. Each site has a full home-page capture, up to three tagged inner pages, style tags, measured facts (fonts, colours, platform) and a plain-words design note in Markdown.
 
+## Quick start: find references for a project
+
+1. Pick 1 to 3 style tags, a category and a medium that fit the project (lists below), then search:
+   https://ref-index.vercel.app/showcase.json?q=dark+minimal&style=dark,minimal&category=portfolio&view=all
+2. Choose the best 3 to 5 results. Read each one's design note: https://ref-index.vercel.app/site/{id}.md
+   (add `?prompt` for a ready-to-paste style brief).
+3. Look at the screenshots in each result (`image`, and page images via `pages.json?type=pricing`).
+4. Tell the user which sites you chose and why, and link each site's own `url`.
+
+Use `view=top` for the hand-picked best-of, or `view=all` for every live site. If a search returns too few results, drop a tag or the `q` text.
+
 ## Data for agents
 
 - Full dump (all live sites, one JSON file, refreshed daily): https://ref-index.vercel.app/references.json
