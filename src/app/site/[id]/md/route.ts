@@ -10,7 +10,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   return new Response(md, {
     headers: {
       "content-type": "text/markdown; charset=utf-8",
-      "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      "cache-control": "public, s-maxage=600, stale-while-revalidate=600",
       "access-control-allow-origin": "*",
     },
   });

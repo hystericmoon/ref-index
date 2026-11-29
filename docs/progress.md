@@ -1069,3 +1069,6 @@ _(ideas and out-of-scope items noted during sessions)_
 - Verdict: good at link inventory on normal multi-page sites; no better than scripts/capture-inner-loose.ts, which already uses the sitemap, looser link rules and clicks on non-link nav items, and weak on JS-only sites. Not adopted for bulk capture; useful for ad-hoc agent browsing and as a pairing of `snapshot -i -u` with sitemap.xml. Possible low-value idea: a /llms.txt line pointing agents at agent-browser (not done, owner's call). Agent-Reach not adopted (login-gated and social platforms, cookie copying, remote install).
 - Open: Grids (browser capture gets 429, curl gets 200; try another day or leave); rewritten notes run 340-400 words (target 330); /site/{id}.md edge cache is not cleared by clear-cache.ts; more inner pages for home-only sites (owner asked, not planned).
 - Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
+
+### Cache fix for /site/{id}.md (2026-11-29)
+- The .md route now sends s-maxage=600, stale-while-revalidate=600 (was 3600 / 86400), so edited notes show within about 10 minutes. clear-cache.ts clears only the in-app tag cache and now prints that the CDN copy is not cleared. Needs a deploy. Typecheck passes; lint has 5 pre-existing require() errors unrelated to this change.

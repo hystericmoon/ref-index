@@ -14,4 +14,5 @@ if (!secret) {
 
 const res = await fetch(`${site}/api/revalidate`, { method: "POST", headers: { authorization: `Bearer ${secret}` } });
 console.log(res.status, await res.text());
+console.log("Note: /site/{id}.md is also cached at the CDN for up to 10 minutes and is not cleared by this call.");
 process.exit(res.ok ? 0 : 1);
