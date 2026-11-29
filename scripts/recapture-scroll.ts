@@ -4,6 +4,8 @@
 // hidden after the first screen so they don't repeat down the page. Same rules as capture-details.ts:
 // only the sites' own pages, bot checks and error pages are skipped, never worked around.
 //
+// Options: --wait <ms> extra wait after load, --step <0-1> wheel distance per stop (screen heights), --dwell <ms> pause after each move,
+// --max-screens <n> for homes. Slow, small steps suit scroll-jacked pages.
 // Run:  node scripts/recapture-scroll.ts --targets tmp/targets.json --out tmp/rescroll/batch-1 --prefix s1 [--workers 6]
 // targets.json: [{ "id": "<item id>", "position": 0, "url": "https://..." }]  (position 0 = home, up to 8 screens;
 // 1-3 = inner page, first two screens). Writes <out>/img/details/<prefix>/<id>/{full|page-N}.webp and results.ndjson.
@@ -24,6 +26,9 @@ const out = arg("out", "tmp/rescroll/batch-1");
 const prefix = arg("prefix", "s1");
 const workers = Number(arg("workers", "6"));
 const extraWait = Number(arg("wait", "0")); // extra ms after load, for loaders and intros
+const step = Number(arg("step", "0.9")); // wheel distance per stop, as a share of the screen height
+const dwell = Number(arg("dwell", "1100")); // ms to wait after each wheel move, for scroll-driven animation
+const maxHome = Number(arg("max-screens", "8"));
 const targets = JSON.parse(readFileSync(arg("targets", "tmp/targets.json"), "utf8")) as Target[];
 
 const BOT_CHECK = /security verification|just a moment|verify you are human|checking your browser|attention required|access denied|captcha/i;
@@ -54,13 +59,13 @@ async function stitched(page: Page, maxScreens: number): Promise<{ png: Buffer; 
   for (let n = 0; n < maxScreens; n++) {
     if (n > 0) {
       const before = await scrollY(page);
-      await page.mouse.wheel(0, VIEW.height * 0.9);
-      await page.waitForTimeout(1100);
+      await page.mouse.wheel(0, VIEW.height * step);
+      await page.waitForTimeout(dwell);
       let y = await scrollY(page);
       if (y === before) {
         // Smooth-scroll libraries and scroll-jacked pages may need another nudge; then call it the end.
-        await page.mouse.wheel(0, VIEW.height * 0.9);
-        await page.waitForTimeout(1100);
+        await page.mouse.wheel(0, VIEW.height * step);
+        await page.waitForTimeout(dwell);
         y = await scrollY(page);
         if (y === before) break;
       }
@@ -91,7 +96,7 @@ async function capture(context: BrowserContext, t: Target) {
   try {
     const failure = await open(page, t.url);
     if (failure) return { id: t.id, position: t.position, ok: false, reason: failure };
-    const shot = await stitched(page, t.position === 0 ? MAX_SCREENS_HOME : MAX_SCREENS_INNER);
+    const shot = await stitched(page, t.position === 0 ? maxHome : MAX_SCREENS_INNER);
     if (!shot) return { id: t.id, position: t.position, ok: false, reason: "no screenshot" };
     const stats = await sharp(shot.png, { limitInputPixels: false }).stats();
     if (stats.channels.slice(0, 3).every((c) => c.stdev < 3)) return { id: t.id, position: t.position, ok: false, reason: "blank screen" };
