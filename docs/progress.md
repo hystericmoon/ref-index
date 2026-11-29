@@ -1096,3 +1096,6 @@ _(ideas and out-of-scope items noted during sessions)_
 - The 4 dead domains from the link inventory (admirhadzic.com, flecto.io, www.flshfrm.com, www.miragefestival.com) are already status hidden; nothing to unlist, nothing changed. The earlier "69 home-only sites" and the inventory covered every item that has a note, hidden ones included (321 listed + 9 hidden), so a few of the 67 were never visible. DNS: flecto.io, flshfrm.com and miragefestival.com do not exist; admirhadzic.com answers SERVFAIL on three resolvers (unreachable either way).
 - lynnschmidt.de (refused by agent-browser, ERR_BLOCKED_BY_CLIENT) and thibaudallie.com (timed out in the inventory) are alive: plain requests return 200. Both stay listed. lynnschmidt.de has no inventory result; a retry could be done if wanted.
 - Open: tag the 2 new inner pages with a page type; Grids (browser gets 429); 104 other notes over 330 words; the .md route change needs a deploy.
+
+### Tagged the 2 new inner pages (2026-11-29)
+- operate.so /sign-up: page_type other, patterns minimal. telescope.fyi /login: page_type other, patterns split-screen, minimal. The page-type list has no form or login type; schema left as it is (a migration adding signup/login types is the alternative, owner's call). Hand-written SQL, verified.
