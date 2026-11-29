@@ -1038,3 +1038,7 @@ _(ideas and out-of-scope items noted during sessions)_
 
 ### Flat scroll-jacked sites: slow scroll tried (2026-11-29)
 - recapture-scroll.ts gained --step, --dwell and --max-screens. Tried Noomo Agency and Stone and Style with --wait 5000 --step 0.35 --dwell 2500 --max-screens 14 (prefix f1, tmp/rescroll/flat). Both are WebGL: the later sections stay flat (Noomo) or black (Stone and Style), and the retakes lost hero content the current images have. Nothing adopted; the current t1 images stay (they already show the hero plus a little more). Conclusion: these sites cannot be captured below the hero with screenshots; accept hero-only.
+
+### Unhid Only (2026-11-29)
+- Only is listed again (listed now 321). Uploaded its retake (img/details/h6/<id>/full.webp, cdn-sync --add tmp/rescroll/only), set details.full/fullHeight 800 and showcase_pages position 0, patched its note (home is a subway-poster photo, not black), cache cleared; /references.json shows 321 items with the new image. The other five (This, IAD Lab, Stripe Press, Martin Laxenaire, Pollen) stay hidden. /site/{id}.md may serve the old note for up to an hour.
+- Left open: Grids (429), and the real Clipboard API path needs one click in a normal browser tab.
