@@ -1058,3 +1058,8 @@ _(ideas and out-of-scope items noted during sessions)_
 - State: real Clipboard API path of Copy as prompt tested on the live site (Lacoste page) in Chrome via Claude in Chrome. After the user allowed Chrome's clipboard-read prompt, the button read "Copied" and readText returned the 3,564-character prompt: the wrapper text, the current design note (CRLF line endings) and the page link. It is not byte-identical to /site/{id}.md by design (that file has front matter). No code changes.
 - Open: Grids still 429 (retry another day, no workarounds); rewritten notes run 340-400 words (target 330); /site/{id}.md edge cache is not cleared by clear-cache.ts.
 - Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
+
+### Resume here (2026-11-29, Grids retried, still blocked)
+- State: single plain probe of grids03.obys.agency returned 200, but the Playwright capture (recapture-scroll.ts, prefix gr, wait 4000, one worker) got status 429, so nothing was captured and nothing changed. Looks like bot or rate-limit protection that treats the browser differently; not worked around. The Grids note stays short.
+- Open: Grids (429 for the browser capture; try again on another day, or leave it); rewritten notes run 340-400 words (target 330); /site/{id}.md edge cache is not cleared by clear-cache.ts.
+- Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
