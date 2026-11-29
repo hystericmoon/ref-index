@@ -1026,3 +1026,7 @@ _(ideas and out-of-scope items noted during sessions)_
 ### Retry of the 6 hidden homes (2026-11-29)
 - Added --wait <ms> to scripts/recapture-scroll.ts (extra wait after load). Retried the six with --wait 12000 (prefix h6, files in tmp/rescroll/hidden6, sheet.png). Nothing adopted, all six stay hidden.
 - Result: Only = good hero but one screen tall (best candidate to unhide); This = good first screen then black; IAD Lab = hero then flat grey; Stripe Press = white band on top then content; Martin Laxenaire = still "LOADING"; Pollen = blank. Owner's call whether to unhide Only (and which others).
+
+### Union and Grids notes (2026-11-29)
+- Union: recaptured (prefix gu, tmp/rescroll/gu): only the hero shows (scroll-driven, flat below), so the image was not adopted. Found it is a documentary film site, not an awards site; rewrote the note from the hero and applied it (designs-sql.ts, tmp/designs/gu), cache cleared.
+- Grids (grids03.obys.agency): still status 429 on retry (rate limit or block; not worked around). Note stays short. Retry later, or leave.
