@@ -1072,3 +1072,7 @@ _(ideas and out-of-scope items noted during sessions)_
 
 ### Cache fix for /site/{id}.md (2026-11-29)
 - The .md route now sends s-maxage=600, stale-while-revalidate=600 (was 3600 / 86400), so edited notes show within about 10 minutes. clear-cache.ts clears only the in-app tag cache and now prints that the CDN copy is not cleared. Needs a deploy. Typecheck passes; lint has 5 pre-existing require() errors unrelated to this change.
+
+### Trimmed the 24 longest notes (2026-11-29)
+- 24 notes over 380 words trimmed by 3 Sonnet subagents (8 each; inputs and outputs in tmp/trim, SQL in tmp/trim/apply.sql made by tmp/trim/make-sql.mjs) and applied by hand-written SQL. Longest was 498, now 381. Checked in code against the originals: every hex value, URL, heading and Facts section is unchanged; two flagged quotes were false alarms. 21 notes landed at 331-350 words, 3 stayed at 366-380 (United Carriers, Content Architecture, July Fund) because going lower dropped observed details. Lacoste and United Carriers were trimmed from the versions rewritten earlier today. In-app cache cleared; /site/{id}.md can lag up to 10 minutes.
+- Still over 330: 128 notes (most between 331 and 380); the other 104 are not trimmed. Owner's call whether it is worth doing.
