@@ -1030,3 +1030,8 @@ _(ideas and out-of-scope items noted during sessions)_
 ### Union and Grids notes (2026-11-29)
 - Union: recaptured (prefix gu, tmp/rescroll/gu): only the hero shows (scroll-driven, flat below), so the image was not adopted. Found it is a documentary film site, not an awards site; rewrote the note from the hero and applied it (designs-sql.ts, tmp/designs/gu), cache cleared.
 - Grids (grids03.obys.agency): still status 429 on retry (rate limit or block; not worked around). Note stays short. Retry later, or leave.
+
+### Notes for the inner-only recaptured sites (2026-11-29)
+- The "25" inner pages are 19 sites. 3 Sonnet subagents compared each live note with the retaken inner pages (inputs and outputs in tmp/designs/inner). Applied 14 rewritten notes (Layout and Facts lines mostly): Designed by Women, EssenInternational, Hello Monday, Only, basement.studio, Metalab, ToyFight, Anuc Home, Pollen, Foudre, Studio Rotate, Studio Ultra, Oui Will, UZIK. 3 were already right (Pryzm, Magnetism, emmitfenn.com). Lacoste Members Experience and United Carriers not applied: the subagent could not tell which image was which page, so their notes stay as before.
+- Rewrites run 340-400 words, above the 330 target (hand-written SQL in tmp/designs/inner/apply.sql, not designs-sql.ts, which would blank home patterns when none are given). Cache cleared.
+- Clipboard test: in the app's browser pane the Clipboard API write is refused (NotAllowedError); the execCommand fallback ran and the "Prompt copied" toast showed. The API success path still needs a click in a normal browser tab.
