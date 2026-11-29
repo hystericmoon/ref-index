@@ -23,6 +23,7 @@ const arg = (n: string, d: string) => {
 const out = arg("out", "tmp/rescroll/batch-1");
 const prefix = arg("prefix", "s1");
 const workers = Number(arg("workers", "6"));
+const extraWait = Number(arg("wait", "0")); // extra ms after load, for loaders and intros
 const targets = JSON.parse(readFileSync(arg("targets", "tmp/targets.json"), "utf8")) as Target[];
 
 const BOT_CHECK = /security verification|just a moment|verify you are human|checking your browser|attention required|access denied|captcha/i;
@@ -33,7 +34,7 @@ const MAX_SCREENS_INNER = 2;
 async function open(page: Page, url: string): Promise<string | null> {
   const response = await page.goto(url, { waitUntil: "load", timeout: 30_000 }).catch((e) => (/Timeout/.test(String(e)) ? null : Promise.reject(e)));
   if (response && response.status() >= 400) return `status ${response.status()}`;
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(2500 + extraWait);
   if ((await hideBanners(page)).length) await page.waitForTimeout(400);
   await waitForScreen(page, 12_000);
   if ((await hideBanners(page)).length) await page.waitForTimeout(400);

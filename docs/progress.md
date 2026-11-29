@@ -1022,3 +1022,7 @@ _(ideas and out-of-scope items noted during sessions)_
 - Shipped: homepage "For AI agents" details block (3-step recipe), head alternate links to /llms.txt and /showcase.json (layout metadata), "Quick start" section at the top of public/llms.txt, and docs/use-openrefs-in-a-project.md (CLAUDE.md snippet for other projects). No new endpoint: /showcase.json already was the search API.
 - Checked: typecheck and build pass; changed files lint clean (lint errors are only in old tmp/ scripts); block and head links confirmed in the served HTML.
 - Next: pending issues in order: 6 hidden homes, Grids/Union notes, 25 inner-only notes, Clipboard test, flat scroll-jacked sites (report options first).
+
+### Retry of the 6 hidden homes (2026-11-29)
+- Added --wait <ms> to scripts/recapture-scroll.ts (extra wait after load). Retried the six with --wait 12000 (prefix h6, files in tmp/rescroll/hidden6, sheet.png). Nothing adopted, all six stay hidden.
+- Result: Only = good hero but one screen tall (best candidate to unhide); This = good first screen then black; IAD Lab = hero then flat grey; Stripe Press = white band on top then content; Martin Laxenaire = still "LOADING"; Pollen = blank. Owner's call whether to unhide Only (and which others).
