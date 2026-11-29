@@ -1099,3 +1099,9 @@ _(ideas and out-of-scope items noted during sessions)_
 
 ### Tagged the 2 new inner pages (2026-11-29)
 - operate.so /sign-up: page_type other, patterns minimal. telescope.fyi /login: page_type other, patterns split-screen, minimal. The page-type list has no form or login type; schema left as it is (a migration adding signup/login types is the alternative, owner's call). Hand-written SQL, verified.
+
+### Trimmed the 36 notes still over 350 words (2026-11-29)
+- 36 listed notes (351-384 words) trimmed by 3 Sonnet subagents (inputs and outputs in tmp/trim2, checked in code by tmp/trim2/verify.mjs, SQL tmp/trim2/apply.sql) and applied by hand-written SQL. Checks against the originals: every hex value, URL, heading, Facts section, quoted text and measurement preserved; the operate.so sign-up and telescope.fyi login sentences kept. 35 notes now at 350 words or fewer (a plain whitespace split; the DB word count adds one for the trailing newline, so it shows 7 as over 350). United Carriers stays at 377: the rest is concrete detail. I restored "face" in its "bold display face" (a trimmer clipped it). A few whole sentences were dropped where the Palette, Layout or Facts section already said them (for example basement.studio's "Page types captured" line, Telescope's "The headline is quiet, not bold.").
+- Now listed notes: 321, of which 120 sit at 331-350 (treated as meeting the ~330 target), 1 above 350 (United Carriers). Cache cleared; /site/{id}.md can lag up to 10 minutes.
+- Deploy check: the .md cache commit (271027f) and the latest commit both show a successful Vercel deployment (GitHub commit status). The live headers hide s-maxage, so the new value itself was not read.
+- Open: Grids (browser capture gets 429; plain requests 200; not retried, no workarounds); optionally a migration adding signup/login page types (currently tagged other).
