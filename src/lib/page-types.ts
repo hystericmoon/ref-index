@@ -21,6 +21,8 @@ export const PAGE_TYPES = [
   { id: "event", label: "Event" },
   { id: "gallery", label: "Gallery" },
   { id: "collection", label: "Collection" },
+  { id: "signup", label: "Sign up" },
+  { id: "login", label: "Log in" },
   { id: "other", label: "Other" },
 ] as const;
 

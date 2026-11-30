@@ -18,4 +18,7 @@ mkdir -p tmp
   # in step with the database. Each capture batch is
   # already uploaded; this run drops images the site no longer uses.
   node scripts/cdn-sync.ts
+  # Promotes a few more hidden websites to the public list (lighter tier, no tokens). Pause or change the
+  # caps in scripts/promote.config.json; each night is tagged unhide_batch = <date>-nightly.
+  node scripts/promote-nightly.mjs
 } >> tmp/daily-captures.log 2>&1

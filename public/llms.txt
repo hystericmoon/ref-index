@@ -49,7 +49,7 @@ Tags were assigned by looking at screenshots, so they are good for filtering but
 
 ## Page types and patterns
 
-- Page types: home, about, work-index, case-study, pricing, features, services, shop, product-detail, blog-index, article, team, careers, contact, menu, event, gallery, collection, other
+- Page types: home, about, work-index, case-study, pricing, features, services, shop, product-detail, blog-index, article, team, careers, contact, menu, event, gallery, collection, signup, login, other
 - Patterns (0-3 per page, home pages included): hero-video, big-type, grid, horizontal-scroll, sticky-nav, split-screen, marquee, full-bleed-image, carousel, editorial-layout, dark-mode, illustration, 3d-webgl, minimal
 
 Page types and patterns were assigned by looking at screenshots, so expect a few misfiles. The design notes are first-pass: written from screenshots plus the measured facts, so a few details (especially colours read by eye, marked "approximate") may be off.
