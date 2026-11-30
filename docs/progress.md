@@ -1135,3 +1135,8 @@ _(ideas and out-of-scope items noted during sessions)_
 - Owner has no token budget: no automated note-writing. Lighter-tier sites stay without design notes; full notes only by hand in a session.
 - Open: Grids on another day; the live .md s-maxage value not read.
 - Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
+
+### Resume here (2026-11-30, nightly job also in CI)
+- The nightly promotion now also runs in .github/workflows/daily-captures.yml (07:00 UTC, step "Promote more sites"); it skips when the PC job already promoted that day. scripts/promote-nightly.mjs picks the supabase CLI per platform. GitHub has no REVALIDATE_SECRET secret, so a CI run cannot clear the cache (it expires in 10 minutes anyway); add the secret to clear it at once.
+- Style tags: only 28 of 2,751 listed websites have none (checked), so no tagging pass is needed; the earlier note that many lighter-tier sites lack tags was wrong.
+- Tomorrow: read tmp/promote.log, confirm 25 more were promoted, spot-check about 20 new sites. Grids: another day.

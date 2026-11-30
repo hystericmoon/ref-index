@@ -26,7 +26,7 @@ if (!config.enabled) {
 function query(sql) {
   mkdirSync("tmp", { recursive: true });
   writeFileSync("tmp/promote.sql", sql);
-  const cli = join(process.cwd(), "node_modules", ".bin", "supabase.cmd");
+  const cli = join(process.cwd(), "node_modules", ".bin", process.platform === "win32" ? "supabase.cmd" : "supabase");
   const r = spawnSync(`"${cli}" db query --linked -f tmp/promote.sql`, { shell: true, encoding: "utf8" });
   if (r.status !== 0) throw new Error(r.stderr || r.stdout);
   const out = r.stdout;
