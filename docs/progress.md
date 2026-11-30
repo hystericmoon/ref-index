@@ -1140,3 +1140,9 @@ _(ideas and out-of-scope items noted during sessions)_
 - The nightly promotion now also runs in .github/workflows/daily-captures.yml (07:00 UTC, step "Promote more sites"); it skips when the PC job already promoted that day. scripts/promote-nightly.mjs picks the supabase CLI per platform. GitHub has no REVALIDATE_SECRET secret, so a CI run cannot clear the cache (it expires in 10 minutes anyway); add the secret to clear it at once.
 - Style tags: only 28 of 2,751 listed websites have none (checked), so no tagging pass is needed; the earlier note that many lighter-tier sites lack tags was wrong.
 - Tomorrow: read tmp/promote.log, confirm 25 more were promoted, spot-check about 20 new sites. Grids: another day.
+
+### Resume here (2026-11-30, nightly promotion checked)
+- tmp/promote.log has one real run (12:53 UTC, 25 promoted, 0 failed the live check) and one "already ran today". The CI step was only added today and the last "Daily captures" run (2026-11-29, success) predates it, so 25 more and a CI-run promotion are not yet confirmable. Check again after the next 07:00 UTC run.
+- Live spot-check of all 25 of 2026-11-30-nightly (HTTP 200 each): 20 look right. Weak: Karst Stone Paper redirects to a myshopify.dev preview (Karst Goods); Pollen (pollenlondon.com) now lands on pollen.design, a different company; Dow-Smith Studio now lands on jakedowsmith.com (different host and title); SPACE10 title says "2015-2023" (archived); Nuno Coelho Santos moved to nunocoelho.me (same person, fine). 2 of 25 have no categories.
+- Proposed tighter checks (not built, awaiting owner): reject when the final address leaves the stored domain; reject dev/preview hosts (myshopify.dev, vercel.app, netlify.app, pages.dev); reject titles with parked/for sale/coming soon/404/archive years; require at least one category; log the final host per site.
+- Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
