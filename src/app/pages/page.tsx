@@ -17,6 +17,14 @@ const chip = (active: boolean) =>
     active ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted"
   }`;
 
+/** "hero-video" reads as "Hero video"; "3d-webgl" keeps its capitals. */
+const patternLabel = (p: string) => (p === "3d-webgl" ? "3D WebGL" : p.charAt(0).toUpperCase() + p.slice(1).replace(/-/g, " "));
+
+const subChip = (active: boolean) =>
+  `inline-flex min-h-11 items-center rounded-full px-3 text-[13px] font-medium focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none sm:min-h-8 ${
+    active ? "bg-accent text-accent-foreground ring-1 ring-accent-foreground/40" : "bg-muted text-muted-foreground hover:text-foreground"
+  }`;
+
 /** Every tagged page screenshot, filtered by page type and design pattern (filters live in the URL). */
 export default async function PagesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
@@ -60,12 +68,16 @@ export default async function PagesPage({ searchParams }: { searchParams: Promis
           </Link>
         ))}
       </nav>
-      <nav aria-label="Pattern" className="flex flex-wrap gap-2">
-        {PAGE_PATTERNS.map((p) => (
-          <Link key={p} href={href({ pattern: pattern === p ? "" : p })} aria-current={pattern === p ? "true" : undefined} className={chip(pattern === p)}>
-            {p}
-          </Link>
-        ))}
+      {/* A sub-filter of the page type above: indented under a rule, smaller, softer chips. */}
+      <nav aria-label="Pattern" className="flex flex-col gap-2 border-l-2 pl-4 sm:flex-row sm:items-start sm:gap-3">
+        <span className="shrink-0 pt-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase sm:min-w-16 sm:pt-2.5">Pattern</span>
+        <div className="flex flex-wrap gap-1.5">
+          {PAGE_PATTERNS.map((p) => (
+            <Link key={p} href={href({ pattern: pattern === p ? "" : p })} aria-current={pattern === p ? "true" : undefined} className={subChip(pattern === p)}>
+              {patternLabel(p)}
+            </Link>
+          ))}
+        </div>
       </nav>
 
       {items.length === 0 ? (

@@ -1180,3 +1180,7 @@ _(ideas and out-of-scope items noted during sessions)_
 - Not checked: phone width of the new switch, live deploy. Pages is still its own page (not in-place); the in-place version is a later option.
 - Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
 - Live check passed (2026-11-30, commit 5e89627 deployed): at 375px the Sites | Pages | UI libraries switch fits (252px wide, 44px targets, no horizontal scroll, 0 idle animations), and the Filters panel fills the screen with "Clear all" and "Show 403 sites" in view. Desktop live check of the switch itself was done locally only.
+
+### Resume here (2026-11-30, pattern row on /pages restyled as a sub-filter)
+- src/app/pages/page.tsx: the pattern chips now sit under a left rule with a "Pattern" label, smaller and softer than the page-type chips (muted fill; selected = accent fill with a ring), and read "Hero video", "3D WebGL" instead of the raw tags (URLs unchanged). Checked locally on desktop; not checked on phone or live.
+- Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
