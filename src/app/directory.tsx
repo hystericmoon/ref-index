@@ -8,7 +8,7 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { amEditor } from "@/app/curate/actions";
 import { Beam, LiquidSwitch, Orb } from "@/components/effects";
 import { CATEGORIES } from "@/lib/categories";
-import type { CategoryCounts, ShowcaseEntry, ShowcaseView as Curation, StyleCounts } from "@/lib/db/showcase";
+import type { CategoryCounts, ShowcaseEntry, ShowcaseKind, ShowcaseView as Curation, StyleCounts } from "@/lib/db/showcase";
 import { STYLE_GROUPS, STYLES } from "@/lib/styles";
 
 // Curation controls only load for editors, so visitors don't download them.
@@ -22,7 +22,12 @@ const PLATFORM_LABEL: Record<string, string> = { web: "Web", "3d": "3D", ios: "i
 /** Supabase keeps the session in readable `sb-…-auth-token` cookies; without one nobody is signed in. */
 const mightBeSignedIn = () => /(?:^|; )sb-[^=]*-auth-token/.test(document.cookie);
 
-type Filters = { view: Curation; q: string; category: string; styles: string[] };
+type Filters = { kind: ShowcaseKind; view: Curation; q: string; category: string; styles: string[] };
+
+/** Everything the directory shows besides the cards, for one kind of entry. */
+type KindCounts = { viewCounts: Record<Curation, number>; categoryCounts: CategoryCounts; styleCounts: StyleCounts };
+
+const KIND_LABEL: Record<ShowcaseKind, string> = { website: "Website references", tools: "UI libraries & tools" };
 
 function hostOf(url: string | null) {
   if (!url) return "";
@@ -34,11 +39,12 @@ function hostOf(url: string | null) {
 }
 
 /** Keep the filters in the URL so a link, a reload or the Back button reproduces what you see. */
-function useUrlState({ view, q, category, styles }: Filters) {
+function useUrlState({ kind, view, q, category, styles }: Filters) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const set = (k: string, v: string) => (v ? params.set(k, v) : params.delete(k));
-    set("view", view === "top" ? "" : view);
+    set("kind", kind === "website" ? "" : kind);
+    set("view", kind === "tools" || view === "top" ? "" : view);
     set("q", q.trim());
     set("category", category);
     set("style", styles.join(","));
@@ -46,7 +52,7 @@ function useUrlState({ view, q, category, styles }: Filters) {
     params.delete("gallery");
     const search = params.toString();
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
-  }, [view, q, category, styles]);
+  }, [kind, view, q, category, styles]);
 }
 
 function SearchField({
@@ -100,8 +106,9 @@ function SearchField({
 
 type ShowcasePage = { items: ShowcaseEntry[]; total: number };
 
-function showcaseUrl(view: Curation, q: string, category: string, styles: string[], offset: number) {
+function showcaseUrl(kind: ShowcaseKind, view: Curation, q: string, category: string, styles: string[], offset: number) {
   const params = new URLSearchParams();
+  if (kind !== "website") params.set("kind", kind);
   if (view !== "top") params.set("view", view);
   if (q.trim()) params.set("q", q.trim());
   if (category) params.set("category", category);
@@ -314,29 +321,36 @@ const CURATION_NOTE: Record<Curation, string> = {
 
 function ShowcaseView({
   initial,
-  counts,
-  categoryCounts,
-  styleCounts,
+  allCounts,
   initialFilters,
   initialTotal,
 }: {
   initial: ShowcaseEntry[];
-  counts: Record<Curation, number>;
-  categoryCounts: CategoryCounts;
-  styleCounts: StyleCounts;
+  allCounts: Record<ShowcaseKind, KindCounts>;
   initialFilters: Filters;
   initialTotal: number;
 }) {
   // Filtering and paging run in the database; the page ships the first 60 matches for the URL's filters.
-  const [curation, setCuration] = useState<Curation>(initialFilters.view);
+  const [kind, setKind] = useState<ShowcaseKind>(initialFilters.kind);
+  // Tools have no staff picks yet, so that menu always lists everything.
+  const [pickedCuration, setCuration] = useState<Curation>(initialFilters.view);
+  const curation: Curation = kind === "tools" ? "all" : pickedCuration;
+  const { viewCounts: counts, categoryCounts, styleCounts } = allCounts[kind];
   const total = counts[curation];
+  const noun = kind === "tools" ? "UI libraries and tools" : "sites and apps";
   const [entries, setEntries] = useState(initial);
   const [matchTotal, setMatchTotal] = useState(initialTotal);
   const [loading, setLoading] = useState(false);
   const [q, setQ] = useState(initialFilters.q);
   const [category, setCategory] = useState(initialFilters.category);
   const [styles, setStyles] = useState(initialFilters.styles);
-  useUrlState({ view: curation, q, category, styles });
+  useUrlState({ kind, view: curation, q, category, styles });
+  const switchKind = (next: ShowcaseKind) => {
+    // Categories and style tags differ between the two menus, so they start clean.
+    setCategory("");
+    setStyles([]);
+    setKind(next);
+  };
   const firstRender = useRef(true);
   const request = useRef(0);
   // Editors get curation tools on each card; everyone else sees the plain page.
@@ -354,7 +368,7 @@ function ShowcaseView({
     const id = ++request.current;
     setLoading(true);
     try {
-      const res = await fetch(showcaseUrl(curation, q, category, styles, offset));
+      const res = await fetch(showcaseUrl(kind, curation, q, category, styles, offset));
       if (!res.ok) throw new Error(String(res.status));
       const page = (await res.json()) as ShowcasePage;
       if (id !== request.current) return;
@@ -375,7 +389,7 @@ function ShowcaseView({
     const timer = window.setTimeout(() => load(0), 250);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the filters change
-  }, [curation, q, category, styles]);
+  }, [kind, curation, q, category, styles]);
 
   const list = entries;
   const gridRef = useRef<HTMLUListElement>(null);
@@ -383,22 +397,39 @@ function ShowcaseView({
 
   return (
     <div className="flex flex-col gap-5" aria-busy={loading}>
-      <SearchField id="showcase-q" label="Search showcase" value={q} onChange={setQ} placeholder="Search sites or tags" busy={loading} />
       <div className="flex flex-col gap-5 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-6 lg:gap-y-3">
         <LiquidSwitch
-          label="Collection"
-          value={curation}
-          onChange={setCuration}
-          options={(["top", "all"] as const).map((c) => ({
-            value: c,
+          label="Menu"
+          value={kind}
+          onChange={switchKind}
+          options={(["website", "tools"] as const).map((k) => ({
+            value: k,
             label: (
               <>
-                {CURATION_LABEL[c]} <span className="ml-1 hidden font-mono text-xs text-muted-foreground sm:inline">{counts[c].toLocaleString("en-US")}</span>
+                {KIND_LABEL[k]} <span className="ml-1 hidden font-mono text-xs text-muted-foreground sm:inline">{allCounts[k].viewCounts.all.toLocaleString("en-US")}</span>
               </>
             ),
           }))}
         />
       </div>
+      <SearchField id="showcase-q" label={kind === "tools" ? "Search UI libraries and tools" : "Search showcase"} value={q} onChange={setQ} placeholder={kind === "tools" ? "Search libraries or tools" : "Search sites or tags"} busy={loading} />
+      {kind === "website" && (
+        <div className="flex flex-col gap-5 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-6 lg:gap-y-3">
+          <LiquidSwitch
+            label="Collection"
+            value={pickedCuration}
+            onChange={setCuration}
+            options={(["top", "all"] as const).map((c) => ({
+              value: c,
+              label: (
+                <>
+                  {CURATION_LABEL[c]} <span className="ml-1 hidden font-mono text-xs text-muted-foreground sm:inline">{counts[c].toLocaleString("en-US")}</span>
+                </>
+              ),
+            }))}
+          />
+        </div>
+      )}
       <CategoryChips
         value={category}
         onChange={setCategory}
@@ -412,14 +443,14 @@ function ShowcaseView({
       <p aria-live="polite" className="flex min-h-6 flex-wrap items-center gap-x-2 text-sm text-muted-foreground tabular-nums">
         {matchTotal === total ? (
           <span>
-            <b className="font-semibold text-foreground">{total.toLocaleString("en-US")}</b> sites and apps.
+            <b className="font-semibold text-foreground">{total.toLocaleString("en-US")}</b> {noun}.
           </span>
         ) : (
           <span>
-            <b className="font-semibold text-foreground">{matchTotal.toLocaleString("en-US")}</b> of {total.toLocaleString("en-US")} sites and apps.
+            <b className="font-semibold text-foreground">{matchTotal.toLocaleString("en-US")}</b> of {total.toLocaleString("en-US")} {noun}.
           </span>
         )}
-        <span>{CURATION_NOTE[curation]}</span>
+        <span>{kind === "tools" ? "Component libraries, generators and design tools. Not website references." : CURATION_NOTE[curation]}</span>
         {loading && (
           <span className="inline-flex items-center gap-1.5">
             <Orb label="Updating results" /> Updating…
@@ -471,25 +502,19 @@ function ShowcaseView({
 
 export function Directory({
   showcase,
-  viewCounts,
-  categoryCounts,
-  styleCounts,
+  counts,
   initialFilters,
   initialTotal,
 }: {
   showcase: ShowcaseEntry[];
-  viewCounts: Record<Curation, number>;
-  categoryCounts: CategoryCounts;
-  styleCounts: StyleCounts;
+  counts: Record<ShowcaseKind, KindCounts>;
   initialFilters: Filters;
   initialTotal: number;
 }) {
   return (
     <ShowcaseView
       initial={showcase}
-      counts={viewCounts}
-      categoryCounts={categoryCounts}
-      styleCounts={styleCounts}
+      allCounts={counts}
       initialFilters={initialFilters}
       initialTotal={initialTotal}
     />

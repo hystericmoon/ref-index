@@ -1,4 +1,4 @@
-import { SHOWCASE_VIEWS, type ShowcaseView } from "@/lib/db/showcase";
+import { SHOWCASE_KINDS, SHOWCASE_VIEWS, type ShowcaseKind, type ShowcaseView } from "@/lib/db/showcase";
 import { cachedShowcasePage } from "@/lib/db/showcase-cache";
 import { CATEGORY_IDS } from "@/lib/categories";
 import { parseStyles } from "@/lib/styles";
@@ -12,7 +12,9 @@ export async function GET(request: Request) {
   const medium = params.get("medium") ?? "all";
   const category = params.get("category") ?? "";
   const view = params.get("view") as ShowcaseView;
+  const kind = params.get("kind") as ShowcaseKind;
   const page = await cachedShowcasePage({
+    kind: SHOWCASE_KINDS.includes(kind) ? kind : "website",
     q: (params.get("q") ?? "").slice(0, 100),
     medium: MEDIUMS.has(medium) ? medium : "all",
     category: CATEGORY_IDS.has(category) ? category : undefined,

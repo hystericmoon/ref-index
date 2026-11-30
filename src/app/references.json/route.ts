@@ -15,7 +15,7 @@ const loadAll = unstable_cache(
     for (let from = 0; ; from += PAGE) {
       const { data, error } = await db
         .from("showcase_items")
-        .select("id, name, url, platform, styles, categories, thumb_path, staff_pick")
+        .select("id, name, url, platform, styles, categories, thumb_path, staff_pick, kind")
         .eq("status", "listed")
         .not("url", "is", null)
         // same rule as the site's "all" view: hide dead sites (checked, no picture)
@@ -33,6 +33,7 @@ const loadAll = unstable_cache(
           medium: r.platform,
           styles: r.styles,
           categories: r.categories,
+          kind: r.kind,
           staff_pick: r.staff_pick,
           image: thumb,
         });
@@ -77,12 +78,15 @@ const loadAll = unstable_cache(
     }
     return rows;
   },
-  ["references-dump-v3"],
+  ["references-dump-v4"],
   { revalidate: 86_400, tags: [SHOWCASE_TAG] },
 );
 
-export async function GET() {
-  const items = await loadAll();
+/** ?kind=website (default) · tools (UI libraries and design tools) · any. */
+export async function GET(request: Request) {
+  const kind = new URL(request.url).searchParams.get("kind");
+  const all = await loadAll();
+  const items = kind === "any" ? all : all.filter((r) => r.kind === (kind === "tools" ? "tools" : "website"));
   return Response.json(
     { generated: new Date().toISOString(), count: items.length, items },
     { headers: { "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400", "access-control-allow-origin": "*" } },

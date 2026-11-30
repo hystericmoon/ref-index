@@ -242,6 +242,62 @@ export type Database = {
           },
         ]
       }
+      showcase_blocklist: {
+        Row: {
+          created_at: string
+          id: number
+          name: string | null
+          reason: string | null
+          url: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          name?: string | null
+          reason?: string | null
+          url?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          name?: string | null
+          reason?: string | null
+          url?: string | null
+        }
+        Relationships: []
+      }
+      showcase_designs: {
+        Row: {
+          design_md: string | null
+          facts: Json
+          facts_at: string | null
+          generated_at: string | null
+          item_id: string
+        }
+        Insert: {
+          design_md?: string | null
+          facts?: Json
+          facts_at?: string | null
+          generated_at?: string | null
+          item_id: string
+        }
+        Update: {
+          design_md?: string | null
+          facts?: Json
+          facts_at?: string | null
+          generated_at?: string | null
+          item_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "showcase_designs_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "showcase_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       showcase_features: {
         Row: {
           first_seen: string
@@ -271,82 +327,6 @@ export type Database = {
           },
         ]
       }
-      showcase_designs: {
-        Row: {
-          item_id: string
-          design_md: string | null
-          facts: Json
-          facts_at: string | null
-          generated_at: string | null
-        }
-        Insert: {
-          item_id: string
-          design_md?: string | null
-          facts?: Json
-          facts_at?: string | null
-          generated_at?: string | null
-        }
-        Update: {
-          item_id?: string
-          design_md?: string | null
-          facts?: Json
-          facts_at?: string | null
-          generated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "showcase_designs_item_id_fkey"
-            columns: ["item_id"]
-            isOneToOne: true
-            referencedRelation: "showcase_items"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      showcase_pages: {
-        Row: {
-          id: number
-          item_id: string
-          position: number
-          path: string
-          url: string | null
-          title: string | null
-          page_type: string | null
-          patterns: string[]
-          tagged_at: string | null
-        }
-        Insert: {
-          id?: number
-          item_id: string
-          position: number
-          path: string
-          url?: string | null
-          title?: string | null
-          page_type?: string | null
-          patterns?: string[]
-          tagged_at?: string | null
-        }
-        Update: {
-          id?: number
-          item_id?: string
-          position?: number
-          path?: string
-          url?: string | null
-          title?: string | null
-          page_type?: string | null
-          patterns?: string[]
-          tagged_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "showcase_pages_item_id_fkey"
-            columns: ["item_id"]
-            isOneToOne: false
-            referencedRelation: "showcase_items"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       showcase_items: {
         Row: {
           ai_checked_at: string | null
@@ -359,18 +339,22 @@ export type Database = {
           first_seen: string
           gallery_count: number
           id: string
+          kind: string | null
           name: string
+          name_norm: string | null
           platform: string
           reviewed_at: string | null
           staff_pick: boolean
           status: string
-          tags: string[]
-          thumb_checked_at: string | null
           styles: string[]
           styles_checked_at: string | null
+          tags: string[]
+          thumb_checked_at: string | null
           thumb_is_share_image: boolean
           thumb_path: string | null
+          unhide_batch: string | null
           url: string | null
+          url_norm: string | null
         }
         Insert: {
           ai_checked_at?: string | null
@@ -383,18 +367,22 @@ export type Database = {
           first_seen?: string
           gallery_count?: number
           id?: string
+          kind?: string | null
           name: string
+          name_norm?: string | null
           platform: string
           reviewed_at?: string | null
           staff_pick?: boolean
           status?: string
-          tags?: string[]
-          thumb_checked_at?: string | null
           styles?: string[]
           styles_checked_at?: string | null
+          tags?: string[]
+          thumb_checked_at?: string | null
           thumb_is_share_image?: boolean
           thumb_path?: string | null
+          unhide_batch?: string | null
           url?: string | null
+          url_norm?: string | null
         }
         Update: {
           ai_checked_at?: string | null
@@ -407,20 +395,68 @@ export type Database = {
           first_seen?: string
           gallery_count?: number
           id?: string
+          kind?: string | null
           name?: string
+          name_norm?: string | null
           platform?: string
           reviewed_at?: string | null
           staff_pick?: boolean
           status?: string
-          tags?: string[]
-          thumb_checked_at?: string | null
           styles?: string[]
           styles_checked_at?: string | null
+          tags?: string[]
+          thumb_checked_at?: string | null
           thumb_is_share_image?: boolean
           thumb_path?: string | null
+          unhide_batch?: string | null
           url?: string | null
+          url_norm?: string | null
         }
         Relationships: []
+      }
+      showcase_pages: {
+        Row: {
+          id: number
+          item_id: string
+          page_type: string | null
+          path: string
+          patterns: string[]
+          position: number
+          tagged_at: string | null
+          title: string | null
+          url: string | null
+        }
+        Insert: {
+          id?: never
+          item_id: string
+          page_type?: string | null
+          path: string
+          patterns?: string[]
+          position: number
+          tagged_at?: string | null
+          title?: string | null
+          url?: string | null
+        }
+        Update: {
+          id?: never
+          item_id?: string
+          page_type?: string | null
+          path?: string
+          patterns?: string[]
+          position?: number
+          tagged_at?: string | null
+          title?: string | null
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "showcase_pages_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "showcase_items"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       showcase_refresh_runs: {
         Row: {
@@ -437,6 +473,21 @@ export type Database = {
           id?: never
           ran_at?: string
           report?: Json
+        }
+        Relationships: []
+      }
+      showcase_search_synonyms: {
+        Row: {
+          alts: string[]
+          term: string
+        }
+        Insert: {
+          alts: string[]
+          term: string
+        }
+        Update: {
+          alts?: string[]
+          term?: string
         }
         Relationships: []
       }
@@ -569,6 +620,7 @@ export type Database = {
         Args: {
           p_category?: string
           p_gallery?: string
+          p_kind?: string
           p_limit?: number
           p_medium?: string
           p_offset?: number
@@ -596,19 +648,11 @@ export type Database = {
         Returns: undefined
       }
       showcase_category_counts: {
-        Args: never
+        Args: { p_kind?: string }
         Returns: {
           archive: number
           category: string
           everything: number
-          top: number
-        }[]
-      }
-      showcase_style_counts: {
-        Args: never
-        Returns: {
-          everything: number
-          style: string
           top: number
         }[]
       }
@@ -640,8 +684,16 @@ export type Database = {
           url: string
         }[]
       }
+      showcase_style_counts: {
+        Args: { p_kind?: string }
+        Returns: {
+          everything: number
+          style: string
+          top: number
+        }[]
+      }
       showcase_view_counts: {
-        Args: never
+        Args: { p_kind?: string }
         Returns: {
           archive: number
           everything: number

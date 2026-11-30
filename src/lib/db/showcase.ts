@@ -41,7 +41,11 @@ const smallThumbUrl = (path: string | null) => (path ? `${THUMBS_SMALL}/${path}`
 export type ShowcaseView = "top" | "all";
 export const SHOWCASE_VIEWS: ShowcaseView[] = ["top", "all"];
 
-export type ShowcaseQuery = { q?: string; medium?: string; gallery?: string; view?: ShowcaseView; category?: string; styles?: string[]; offset?: number; limit?: number };
+/** website: design references · tools: UI libraries and design tools (categories ui-kit, design-tools). */
+export type ShowcaseKind = "website" | "tools";
+export const SHOWCASE_KINDS: ShowcaseKind[] = ["website", "tools"];
+
+export type ShowcaseQuery = { kind?: ShowcaseKind; q?: string; medium?: string; gallery?: string; view?: ShowcaseView; category?: string; styles?: string[]; offset?: number; limit?: number };
 
 /** One page of showcase items matching a search (the `search_showcase` RPC), newest first. */
 export async function searchShowcase(db: DbClient, query: ShowcaseQuery = {}) {
@@ -53,6 +57,7 @@ export async function searchShowcase(db: DbClient, query: ShowcaseQuery = {}) {
     p_limit: query.limit ?? 60,
     p_view: query.view ?? "top",
     p_category: query.category || undefined,
+    p_kind: query.kind ?? "website",
     // Only sent when set, so search keeps working before migration 20261111000300 is applied.
     ...(query.styles?.length ? { p_styles: query.styles } : {}),
   });
@@ -81,8 +86,8 @@ export async function searchShowcase(db: DbClient, query: ShowcaseQuery = {}) {
 export type CategoryCounts = Record<string, Record<ShowcaseView, number>>;
 
 /** How many items each category holds in each view, by category id. */
-export async function getCategoryCounts(db: DbClient): Promise<CategoryCounts> {
-  const { data, error } = await db.rpc("showcase_category_counts");
+export async function getCategoryCounts(db: DbClient, kind: ShowcaseKind = "website"): Promise<CategoryCounts> {
+  const { data, error } = await db.rpc("showcase_category_counts", { p_kind: kind });
   if (error) throw error;
   return Object.fromEntries(
     data.map((row) => [row.category, { top: Number(row.top), all: Number(row.everything) }]),
@@ -92,8 +97,8 @@ export async function getCategoryCounts(db: DbClient): Promise<CategoryCounts> {
 export type StyleCounts = Record<string, Record<ShowcaseView, number>>;
 
 /** How many items carry each style tag (src/lib/styles.ts) in each view. Empty until the tags are filled. */
-export async function getStyleCounts(db: DbClient): Promise<StyleCounts> {
-  const { data, error } = await db.rpc("showcase_style_counts");
+export async function getStyleCounts(db: DbClient, kind: ShowcaseKind = "website"): Promise<StyleCounts> {
+  const { data, error } = await db.rpc("showcase_style_counts", { p_kind: kind });
   if (error) return {}; // the style migration isn't applied yet
   return Object.fromEntries(data.map((row) => [row.style, { top: Number(row.top), all: Number(row.everything) }]));
 }
@@ -107,8 +112,8 @@ export async function listGalleryCounts(db: DbClient): Promise<[string, number][
 
 
 /** How many entries each view holds. */
-export async function getViewCounts(db: DbClient): Promise<Record<ShowcaseView, number>> {
-  const { data, error } = await db.rpc("showcase_view_counts");
+export async function getViewCounts(db: DbClient, kind: ShowcaseKind = "website"): Promise<Record<ShowcaseView, number>> {
+  const { data, error } = await db.rpc("showcase_view_counts", { p_kind: kind });
   if (error) throw error;
   const row = data[0];
   return { top: Number(row?.top ?? 0), all: Number(row?.everything ?? 0) };

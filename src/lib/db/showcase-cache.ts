@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
-import { getCategoryCounts, getPageTypeCounts, getShowcaseItem, getStyleCounts, getViewCounts, listShowcasePages, searchShowcase, type ShowcasePageQuery, type ShowcaseQuery } from "./showcase";
+import { SHOWCASE_KINDS, getCategoryCounts, getPageTypeCounts, getShowcaseItem, getStyleCounts, getViewCounts, listShowcasePages, searchShowcase, type ShowcasePageQuery, type ShowcaseQuery } from "./showcase";
 
 /**
  * Public showcase reads, kept in Next's data cache for 10 minutes so most visits skip the
@@ -12,12 +12,17 @@ const options = { revalidate: 600, tags: [SHOWCASE_TAG] };
 /** One page of showcase items for the directory and /showcase.json. */
 export const cachedShowcasePage = unstable_cache((query: ShowcaseQuery) => searchShowcase(createPublicClient(), query), ["showcase-page"], options);
 
-/** Everything the directory shows besides the cards: counts per view and category (galleries aren't credited). */
+/** Everything the directory shows besides the cards: counts per view and category, for each kind (galleries aren't credited). */
 export const cachedDirectoryCounts = unstable_cache(
   async () => {
     const db = createPublicClient();
-    const [viewCounts, categoryCounts, styleCounts] = await Promise.all([getViewCounts(db), getCategoryCounts(db), getStyleCounts(db)]);
-    return { viewCounts, categoryCounts, styleCounts };
+    const entries = await Promise.all(
+      SHOWCASE_KINDS.map(async (kind) => {
+        const [viewCounts, categoryCounts, styleCounts] = await Promise.all([getViewCounts(db, kind), getCategoryCounts(db, kind), getStyleCounts(db, kind)]);
+        return [kind, { viewCounts, categoryCounts, styleCounts }] as const;
+      }),
+    );
+    return Object.fromEntries(entries) as Record<(typeof SHOWCASE_KINDS)[number], (typeof entries)[number][1]>;
   },
   ["directory-counts"],
   options,
