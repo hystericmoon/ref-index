@@ -318,13 +318,7 @@ const ShowcaseCard = memo(function ShowcaseCard({
   );
   return (
     <li className="flex min-w-0 flex-col gap-2.5">
-      {e.staffPick ? (
-        <Beam size="pulse-inner" colorVariant="ocean" strength={0.8}>
-          {picture}
-        </Beam>
-      ) : (
-        picture
-      )}
+      {picture}
       <div className="flex flex-col gap-1 px-1">
         <div className="flex items-center justify-between gap-3">
           <a
@@ -434,6 +428,7 @@ function ShowcaseView({
     setKind(next);
   };
   const firstRender = useRef(true);
+  const lastQ = useRef(initialFilters.q);
   const request = useRef(0);
   // Editors get curation tools on each card; everyone else sees the plain page.
   const [editor, setEditor] = useState(false);
@@ -468,7 +463,10 @@ function ShowcaseView({
       firstRender.current = false;
       return;
     }
-    const timer = window.setTimeout(() => load(0), 250);
+    // Typing waits a moment so each keystroke doesn't fire a request; chips and switches load at once.
+    const typed = lastQ.current !== q;
+    lastQ.current = q;
+    const timer = window.setTimeout(() => load(0), typed ? 250 : 0);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the filters change
   }, [kind, curation, q, category, styles]);
@@ -481,7 +479,7 @@ function ShowcaseView({
     <div className="flex flex-col gap-4" aria-busy={loading}>
       <SearchField id="showcase-q" label={kind === "tools" ? "Search UI libraries and tools" : "Search showcase"} value={q} onChange={setQ} placeholder={kind === "tools" ? "Search libraries or tools…" : "Search sites or tags…"} busy={loading} />
       {/* One toolbar that stays in view while the grid scrolls. */}
-      <div className="z-30 -mx-4 flex flex-col gap-2 md:sticky md:top-0 bg-background/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+      <div className="z-30 -mx-4 flex flex-col gap-2 md:sticky md:top-0 bg-background/95 px-4 py-2 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
         <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
           {kind === "website" && (
             <LiquidSwitch

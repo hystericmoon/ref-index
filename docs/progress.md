@@ -1168,3 +1168,9 @@ _(ideas and out-of-scope items noted during sessions)_
 - Not done: deploy and live check; the 21-pill category row scrolls sideways (mouse users need shift-scroll or a trackpad; consider arrows if it feels hard); nightly promotion still unconfirmed (see 2026-11-30 entries above).
 - Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
 - Deployed (2026-11-30): commit 128f277 deployed on Vercel (GitHub status success); https://ref-index.vercel.app/ shows the new home page (slim intro, toolbar, Filters button, 403 top picks), no console errors. Live phone width and the Filters panel were checked locally only.
+
+### Resume here (2026-11-30, glow removed and speed pass)
+- Removed the glowing border (Beam) on staff-pick thumbnails in src/app/directory.tsx. On the live home page it ran 60 infinite animations at idle; locally it dropped to the search field's beam only (shown while the field is focused). The search glow stays.
+- Speed: chip and switch changes now load at once (the 250 ms wait stays for typing only); the sticky toolbar no longer uses backdrop blur over the image grid. Checked and left alone: thumbnails are 6-21 KB WebP with immutable cache, /showcase.json is cached at the edge for 10 minutes (first hit about 0.7 s), home HTML is 212 KB with about 0.5 s to first byte.
+- Not measured: real scroll frame rate (the browser pane was hidden, so frame timing was unavailable). If it still feels slow, next candidates: fewer cards in the first HTML (60 to 24), and reading the Vercel speed data.
+- Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
