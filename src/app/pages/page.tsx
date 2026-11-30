@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BrowseSwitch } from "@/components/browse-switch";
 import { SITE_NAME } from "@/lib/brand";
 import { cachedPageTypeCounts, cachedShowcasePages } from "@/lib/db/showcase-cache";
 import { PAGE_PATTERNS, PAGE_PATTERN_IDS, PAGE_TYPES, PAGE_TYPE_IDS, pageTypeLabel } from "@/lib/page-types";
@@ -41,9 +42,7 @@ export default async function PagesPage({ searchParams }: { searchParams: Promis
   return (
     <main className="mx-auto flex w-full max-w-[100rem] flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12 lg:px-10">
       <header className="flex flex-col gap-2">
-        <Link href="/" className="text-sm text-muted-foreground hover:underline">
-          ← All sites
-        </Link>
+        <BrowseSwitch current="pages" />
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Browse by page type</h1>
         <p className="max-w-[56ch] text-muted-foreground">
           {total.toLocaleString("en-US")} {pageTypeLabel(type)?.toLowerCase() ?? "page"} screenshots from curated sites. Tags were assigned by

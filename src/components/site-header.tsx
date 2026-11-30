@@ -21,10 +21,7 @@ export async function SiteHeader() {
         {SITE_NAME}
       </Link>
       <div className="flex items-center gap-1">
-        <nav aria-label="Browse" className="mr-1 hidden items-center gap-1 md:flex">
-          <Button asChild variant="ghost" className="h-11 px-3.5 text-muted-foreground hover:text-foreground">
-            <Link href="/pages">Page types</Link>
-          </Button>
+        <nav aria-label="For agents" className="mr-1 hidden items-center gap-1 md:flex">
           <AgentsDialog />
         </nav>
         <ThemeToggle />

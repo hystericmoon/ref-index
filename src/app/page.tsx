@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { AgentsDialog } from "@/components/agents-dialog";
-import { Button } from "@/components/ui/button";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/brand";
 import { CATEGORY_IDS } from "@/lib/categories";
 import { parseStyles } from "@/lib/styles";
@@ -46,10 +44,7 @@ export default async function Home({
           you search all of them at once. No paywall, no sign-up to browse.
         </p>
         {/* The header's links need room; below the md breakpoint they sit here instead. */}
-        <nav aria-label="Browse" className="-ml-3.5 flex items-center gap-1 md:hidden">
-          <Button asChild variant="ghost" className="h-11 px-3.5 text-muted-foreground hover:text-foreground">
-            <Link href="/pages">Page types</Link>
-          </Button>
+        <nav aria-label="For agents" className="-ml-3.5 flex items-center gap-1 md:hidden">
           <AgentsDialog />
         </nav>
       </header>

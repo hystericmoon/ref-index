@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { amEditor } from "@/app/curate/actions";
+import { BrowseSwitch } from "@/components/browse-switch";
 import { Beam, LiquidSwitch, Orb } from "@/components/effects";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CATEGORIES } from "@/lib/categories";
@@ -477,6 +478,7 @@ function ShowcaseView({
 
   return (
     <div className="flex flex-col gap-4" aria-busy={loading}>
+      <BrowseSwitch current={kind === "tools" ? "tools" : "sites"} onSelect={(v) => switchKind(v === "tools" ? "tools" : "website")} />
       <SearchField id="showcase-q" label={kind === "tools" ? "Search UI libraries and tools" : "Search showcase"} value={q} onChange={setQ} placeholder={kind === "tools" ? "Search libraries or tools…" : "Search sites or tags…"} busy={loading} />
       {/* One toolbar that stays in view while the grid scrolls. */}
       <div className="z-30 -mx-4 flex flex-col gap-2 md:sticky md:top-0 bg-background/95 px-4 py-2 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
@@ -523,15 +525,6 @@ function ShowcaseView({
           </span>
         )}
         <span>{kind === "tools" ? "Component libraries, generators and design tools. Not website references." : CURATION_NOTE[curation]}</span>
-        <button
-          type="button"
-          onClick={() => switchKind(kind === "tools" ? "website" : "tools")}
-          className="inline-flex min-h-11 items-center rounded-full px-2 font-medium text-link underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:min-h-8"
-        >
-          {kind === "tools"
-            ? `Switch to website references (${allCounts.website.viewCounts.all.toLocaleString("en-US")})`
-            : `Switch to UI libraries & tools (${allCounts.tools.viewCounts.all.toLocaleString("en-US")})`}
-        </button>
         {loading && (
           <span className="inline-flex items-center gap-1.5">
             <Orb label="Updating results" /> Updating…

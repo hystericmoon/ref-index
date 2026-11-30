@@ -1174,3 +1174,8 @@ _(ideas and out-of-scope items noted during sessions)_
 - Speed: chip and switch changes now load at once (the 250 ms wait stays for typing only); the sticky toolbar no longer uses backdrop blur over the image grid. Checked and left alone: thumbnails are 6-21 KB WebP with immutable cache, /showcase.json is cached at the edge for 10 minutes (first hit about 0.7 s), home HTML is 212 KB with about 0.5 s to first byte.
 - Not measured: real scroll frame rate (the browser pane was hidden, so frame timing was unavailable). If it still feels slow, next candidates: fewer cards in the first HTML (60 to 24), and reading the Vercel speed data.
 - Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
+
+### Resume here (2026-11-30, Sites | Pages | UI libraries switch)
+- New src/components/browse-switch.tsx: one switch, first on the home page and on /pages. Sites and UI libraries switch in place on the home page; Pages links to /pages (and from /pages the other two are links). The header's Page types link, the "Switch to UI libraries" link and the "← All sites" link are gone; the header keeps only "For AI agents" (also under the intro on phones). Checked locally on desktop: switching to UI libraries gives ?kind=tools and 46 tools; /pages shows Pages selected.
+- Not checked: phone width of the new switch, live deploy. Pages is still its own page (not in-place); the in-place version is a later option.
+- Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
