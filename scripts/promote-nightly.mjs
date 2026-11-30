@@ -2,7 +2,8 @@
 // style tags if any; no design note). Costs no tokens. Settings: scripts/promote.config.json
 // (enabled = the pause switch, dailyCap per run, totalCap for all nightly batches together).
 // Checks per site: not editor-hidden, no AI flag, live address, real screenshot (not a share image),
-// website kind, not only from Three.js or Apple Design Awards, and the address still answers.
+// website kind, not only from Three.js or Apple Design Awards, has a category, and the address still answers
+// as the same site (stays on its domain, not a dev/preview host, no parked/for-sale/archive title).
 // Best first: staff picks, then most galleries, then the tight galleries.
 // Each run is tagged unhide_batch = '<date>-nightly'. Reverse one with:
 //   update public.showcase_items set status = 'hidden' where unhide_batch = '<date>-nightly';
@@ -49,7 +50,7 @@ if (want <= 0) {
 
 // Ask for extra candidates, since some will fail the live check.
 const candidates = query(`
-  select i.id, i.name, i.url
+  select i.id, i.name, i.url, i.categories
   from public.showcase_items i
   where i.status = 'hidden' and i.kind = 'website' and i.reviewed_at is null and i.ai_flag is null
     and i.url is not null and i.thumb_path is not null and not i.thumb_is_share_image
@@ -57,26 +58,45 @@ const candidates = query(`
   order by i.staff_pick desc, i.gallery_count desc,
     (select count(*) from public.showcase_features f where f.item_id = i.id and f.gallery in ('Godly', 'SiteInspire', 'Minimal Gallery', 'Httpster', 'Land-book')) desc,
     i.first_seen desc, i.id
-  limit ${want * 3}
+  limit ${want * 6}
 `);
 
-async function alive(url) {
+const DEV_HOSTS = /(\.myshopify\.(com|dev)|\.o2\.myshopify\.dev|\.vercel\.app|\.netlify\.app|\.pages\.dev|\.workers\.dev|\.herokuapp\.com|\.github\.io|\.webflow\.io|\.framer\.(website|app)|\.squarespace\.com|\.wixsite\.com)$/i;
+const BAD_TITLE = /for sale|coming soon|under construction|parked|this domain|account suspended|404|not found|(19|20)\d\d\s*[-–—]\s*(19|20)\d\d/i;
+const bare = (host) => host.toLowerCase().replace(/^www\./, "");
+const root = (host) => bare(host).split(".").slice(-2).join(".");
+
+// Returns null when the site passes, or the reason it failed. Still the same site: the final address stays on
+// the stored domain, is not a dev/preview host, and the title is not a parked, archived or error page.
+async function check(c) {
   try {
-    const res = await fetch(url, { method: "GET", redirect: "follow", signal: AbortSignal.timeout(10_000), headers: { "user-agent": "Mozilla/5.0 (compatible; link-check)" } });
+    const res = await fetch(c.url, { method: "GET", redirect: "follow", signal: AbortSignal.timeout(10_000), headers: { "user-agent": "Mozilla/5.0 (compatible; link-check)" } });
     // A bot wall (403, 429) still means the site exists; gone or broken does not.
-    return res.status < 400 || res.status === 403 || res.status === 429;
+    if (!(res.status < 400 || res.status === 403 || res.status === 429)) return `status ${res.status}`;
+    const finalHost = new URL(res.url).hostname;
+    if (DEV_HOSTS.test(finalHost)) return `dev host ${bare(finalHost)}`;
+    if (root(finalHost) !== root(new URL(c.url).hostname)) return `left domain (${bare(finalHost)})`;
+    if (res.status < 400) {
+      const title = ((await res.text()).match(/<title[^>]*>([^<]*)/i)?.[1] ?? "").trim();
+      if (BAD_TITLE.test(title)) return `bad title "${title.slice(0, 50)}"`;
+    }
+    return null;
   } catch {
-    return false;
+    return "no answer";
   }
 }
 
 const ok = [];
-let failed = 0;
+const rejected = [];
 for (const c of candidates) {
   if (ok.length >= want) break;
-  if (await alive(c.url)) ok.push(c.id);
-  else failed++;
+  if (!Array.isArray(c.categories) || c.categories.length === 0) { rejected.push(`${c.name}: no categories`); continue; }
+  const why = await check(c);
+  if (why) rejected.push(`${c.name}: ${why}`);
+  else ok.push(c.id);
 }
+const failed = rejected.length;
+for (const r of rejected) log(`skipped ${r}`);
 if (ok.length) {
   query(`update public.showcase_items set status = 'listed', unhide_batch = '${batch}' where id in (${ok.map((id) => `'${id}'`).join(",")}) and status = 'hidden'`);
   const clear = spawnSync("node --env-file=.env.local scripts/clear-cache.ts", { shell: true, encoding: "utf8" });
