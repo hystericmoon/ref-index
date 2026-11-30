@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Openrefs home redesign (mockup)</title>
+<style>
+  /* Tokens copied from src/app/globals.css so the mockup matches the real look. */
+  :root{--radius:.875rem;--background:oklch(.985 0 0);--foreground:oklch(.2 0 0);--card:oklch(1 0 0);--primary:oklch(.55 .21 258);--primary-foreground:oklch(.99 0 0);--link:oklch(.55 .21 258);--muted:oklch(.955 0 0);--muted-foreground:oklch(.48 0 0);--accent:oklch(.94 .03 258);--accent-foreground:oklch(.42 .17 258);--border:oklch(.91 0 0);--ring:oklch(.55 .21 258);--popover:oklch(1 0 0);--dot:oklch(.2 0 0 / .14)}
+  .dark{--background:oklch(.175 0 0);--foreground:oklch(.96 0 0);--card:oklch(.205 0 0);--popover:oklch(.22 0 0);--link:oklch(.7 .16 258);--muted:oklch(.245 0 0);--muted-foreground:oklch(.7 0 0);--accent:oklch(.28 .06 258);--accent-foreground:oklch(.82 .1 258);--border:oklch(.28 0 0);--ring:oklch(.66 .18 258);--dot:oklch(1 0 0 / .16)}
+  *{box-sizing:border-box;border-color:var(--border)}
+  html{scroll-padding-top:7rem}
+  body{margin:0;background:var(--background);color:var(--foreground);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .wrap{max-width:100rem;margin:0 auto;padding:0 16px}
+  @media(min-width:640px){.wrap{padding:0 24px}}@media(min-width:1024px){.wrap{padding:0 40px}}
+  .skip{position:absolute;left:-999px;top:8px;background:var(--primary);color:var(--primary-foreground);padding:8px 14px;border-radius:999px;z-index:100}
+  .skip:focus{left:8px}
+  button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+  a{color:inherit}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* 1. Sticky header: brand, search, two quiet links, theme, account */
+  .hdr{position:sticky;top:0;z-index:40;background:color-mix(in oklab,var(--background) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .hdr .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+  .brand{font-weight:600;letter-spacing:-.01em;font-size:17px;text-decoration:none;min-height:44px;display:flex;align-items:center;margin-right:4px}
+  .search{flex:1;max-width:36rem;margin:0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:0 14px;min-height:44px}
+  .search:focus-within{border-color:color-mix(in oklab,var(--ring) 60%,transparent)}
+  .search input{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:inherit;font-weight:500;height:42px}
+  .search input::placeholder{color:var(--muted-foreground)}
+  kbd{font:11px ui-monospace,monospace;border:1px solid var(--border);border-radius:6px;padding:1px 6px;color:var(--muted-foreground)}
+  .hdr .wrap{gap:8px}
+  .hdr .signin{display:none}
+  @media(min-width:640px){.hdr .signin{display:inline-flex}}
+  @media(max-width:639px){.brand{font-size:16px;margin-right:0}.search kbd{display:none}.note{display:none}}
+  .mnav{display:flex;flex-wrap:wrap;gap:4px}
+  @media(min-width:900px){.mnav{display:none}}
+  .nav{display:none;gap:4px}
+  @media(min-width:900px){.nav{display:flex}}
+  .link,.icon{min-height:44px;display:inline-flex;align-items:center;border:0;background:none;border-radius:999px;padding:0 14px;font-size:14px;font-weight:500;color:var(--muted-foreground);text-decoration:none}
+  .link:hover,.icon:hover{color:var(--foreground);background:var(--muted)}
+  .icon{width:44px;padding:0;justify-content:center}
+
+  /* 2. Slim intro */
+  .intro{padding:36px 0 20px;display:flex;flex-direction:column;gap:8px}
+  @media(min-width:640px){.intro{padding:48px 0 24px}}
+  h1{margin:0;font-size:clamp(28px,4.2vw,44px);line-height:1.1;letter-spacing:-.035em;font-weight:600;text-wrap:balance;max-width:24ch}
+  .intro p{margin:0;color:var(--muted-foreground);max-width:60ch;text-wrap:pretty}
+
+  /* 3. One sticky toolbar */
+  .bar{position:sticky;top:64px;z-index:30;background:color-mix(in oklab,var(--background) 92%,transparent);backdrop-filter:blur(10px);padding:10px 0;border-bottom:1px solid transparent}
+  .bar.stuck{border-bottom-color:var(--border)}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .seg{display:inline-flex;background:var(--muted);border-radius:999px;padding:3px}
+  .seg button{border:0;background:none;border-radius:999px;min-height:44px;padding:0 16px;font-size:14px;font-weight:500;color:var(--muted-foreground);white-space:nowrap}
+  @media(min-width:640px){.seg button{min-height:36px}}
+  .seg button[aria-pressed=true]{background:var(--background);color:var(--foreground);box-shadow:0 1px 2px #0003}
+  .n{font:11px ui-monospace,monospace;opacity:.7;margin-left:6px}
+  .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px;margin:-2px;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .chip{flex:none;min-height:44px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--card);color:var(--muted-foreground);border-radius:999px;padding:0 14px;font-size:14px;font-weight:500;white-space:nowrap}
+  @media(min-width:640px){.chip{min-height:36px}}
+  .chip:hover{color:var(--foreground)}
+  .chip[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+  .btn-filters{display:inline-flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:0 16px;font-size:14px;font-weight:600}
+  @media(min-width:640px){.btn-filters{min-height:36px}}
+  .btn-filters[aria-expanded=true]{border-color:var(--ring)}
+  .badge{background:var(--primary);color:var(--primary-foreground);border-radius:999px;font:600 11px ui-monospace,monospace;min-width:18px;height:18px;display:none;align-items:center;justify-content:center;padding:0 5px}
+  .badge.on{display:inline-flex}
+  .active{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px}
+  .active:empty{display:none}
+  .tag{display:inline-flex;align-items:center;gap:6px;min-height:32px;background:var(--accent);color:var(--accent-foreground);border:0;border-radius:999px;padding:0 6px 0 12px;font-size:13px;font-weight:500}
+  .tag span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%}
+  .tag:hover span{background:#fff2}
+
+  /* Filter popover (bottom sheet on phones) */
+  .pop{position:absolute;right:0;top:calc(100% + 8px);width:min(44rem,calc(100vw - 48px));background:var(--popover);border:1px solid var(--border);border-radius:1.1rem;box-shadow:0 20px 50px #0007;padding:18px;z-index:50;display:none;overscroll-behavior:contain}
+  .pop.open{display:block}
+  .pop h2{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground)}
+  .pop section+section{margin-top:16px}
+  .pop .grp{display:flex;flex-wrap:wrap;gap:6px}
+  .pop footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);position:sticky;bottom:-18px;background:var(--popover);padding-bottom:4px}
+  .btn{min-height:44px;border-radius:999px;border:1px solid var(--border);background:var(--card);padding:0 18px;font-weight:600;font-size:14px}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+  .rel{position:relative}
+  @media(max-width:639px){
+    .pop{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;border-radius:1.25rem 1.25rem 0 0;max-height:80vh;overflow:auto}
+    .scrim.open{display:block}
+  }
+  .scrim{display:none;position:fixed;inset:0;background:#0008;z-index:45}
+
+  /* 4. Grid */
+  .meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0 12px;font-size:14px;color:var(--muted-foreground)}
+  .meta b{color:var(--foreground);font-weight:600}
+  .grid{list-style:none;margin:0;padding:0 0 80px;display:grid;gap:24px 16px;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr))}
+  .card{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .thumb{aspect-ratio:16/10;border-radius:1rem;border:1px solid var(--border);overflow:hidden;display:block;position:relative;text-decoration:none}
+  .thumb i{position:absolute;inset:0;background:radial-gradient(var(--dot) 1px,transparent 1.4px) 0 0/14px 14px}
+  .thumb b{position:absolute;left:14px;bottom:12px;font-size:22px;letter-spacing:-.03em;font-weight:600;color:#fff;text-shadow:0 1px 8px #0006}
+  .thumb:hover{transform:translateY(-2px)} .thumb{transition:transform .2s}
+  @media(prefers-reduced-motion:reduce){.thumb{transition:none}.thumb:hover{transform:none}}
+  .cap{display:flex;justify-content:space-between;gap:10px;padding:0 4px;align-items:baseline}
+  .cap a{font-weight:600;letter-spacing:-.01em;text-decoration:none;min-height:24px}
+  .cap a:hover{text-decoration:underline}
+  .host{font:12px ui-monospace,monospace;color:var(--muted-foreground)}
+  .pick{display:inline-flex;gap:4px;align-items:center;background:var(--accent);color:var(--accent-foreground);border-radius:999px;font-size:12px;font-weight:500;padding:0 8px}
+
+  /* AI drawer */
+  dialog{border:1px solid var(--border);background:var(--popover);color:var(--foreground);border-radius:1.1rem;max-width:40rem;width:calc(100% - 32px);padding:22px}
+  dialog::backdrop{background:#0008}
+  dialog code{font:12px ui-monospace,monospace;background:var(--muted);padding:2px 6px;border-radius:6px;word-break:break-all}
+  dialog h2{margin:0 0 8px;font-size:18px}
+  dialog p,dialog li{color:var(--muted-foreground);font-size:14px}
+
+  .note{position:fixed;right:12px;bottom:12px;z-index:60;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--muted-foreground);max-width:18rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#results">Skip to results</a>
+
+<header class="hdr">
+  <div class="wrap">
+    <a class="brand" href="#">Openrefs</a>
+    <form class="search" role="search" onsubmit="return false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--muted-foreground)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label class="sr" for="q">Search sites or tags</label>
+      <input id="q" type="search" name="q" placeholder="Search sites or tags…" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    <nav class="nav" aria-label="Browse">
+      <a class="link" href="#">Page types</a>
+      <button class="link" type="button" id="agents-open">For AI agents</button>
+    </nav>
+    <button class="icon" id="theme" type="button" aria-label="Switch to light theme">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+    <a class="link signin" href="#" style="padding:0 12px">Sign in</a>
+  </div>
+</header>
+
+<main id="results" class="wrap">
+  <section class="intro" aria-labelledby="h">
+    <h1 id="h">Good websites, all in one place. Free.</h1>
+    <p>Well-designed sites from around the web, curated and searchable. No paywall, no sign-up to browse.</p>
+    <p class="mnav"><a class="link" href="#" style="padding:0 12px 0 0">Page types →</a><button class="link" type="button" onclick="document.getElementById('agents').showModal()">For AI agents</button><a class="link" href="#">Sign in</a></p>
+  </section>
+</main>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="row">
+      <div class="seg" role="group" aria-label="Collection">
+        <button type="button" aria-pressed="true" data-view="top">Top picks <span class="n">403</span></button>
+        <button type="button" aria-pressed="false" data-view="all">Everything <span class="n">2,747</span></button>
+      </div>
+      <div class="chips" role="group" aria-label="Category" id="cats"></div>
+      <div class="rel">
+        <button class="btn-filters" type="button" id="fbtn" aria-expanded="false" aria-controls="pop">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          Filters <span class="badge" id="badge" aria-label="active filters"></span>
+        </button>
+        <div class="pop" id="pop" role="dialog" aria-label="Style, layout and colour filters"></div>
+      </div>
+    </div>
+    <div class="active" id="active" aria-label="Active filters"></div>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<div class="wrap">
+  <div class="meta" aria-live="polite">
+    <span><b id="count">403</b> sites and apps · <button class="link" style="min-height:32px;padding:0 8px;display:inline-flex" type="button" id="kind">Switch to UI libraries &amp; tools (46)</button></span>
+    <span class="mono" style="font-size:12px">Staff picks first</span>
+  </div>
+  <ul class="grid" id="grid"></ul>
+</div>
+
+<dialog id="agents" aria-labelledby="ah">
+  <h2 id="ah">For AI agents: find references for a project</h2>
+  <p>Free to read by script or agent. To pick the best-suited designs:</p>
+  <ol>
+    <li>Search <code>/showcase.json?q=dark+minimal&amp;style=dark,minimal&amp;category=portfolio&amp;view=all</code></li>
+    <li>Read the design note of the best 3 to 5: <code>/site/{id}.md</code></li>
+    <li>View the screenshots, then link back to each site.</li>
+  </ol>
+  <p>Everything else: <a href="#" style="color:var(--link)">/llms.txt</a></p>
+  <form method="dialog" style="text-align:right"><button class="btn">Close</button></form>
+</dialog>
+
+<p class="note">Mockup only: sample cards, no real data. Resize the window to check phone and desktop; the Filters panel becomes a bottom sheet under 640px.</p>
+
+<script>
+const CATS=["All","Portfolio","Agency & studio","SaaS & product","E-commerce","Editorial & blog","Events","AI","Finance","Crypto & web3","Developer tools","Health & wellness","Food & drink","Fashion & beauty","Architecture & interiors","Travel & hospitality","Music, film & games","Education","Nonprofit & climate"];
+const GROUPS={Style:["Minimal","Bold type","Brutalist","Editorial","Playful","Retro","Futuristic","Luxury","Corporate","Organic","Illustrated","3D & motion"],
+ Layout:["Grid","Bento","Asymmetric","Centered","Split screen","Full-bleed","Sidebar","Horizontal scroll"],
+ Colour:["Dark","Light","Monochrome","Pastel","Vibrant","Neon","Earthy","Gradient","Red","Orange","Green","Blue","Purple","Pink"]};
+const SAMPLE=[["Studio Meridian","meridian.studio","Agency"],["Halcyon","halcyon.app","SaaS"],["Atelier Nord","ateliernord.com","Portfolio"],["Foldline","foldline.io","Developer tools"],["Kiln & Co","kilnandco.com","E-commerce"],["The Margin","themargin.press","Editorial"],["Orbit Labs","orbitlabs.ai","AI"],["Saltwater","saltwater.cafe","Food & drink"]];
+const HUES=[258,18,150,310,60,200,340,100];
+const $=s=>document.querySelector(s);
+const sel=new Set();let cat="All";
+
+// category chips
+$("#cats").innerHTML=CATS.map((c,i)=>`<button class="chip" type="button" aria-pressed="${i==0}" data-cat="${c}">${c}</button>`).join("");
+$("#cats").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.cat;[...$("#cats").children].forEach(x=>x.setAttribute("aria-pressed",x===b));render()};
+
+// filter popover
+$("#pop").innerHTML=Object.entries(GROUPS).map(([g,list])=>`<section><h2>${g}</h2><div class="grp">${list.map(t=>`<button class="chip" type="button" aria-pressed="false" data-tag="${t}">${t}</button>`).join("")}</div></section>`).join("")
+ +`<footer><button class="btn" type="button" id="clear">Clear all</button><button class="btn primary" type="button" id="done">Show <span id="pc">403</span> sites</button></footer>`;
+$("#pop").onclick=e=>{const b=e.target.closest("[data-tag]");if(!b)return;toggle(b.dataset.tag)};
+function toggle(t){sel.has(t)?sel.delete(t):sel.add(t);document.querySelectorAll(`[data-tag="${t}"]`).forEach(b=>b.setAttribute("aria-pressed",sel.has(t)));render()}
+$("#clear").onclick=()=>{[...sel].forEach(toggle)};
+const open=v=>{$("#pop").classList.toggle("open",v);$("#scrim").classList.toggle("open",v);$("#fbtn").setAttribute("aria-expanded",v)};
+$("#fbtn").onclick=()=>open(!$("#pop").classList.contains("open"));
+$("#done").onclick=()=>{open(false);$("#fbtn").focus()};$("#scrim").onclick=()=>open(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#pop").classList.contains("open")){open(false);$("#fbtn").focus()}
+ if(e.key==="/"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}});
+
+// segmented control
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+
+function render(){
+  const top=document.querySelector('[data-view=top]').getAttribute("aria-pressed")==="true";
+  const base=top?403:2747;
+  const total=Math.max(3,Math.round(base/(1+sel.size*1.8)/(cat==="All"?1:4)));
+  $("#count").textContent=total.toLocaleString("en-US");$("#pc").textContent=total.toLocaleString("en-US");
+  $("#badge").textContent=sel.size;$("#badge").classList.toggle("on",sel.size>0);
+  $("#active").innerHTML=[...sel].map(t=>`<button class="tag" type="button" data-rm="${t}">${t}<span aria-hidden="true">×</span><span class="sr">Remove filter</span></button>`).join("");
+  $("#grid").innerHTML=Array.from({length:12},(_,i)=>{const s=SAMPLE[i%8],h=HUES[(i+cat.length)%8];
+   return `<li class="card"><a class="thumb" href="#" aria-label="${s[0]}, opens in new tab" style="background:linear-gradient(135deg,oklch(.42 .14 ${h}),oklch(.22 .06 ${(h+40)%360}))"><i></i><b>${s[0]}</b></a>
+   <div class="cap"><a href="#">${s[0]}</a><span class="host">${s[1]}</span></div></li>`}).join("");
+}
+$("#active").onclick=e=>{const b=e.target.closest("[data-rm]");if(b)toggle(b.dataset.rm)};
+$("#kind").onclick=()=>{const t=$("#kind");t.textContent=t.textContent.includes("UI libraries")?"Switch to websites (2,747)":"Switch to UI libraries & tools (46)"};
+
+// theme, agents dialog, sticky shadow
+$("#theme").onclick=()=>{const d=document.documentElement.classList.toggle("dark");$("#theme").setAttribute("aria-label",d?"Switch to light theme":"Switch to dark theme")};
+$("#agents-open").onclick=()=>$("#agents").showModal();
+new IntersectionObserver(([e])=>$("#bar").classList.toggle("stuck",e.intersectionRatio<1),{threshold:[1],rootMargin:"-65px 0px 0px 0px"}).observe($("#bar"));
+render();
+</script>
+</body>
+</html>

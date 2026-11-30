@@ -1153,3 +1153,10 @@ _(ideas and out-of-scope items noted during sessions)_
 - Lint 0 errors, typecheck passes. Still unconfirmed: the next 07:00 UTC CI run.
 - Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
 - Done (owner said "i trust your judgment"): re-hid Karst Stone Paper, Pollen, Dow-Smith Studio and SPACE10 from batch 2026-11-30-nightly; cache cleared (.md pages can lag 10 minutes). Batch now has 21 listed. Tomorrow's run adds 25 under the new checks.
+
+### Resume here (2026-11-30, home redesign mockup written; nothing built in the app)
+- Installed two skills locally in .claude/skills (untracked on purpose, project only): web-design-guidelines (vercel-labs, review rules) and ui-ux-pro-max (nextlevelbuilder, local search). Do not commit .claude/.
+- Mockup: docs/mockups/home-redesign.html (open in a browser). Changes proposed: sticky header with search, Page types and For AI agents moved into it (agents text in a dialog); intro cut to a headline and one line (hero decor and stats pill removed); one sticky toolbar with Top picks/Everything, a scrolling category row and a Filters button; Style, Layout and Colour moved into a Filters popover (bottom sheet on phones) with removable active chips; grid starts above the fold.
+- Not done: audit of the mockup against the guidelines file, owner review, building it in src/app/page.tsx, directory.tsx and site-header.tsx. Mobile check of the final mockup was interrupted (tab reload); desktop check passed.
+- Nightly promotion: still unconfirmed (see the 2026-11-30 entry above); check after today's CI run.
+- Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
