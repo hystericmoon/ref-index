@@ -1132,5 +1132,6 @@ _(ideas and out-of-scope items noted during sessions)_
 - Page types `signup` and `login` added (migration 20261130000200 applied, page-types.ts, llms.txt). Retagged operate.so /sign-up (signup), telescope.fyi /login and the Shopify customer login (login).
 - Grids retried once on a new day (scripts/capture-details.ts, prefix v8): still status 429, so no capture and no workaround. Short note stays; try again another day.
 - Nightly promotion built: scripts/promote-nightly.mjs, run last by scripts/daily-captures.sh. Settings in scripts/promote.config.json (enabled true, 25 a night, 2,000 total; set enabled false to pause). Picks hidden websites best-first (staff picks, most galleries, tight galleries), same checks as batch A plus a live address check, tags each night unhide_batch = <date>-nightly, clears the cache, logs to tmp/promote.log. First run today promoted 25. It costs no tokens and writes no notes; the new sites are the lighter tier. The CI workflow (.github/workflows/daily-captures.yml) does not run it yet; only the PC job does.
-- Open: writing design notes for the lighter-tier sites (needs a monthly token limit from the owner); Grids on another day; the live .md s-maxage value not read.
+- Owner has no token budget: no automated note-writing. Lighter-tier sites stay without design notes; full notes only by hand in a session.
+- Open: Grids on another day; the live .md s-maxage value not read.
 - Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
