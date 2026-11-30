@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { amEditor } from "@/app/curate/actions";
 import { BrowseSwitch } from "@/components/browse-switch";
+import { MultiDropdown, SelectDropdown } from "@/components/filter-dropdown";
 import { Beam, LiquidSwitch, Orb } from "@/components/effects";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CATEGORIES } from "@/lib/categories";
@@ -140,7 +141,7 @@ function CategoryChips({ value, onChange, counts }: { value: string; onChange: (
     <div
       role="group"
       aria-label="Category"
-      className="order-last -mx-1 flex min-w-0 basis-full gap-1.5 overflow-x-auto px-1 py-0.5 lg:order-none lg:basis-0 lg:flex-1 [mask-image:linear-gradient(90deg,#000_calc(100%-1.75rem),transparent)] [scrollbar-width:none]"
+      className="order-last -mx-1 hidden min-w-0 basis-full sm:flex gap-1.5 overflow-x-auto px-1 py-0.5 lg:order-none lg:basis-0 lg:flex-1 [mask-image:linear-gradient(90deg,#000_calc(100%-1.75rem),transparent)] [scrollbar-width:none]"
     >
       {chip("", "All categories")}
       {shown.filter((c) => c.group === "type").map((c) => chip(c.id, c.label, counts[c.id] ?? 0))}
@@ -504,13 +505,36 @@ function ShowcaseView({
             onChange={setCategory}
             counts={Object.fromEntries(Object.entries(categoryCounts).map(([id, n]) => [id, n[curation]]))}
           />
-          <FiltersMenu
-            value={styles}
-            onChange={setStyles}
-            counts={Object.fromEntries(Object.entries(styleCounts).map(([id, n]) => [id, n[curation]]))}
-            matches={matchTotal}
-            noun={kind === "tools" ? "tools" : "sites"}
+          <div className="ml-auto hidden sm:block lg:ml-0">
+            <FiltersMenu
+              value={styles}
+              onChange={setStyles}
+              counts={Object.fromEntries(Object.entries(styleCounts).map(([id, n]) => [id, n[curation]]))}
+              matches={matchTotal}
+              noun={kind === "tools" ? "tools" : "sites"}
+            />
+          </div>
+        </div>
+        {/* Phones: one dropdown per filter instead of rows of chips. */}
+        <div className="flex flex-wrap gap-2 sm:hidden">
+          <SelectDropdown
+            label="Category"
+            value={category}
+            onChange={setCategory}
+            options={[{ id: "", label: "All" }, ...CATEGORIES.filter((c) => categoryCounts[c.id]?.[curation] || c.id === category).map((c) => ({ id: c.id, label: c.label }))]}
           />
+          {styleGroups(styles, Object.fromEntries(Object.entries(styleCounts).map(([id, n]) => [id, n[curation]]))).map((g) => {
+            const ids = g.tags.map((t) => t.id);
+            return (
+              <MultiDropdown
+                key={g.id}
+                label={g.label}
+                value={styles.filter((v) => ids.includes(v))}
+                options={g.tags.map((t) => ({ id: t.id, label: t.label }))}
+                onChange={(next) => setStyles([...styles.filter((v) => !ids.includes(v)), ...next].slice(-4))}
+              />
+            );
+          })}
         </div>
         <ActiveFilters value={styles} onChange={setStyles} />
       </div>

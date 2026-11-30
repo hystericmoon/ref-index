@@ -1184,3 +1184,9 @@ _(ideas and out-of-scope items noted during sessions)_
 ### Resume here (2026-11-30, pattern row on /pages restyled as a sub-filter)
 - src/app/pages/page.tsx: the pattern chips now sit under a left rule with a "Pattern" label, smaller and softer than the page-type chips (muted fill; selected = accent fill with a ring), and read "Hero video", "3D WebGL" instead of the raw tags (URLs unchanged). Checked locally on desktop; not checked on phone or live.
 - Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
+
+### Resume here (2026-11-30, phone filters are dropdowns)
+- New src/components/filter-dropdown.tsx. Under 640px the home page shows `Category: All ▾` (single choice) plus `Style`, `Layout`, `Colour` as multi-select checkbox lists (stay open while ticking; sticky Done button; up to 4 styles in all, as before), and /pages shows `Page type` and `Pattern` as single-choice link lists (counts as hints). From 640px up nothing changed: chips, Filters side panel, pattern sub-row. 44px rows throughout.
+- Checked locally at 375px: Style list opened, two ticks gave ?style=minimal,bold and 2 checked with the list still open; Page type list on /pages navigated to ?type=pricing keeping the pattern. At 1280px the chips and Filters button show and no dropdowns. Lint 0 errors, typecheck and build pass.
+- Not checked: live deploy; the Done button was added after the phone test (typecheck only); Layout and Colour lists and the Category list on the home page weren't opened.
+- Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.

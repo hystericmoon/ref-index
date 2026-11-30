@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BrowseSwitch } from "@/components/browse-switch";
+import { SelectDropdown } from "@/components/filter-dropdown";
 import { SITE_NAME } from "@/lib/brand";
 import { cachedPageTypeCounts, cachedShowcasePages } from "@/lib/db/showcase-cache";
 import { PAGE_PATTERNS, PAGE_PATTERN_IDS, PAGE_TYPES, PAGE_TYPE_IDS, pageTypeLabel } from "@/lib/page-types";
@@ -58,7 +59,19 @@ export default async function PagesPage({ searchParams }: { searchParams: Promis
         </p>
       </header>
 
-      <nav aria-label="Page type" className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 sm:hidden">
+        <SelectDropdown
+          label="Page type"
+          value={type}
+          options={[{ id: "", label: "All", href: href({ type: "" }) }, ...PAGE_TYPES.filter((t) => counts[t.id]).map((t) => ({ id: t.id, label: t.label, hint: String(counts[t.id]), href: href({ type: t.id }) }))]}
+        />
+        <SelectDropdown
+          label="Pattern"
+          value={pattern}
+          options={[{ id: "", label: "All", href: href({ pattern: "" }) }, ...PAGE_PATTERNS.map((p) => ({ id: p, label: patternLabel(p), href: href({ pattern: p }) }))]}
+        />
+      </div>
+      <nav aria-label="Page type" className="hidden flex-wrap gap-2 sm:flex">
         <Link href={href({ type: "" })} aria-current={!type ? "true" : undefined} className={chip(!type)}>
           All
         </Link>
@@ -69,7 +82,7 @@ export default async function PagesPage({ searchParams }: { searchParams: Promis
         ))}
       </nav>
       {/* A sub-filter of the page type above: indented under a rule, smaller, softer chips. */}
-      <nav aria-label="Pattern" className="flex flex-col gap-2 border-l-2 pl-4 sm:flex-row sm:items-start sm:gap-3">
+      <nav aria-label="Pattern" className="hidden flex-col gap-2 border-l-2 pl-4 sm:flex sm:flex-row sm:items-start sm:gap-3">
         <span className="shrink-0 pt-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase sm:min-w-16 sm:pt-2.5">Pattern</span>
         <div className="flex flex-wrap gap-1.5">
           {PAGE_PATTERNS.map((p) => (
