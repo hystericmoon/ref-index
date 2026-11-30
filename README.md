@@ -3,9 +3,8 @@
 A private library of UI screens you capture and tag, plus a public index of the websites and
 apps that design galleries feature.
 
-- Product brief: `docs/brief.md`
-- Session plan: `docs/sessions.md`
-- Progress log: `docs/progress.md`
+- Current state and next steps: `docs/progress.md` (start here)
+- Agent-readable endpoints: `public/llms.txt`
 
 ## Run locally (Windows, PowerShell)
 

@@ -1,8 +1,9 @@
-# Ref Index
+# Ref Index (Openrefs)
 
-A private, taggable library of UI screenshots (Mobbin-style) plus a public directory
-of 21 design reference sites. Full product context: `docs/brief.md` (read only when a
-task needs product decisions). Session plan and status: `docs/sessions.md`.
+A public, searchable directory of well-designed websites (about 2,700 curated references, plus
+46 UI libraries and tools, plus single-page screenshots by page type), and a private,
+taggable library of UI screenshots under `/library`. Live at https://ref-index.vercel.app.
+Current state, next steps and how the jobs run: `docs/progress.md` (read it first).
 
 ## Stack
 - Next.js (App Router) + TypeScript, strict mode
@@ -10,20 +11,14 @@ task needs product decisions). Session plan and status: `docs/sessions.md`.
 - Supabase (hosted, Tokyo ap-northeast-1; no local DB): Postgres, Auth, Storage (bucket `screens`),
   row-level security on every table. Keys: publishable key in the browser, secret key
   only in server code and `.env.local`, never committed
-- sharp for thumbnails, generated on upload (WebP, 480px wide) next to the original
-- Search: Postgres full-text + pg_trgm. No external search service yet
-- Hosting: Vercel
+- sharp for thumbnails (WebP, 480px wide); directory pictures on Cloudflare Pages and R2
+- Search: Postgres full-text + pg_trgm. No external search service
+- Hosting: Vercel (a push to main deploys)
 
 ## Layout
-- `src/app` routes · `src/components` UI · `src/lib` data access and helpers
+- `src/app` routes · `src/components` UI · `src/lib` data access and helpers · `scripts` capture and nightly jobs
 - `supabase/migrations` SQL migrations (never edit an applied migration; add a new one)
-- `supabase/seed.sql` example data, clearly marked as sample
-- `docs/` brief, sessions, progress log
-
-## Data model (summary)
-apps, screens, flows, flow_screens (ordered), facets, tags (belongs to a facet),
-screen_tags, sources. Facets: screen_type, ui_element, pattern, platform, industry.
-Details in `docs/brief.md`.
+- `docs/` progress (start here), legal drafts, cloud handover, mockups
 
 ## Conventions
 - Server Components by default; `"use client"` only for interactive pieces
@@ -37,9 +32,14 @@ Details in `docs/brief.md`.
 - `pnpm dev` · `pnpm build` · `pnpm lint` · `pnpm typecheck` (Windows, PowerShell)
 - `pnpm supabase db push` applies new migrations to the hosted project
 
-## Working rules (to keep sessions small)
-- Stay inside the current session's scope in `docs/sessions.md`. Note anything else
-  under "Later" in `docs/progress.md` instead of doing it.
+## Working rules
+- Model: Sonnet only, no Haiku. At most 3 subagents at a time. Don't poll for background work.
 - Read only the files the task needs. Don't scan the whole repo.
-- Before finishing: run lint, typecheck and build, commit, and append a 3–5 line entry
-  to `docs/progress.md` (what shipped, decisions, open issues).
+- After each task: run lint, typecheck and build, rewrite the "Resume here" section of
+  `docs/progress.md` (replace it, keep the file under ~100 lines), commit and push.
+- Plan anything beyond the asked task and ask before building. Don't deploy or change data without a yes.
+- The owner has no API budget: never ask for an API key or add automated API-based writing.
+- Start of a session (or when told "continue"): read `docs/progress.md`, brief the owner in a few
+  lines from "Resume here", then do its first "Next" item.
+- When the owner says they will clear the session: save progress, commit and push, then reply with
+  a one-line restart prompt, e.g. "Continue ref-index: read CLAUDE.md and docs/progress.md."
