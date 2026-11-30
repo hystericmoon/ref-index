@@ -1152,3 +1152,4 @@ _(ideas and out-of-scope items noted during sessions)_
 - NOT done: re-hiding Karst Stone Paper, Pollen, Dow-Smith Studio and SPACE10 (the tool was denied; owner has not said to). Nuno Coelho Santos is the same person on a new domain, so keep listed. Daniel Eckler and Josef Lueger have no categories but are fine. Re-hide with: update public.showcase_items set status='hidden' where unhide_batch='2026-11-30-nightly' and name in (...); then node --env-file=.env.local scripts/clear-cache.ts.
 - Lint 0 errors, typecheck passes. Still unconfirmed: the next 07:00 UTC CI run.
 - Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
+- Done (owner said "i trust your judgment"): re-hid Karst Stone Paper, Pollen, Dow-Smith Studio and SPACE10 from batch 2026-11-30-nightly; cache cleared (.md pages can lag 10 minutes). Batch now has 21 listed. Tomorrow's run adds 25 under the new checks.
