@@ -13,6 +13,7 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHe
 import { CATEGORIES } from "@/lib/categories";
 import type { CategoryCounts, ShowcaseEntry, ShowcaseKind, ShowcaseView as Curation, StyleCounts } from "@/lib/db/showcase";
 import { STYLE_GROUPS, STYLES } from "@/lib/styles";
+import { PagesPanel, type PagesResult } from "./pages-panel";
 
 // Curation controls only load for editors, so visitors don't download them.
 const EditorTools = dynamic(() => import("@/app/curate/editor-tools").then((m) => m.EditorTools));
@@ -26,6 +27,12 @@ const PLATFORM_LABEL: Record<string, string> = { web: "Web", "3d": "3D", ios: "i
 const mightBeSignedIn = () => /(?:^|; )sb-[^=]*-auth-token/.test(document.cookie);
 
 type Filters = { kind: ShowcaseKind; view: Curation; q: string; category: string; styles: string[] };
+
+/** Which list the page shows: whole sites (or UI libraries), or single pages. */
+export type Section = "sites" | "pages";
+
+/** The Pages list's filters from the address, and the server's first batch for them (only when the address asks for Pages). */
+export type PagesStart = { type: string; pattern: string; data: PagesResult | null };
 
 /** Everything the directory shows besides the cards, for one kind of entry. */
 type KindCounts = { viewCounts: Record<Curation, number>; categoryCounts: CategoryCounts; styleCounts: StyleCounts };
@@ -41,20 +48,28 @@ function hostOf(url: string | null) {
 }
 
 /** Keep the filters in the URL so a link, a reload or the Back button reproduces what you see. */
-function useUrlState({ kind, view, q, category, styles }: Filters) {
+function useUrlState({ kind, view, q, category, styles, section, pType, pPattern }: Filters & { section: Section; pType: string; pPattern: string }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const set = (k: string, v: string) => (v ? params.set(k, v) : params.delete(k));
-    set("kind", kind === "website" ? "" : kind);
-    set("view", kind === "tools" || view === "top" ? "" : view);
-    set("q", q.trim());
-    set("category", category);
-    set("style", styles.join(","));
-    // Old links may still carry the gallery filter, which no longer exists.
-    params.delete("gallery");
+    if (section === "pages") {
+      set("show", "pages");
+      set("type", pType);
+      set("pattern", pPattern);
+      for (const k of ["kind", "view", "q", "category", "style", "gallery", "offset"]) params.delete(k);
+    } else {
+      for (const k of ["show", "type", "pattern"]) params.delete(k);
+      set("kind", kind === "website" ? "" : kind);
+      set("view", kind === "tools" || view === "top" ? "" : view);
+      set("q", q.trim());
+      set("category", category);
+      set("style", styles.join(","));
+      // Old links may still carry the gallery filter, which no longer exists.
+      params.delete("gallery");
+    }
     const search = params.toString();
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
-  }, [kind, view, q, category, styles]);
+  }, [kind, view, q, category, styles, section, pType, pPattern]);
 }
 
 function SearchField({
@@ -402,12 +417,21 @@ function ShowcaseView({
   allCounts,
   initialFilters,
   initialTotal,
+  initialSection,
+  pagesStart,
+  pageTypeCounts,
 }: {
   initial: ShowcaseEntry[];
   allCounts: Record<ShowcaseKind, KindCounts>;
   initialFilters: Filters;
   initialTotal: number;
+  initialSection: Section;
+  pagesStart: PagesStart;
+  pageTypeCounts: Record<string, number>;
 }) {
+  const [section, setSection] = useState<Section>(initialSection);
+  const [pType, setPType] = useState(pagesStart.type);
+  const [pPattern, setPPattern] = useState(pagesStart.pattern);
   // Filtering and paging run in the database; the page ships the first 60 matches for the URL's filters.
   const [kind, setKind] = useState<ShowcaseKind>(initialFilters.kind);
   // Tools have no staff picks yet, so that menu always lists everything.
@@ -422,7 +446,7 @@ function ShowcaseView({
   const [q, setQ] = useState(initialFilters.q);
   const [category, setCategory] = useState(initialFilters.category);
   const [styles, setStyles] = useState(initialFilters.styles);
-  useUrlState({ kind, view: curation, q, category, styles });
+  useUrlState({ kind, view: curation, q, category, styles, section, pType, pPattern });
   const switchKind = (next: ShowcaseKind) => {
     // Categories and style tags differ between the two menus, so they start clean.
     setCategory("");
@@ -477,9 +501,36 @@ function ShowcaseView({
   const gridRef = useRef<HTMLUListElement>(null);
   const roving = useRovingGrid(gridRef, list);
 
+  const browse = section === "pages" ? "pages" : kind === "tools" ? "tools" : "sites";
+  const onBrowse = (v: "sites" | "pages" | "tools") => {
+    if (v === "pages") {
+      setSection("pages");
+      return;
+    }
+    setSection("sites");
+    const next: ShowcaseKind = v === "tools" ? "tools" : "website";
+    if (next !== kind) switchKind(next);
+  };
+  if (section === "pages") {
+    return (
+      <div className="flex flex-col gap-4">
+        <BrowseSwitch current={browse} onSelect={onBrowse} />
+        <PagesPanel
+          type={pType}
+          pattern={pPattern}
+          onType={setPType}
+          onPattern={setPPattern}
+          counts={pageTypeCounts}
+          // The server's batch only fits the address it was built for.
+          initial={pagesStart.data && pType === pagesStart.type && pPattern === pagesStart.pattern ? pagesStart.data : null}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-4" aria-busy={loading}>
-      <BrowseSwitch current={kind === "tools" ? "tools" : "sites"} onSelect={(v) => switchKind(v === "tools" ? "tools" : "website")} />
+      <BrowseSwitch current={browse} onSelect={onBrowse} />
       <SearchField id="showcase-q" label={kind === "tools" ? "Search UI libraries and tools" : "Search showcase"} value={q} onChange={setQ} placeholder={kind === "tools" ? "Search libraries or tools…" : "Search sites or tags…"} busy={loading} />
       {/* One toolbar that stays in view while the grid scrolls. */}
       <div className="z-30 -mx-4 flex flex-col gap-2 md:sticky md:top-0 bg-background/95 px-4 py-2 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
@@ -603,11 +654,17 @@ export function Directory({
   counts,
   initialFilters,
   initialTotal,
+  initialSection,
+  pagesStart,
+  pageTypeCounts,
 }: {
   showcase: ShowcaseEntry[];
   counts: Record<ShowcaseKind, KindCounts>;
   initialFilters: Filters;
   initialTotal: number;
+  initialSection: Section;
+  pagesStart: PagesStart;
+  pageTypeCounts: Record<string, number>;
 }) {
   return (
     <ShowcaseView
@@ -615,6 +672,9 @@ export function Directory({
       allCounts={counts}
       initialFilters={initialFilters}
       initialTotal={initialTotal}
+      initialSection={initialSection}
+      pagesStart={pagesStart}
+      pageTypeCounts={pageTypeCounts}
     />
   );
 }

@@ -3,7 +3,8 @@ import { SITE_NAME, SITE_TAGLINE } from "@/lib/brand";
 import { CATEGORY_IDS } from "@/lib/categories";
 import { parseStyles } from "@/lib/styles";
 import { SHOWCASE_KINDS, SHOWCASE_VIEWS, THUMBS, THUMBS_SMALL, type ShowcaseKind, type ShowcaseView } from "@/lib/db/showcase";
-import { cachedDirectoryCounts, cachedShowcasePage } from "@/lib/db/showcase-cache";
+import { cachedDirectoryCounts, cachedPageTypeCounts, cachedShowcasePage, cachedShowcasePages } from "@/lib/db/showcase-cache";
+import { PAGE_PATTERN_IDS, PAGE_TYPE_IDS } from "@/lib/page-types";
 import { Directory } from "./directory";
 
 /** The HTML carries one screenful of top picks; search and paging go through /showcase.json. */
@@ -26,10 +27,16 @@ export default async function Home({
     view: kind === "tools" ? ("all" as const) : SHOWCASE_VIEWS.includes(one("view") as ShowcaseView) ? (one("view") as ShowcaseView) : "top",
     category: CATEGORY_IDS.has(one("category")) ? one("category") : "",
   };
-  // Galleries aren't credited on the public site, so their names and counts aren't shown here.
-  const [showcase, counts] = await Promise.all([
+  // The Pages list (single page screenshots) is the same screen with another list in it: ?show=pages.
+  const section = one("show") === "pages" ? ("pages" as const) : ("sites" as const);
+  const pType = PAGE_TYPE_IDS.has(one("type")) ? one("type") : "";
+  const pPattern = PAGE_PATTERN_IDS.has(one("pattern")) ? one("pattern") : "";
+  // Galleries are not credited on the public site, so their names and counts are not shown here.
+  const [showcase, counts, pageTypeCounts, pagesData] = await Promise.all([
     cachedShowcasePage({ ...filters, limit: FIRST_SCREEN }),
     cachedDirectoryCounts(),
+    cachedPageTypeCounts(),
+    section === "pages" ? cachedShowcasePages({ type: pType || undefined, pattern: pPattern || undefined, offset: 0, limit: 48 }) : Promise.resolve(null),
   ]);
 
   return (
@@ -53,6 +60,9 @@ export default async function Home({
         counts={counts}
         initialFilters={filters}
         initialTotal={showcase.total}
+        initialSection={section}
+        pagesStart={{ type: pType, pattern: pPattern, data: pagesData }}
+        pageTypeCounts={pageTypeCounts}
       />
     </main>
   );

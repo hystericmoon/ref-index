@@ -7,7 +7,7 @@ export type BrowseView = "sites" | "pages" | "tools";
 
 const OPTIONS: { id: BrowseView; label: string; href: string }[] = [
   { id: "sites", label: "Sites", href: "/" },
-  { id: "pages", label: "Pages", href: "/pages" },
+  { id: "pages", label: "Pages", href: "/?show=pages" },
   { id: "tools", label: "UI libraries", href: "/?kind=tools" },
 ];
 
@@ -17,17 +17,17 @@ const ITEM =
 /**
  * What you are browsing: whole sites, single pages (pricing, about, case studies), or UI libraries.
  * It sits first on the home page and on /pages, so the three always read as tabs. On the home page
- * Sites and UI libraries switch in place (onSelect); everything else is a normal link.
+ * all three switch in place (onSelect); without it they are plain links.
  */
-export function BrowseSwitch({ current, onSelect }: { current: BrowseView; onSelect?: (view: "sites" | "tools") => void }) {
+export function BrowseSwitch({ current, onSelect }: { current: BrowseView; onSelect?: (view: BrowseView) => void }) {
   return (
     <nav aria-label="Browse" className="inline-flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-muted p-1">
       {OPTIONS.map((o) => {
         const active = o.id === current;
         const cls = cn(ITEM, active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground");
-        if (onSelect && o.id !== "pages") {
+        if (onSelect) {
           return (
-            <button key={o.id} type="button" aria-pressed={active} onClick={() => onSelect(o.id as "sites" | "tools")} className={cls}>
+            <button key={o.id} type="button" aria-pressed={active} onClick={() => onSelect(o.id)} className={cls}>
               {o.label}
             </button>
           );
