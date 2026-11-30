@@ -1,12 +1,13 @@
 "use client";
 
-import { Search, Sparkles } from "lucide-react";
+import { Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { amEditor } from "@/app/curate/actions";
 import { Beam, LiquidSwitch, Orb } from "@/components/effects";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CATEGORIES } from "@/lib/categories";
 import type { CategoryCounts, ShowcaseEntry, ShowcaseKind, ShowcaseView as Curation, StyleCounts } from "@/lib/db/showcase";
 import { STYLE_GROUPS, STYLES } from "@/lib/styles";
@@ -27,7 +28,6 @@ type Filters = { kind: ShowcaseKind; view: Curation; q: string; category: string
 /** Everything the directory shows besides the cards, for one kind of entry. */
 type KindCounts = { viewCounts: Record<Curation, number>; categoryCounts: CategoryCounts; styleCounts: StyleCounts };
 
-const KIND_LABEL: Record<ShowcaseKind, string> = { website: "Website references", tools: "UI libraries & tools" };
 
 function hostOf(url: string | null) {
   if (!url) return "";
@@ -117,23 +117,30 @@ function showcaseUrl(kind: ShowcaseKind, view: Curation, q: string, category: st
   return `/showcase.json${params.size ? `?${params}` : ""}`;
 }
 
-/** One row of category chips: what kind of site, then what field. Empty categories are left out. */
+const CHIP =
+  "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border bg-card px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9";
+
+/** One scrolling row of category chips: what kind of site, then what field. Empty categories are left out; counts live in the tooltip. */
 function CategoryChips({ value, onChange, counts }: { value: string; onChange: (id: string) => void; counts: Record<string, number> }) {
   const chip = (id: string, label: string, n?: number) => (
     <button
       key={id || "all"}
       type="button"
       aria-pressed={value === id}
+      title={n === undefined ? undefined : `${n.toLocaleString("en-US")} sites`}
       onClick={() => onChange(value === id ? "" : id)}
-      className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border bg-card px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9"
+      className={CHIP}
     >
       {label}
-      {n !== undefined && <span className="font-mono text-[11px] opacity-70">{n.toLocaleString("en-US")}</span>}
     </button>
   );
   const shown = CATEGORIES.filter((c) => counts[c.id] || c.id === value);
   return (
-    <div role="group" aria-label="Category" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+    <div
+      role="group"
+      aria-label="Category"
+      className="order-last -mx-1 flex min-w-0 basis-full gap-1.5 overflow-x-auto px-1 py-0.5 lg:order-none lg:basis-0 lg:flex-1 [mask-image:linear-gradient(90deg,#000_calc(100%-1.75rem),transparent)] [scrollbar-width:none]"
+    >
       {chip("", "All categories")}
       {shown.filter((c) => c.group === "type").map((c) => chip(c.id, c.label, counts[c.id] ?? 0))}
       <span aria-hidden="true" className="mx-1 w-px shrink-0 self-stretch bg-border" />
@@ -142,30 +149,105 @@ function CategoryChips({ value, onChange, counts }: { value: string; onChange: (
   );
 }
 
-/** Chips for the style, layout and colour tags; several can be on at once (a site must have all of them). Hidden until tags exist. */
-function StyleChips({ value, onChange, counts }: { value: string[]; onChange: (ids: string[]) => void; counts: Record<string, number> }) {
-  const groups = STYLE_GROUPS.map((g) => ({ ...g, tags: STYLES.filter((t) => t.group === g.id && (counts[t.id] || value.includes(t.id))) })).filter((g) => g.tags.length);
+/** Style, layout and colour tags that have sites (or are on), grouped. Several can be on at once (a site must have all of them). */
+function styleGroups(value: string[], counts: Record<string, number>) {
+  return STYLE_GROUPS.map((g) => ({ ...g, tags: STYLES.filter((t) => t.group === g.id && (counts[t.id] || value.includes(t.id))) })).filter((g) => g.tags.length);
+}
+
+/** The Filters button and its side panel (full width on phones). Hidden until tags exist. */
+function FiltersMenu({ value, onChange, counts, matches, noun }: { value: string[]; onChange: (ids: string[]) => void; counts: Record<string, number>; matches: number; noun: string }) {
+  const groups = styleGroups(value, counts);
   if (!groups.length) return null;
   return (
-    <div className="flex flex-col gap-2">
-      {groups.map((g) => (
-        <div key={g.id} role="group" aria-label={g.label} className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-          <span className="w-16 shrink-0 text-xs font-medium text-muted-foreground">{g.label}</span>
-          {g.tags.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              aria-pressed={value.includes(t.id)}
-              onClick={() => onChange(value.includes(t.id) ? value.filter((v) => v !== t.id) : [...value, t.id].slice(-4))}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border bg-card px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9"
-            >
-              {t.label}
-              <span className="font-mono text-[11px] opacity-70">{(counts[t.id] ?? 0).toLocaleString("en-US")}</span>
-            </button>
+    <Sheet>
+      <SheetTrigger asChild>
+        <button
+          type="button"
+          className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border bg-card px-4 text-sm font-semibold transition-colors lg:ml-0 hover:border-ring/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:min-h-9"
+        >
+          <SlidersHorizontal className="size-4" aria-hidden="true" />
+          Filters
+          {value.length > 0 && (
+            <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 font-mono text-[11px] font-semibold text-primary-foreground">
+              {value.length}
+              <span className="sr-only"> active</span>
+            </span>
+          )}
+        </button>
+      </SheetTrigger>
+      <SheetContent side="right" className="w-full gap-0 sm:max-w-md">
+        <SheetHeader>
+          <SheetTitle>Filters</SheetTitle>
+          <SheetDescription>Pick up to four. A site must have all of them.</SheetDescription>
+        </SheetHeader>
+        <div className="flex flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-4 pb-6">
+          {groups.map((g) => (
+            <section key={g.id} aria-labelledby={`filter-${g.id}`}>
+              <h3 id={`filter-${g.id}`} className="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                {g.label}
+              </h3>
+              <div role="group" aria-labelledby={`filter-${g.id}`} className="flex flex-wrap gap-1.5">
+                {g.tags.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-pressed={value.includes(t.id)}
+                    title={`${(counts[t.id] ?? 0).toLocaleString("en-US")} sites`}
+                    onClick={() => onChange(value.includes(t.id) ? value.filter((v) => v !== t.id) : [...value, t.id].slice(-4))}
+                    className={CHIP}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </section>
           ))}
         </div>
-      ))}
-    </div>
+        <SheetFooter className="flex-row items-center justify-between border-t">
+          <button
+            type="button"
+            disabled={!value.length}
+            onClick={() => onChange([])}
+            className="min-h-11 rounded-full px-4 text-sm font-semibold hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50"
+          >
+            Clear all
+          </button>
+          <SheetClose asChild>
+            <button
+              type="button"
+              className="min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+            >
+              Show {matches.toLocaleString("en-US")} {noun}
+            </button>
+          </SheetClose>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+/** Removable chips for the filters that are on, under the toolbar. */
+function ActiveFilters({ value, onChange }: { value: string[]; onChange: (ids: string[]) => void }) {
+  if (!value.length) return null;
+  return (
+    <ul aria-label="Active filters" className="flex flex-wrap gap-1.5">
+      {value.map((id) => {
+        const label = STYLES.find((t) => t.id === id)?.label ?? id;
+        return (
+          <li key={id}>
+            <button
+              type="button"
+              onClick={() => onChange(value.filter((v) => v !== id))}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent pr-2.5 pl-3.5 text-sm font-medium text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:min-h-8"
+            >
+              {label}
+              <X className="size-3.5" aria-hidden="true" />
+              <span className="sr-only"> (remove filter)</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -396,50 +478,42 @@ function ShowcaseView({
   const roving = useRovingGrid(gridRef, list);
 
   return (
-    <div className="flex flex-col gap-5" aria-busy={loading}>
-      <div className="flex flex-col gap-5 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-6 lg:gap-y-3">
-        <LiquidSwitch
-          label="Menu"
-          value={kind}
-          onChange={switchKind}
-          options={(["website", "tools"] as const).map((k) => ({
-            value: k,
-            label: (
-              <>
-                {KIND_LABEL[k]} <span className="ml-1 hidden font-mono text-xs text-muted-foreground sm:inline">{allCounts[k].viewCounts.all.toLocaleString("en-US")}</span>
-              </>
-            ),
-          }))}
-        />
-      </div>
-      <SearchField id="showcase-q" label={kind === "tools" ? "Search UI libraries and tools" : "Search showcase"} value={q} onChange={setQ} placeholder={kind === "tools" ? "Search libraries or tools" : "Search sites or tags"} busy={loading} />
-      {kind === "website" && (
-        <div className="flex flex-col gap-5 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-6 lg:gap-y-3">
-          <LiquidSwitch
-            label="Collection"
-            value={pickedCuration}
-            onChange={setCuration}
-            options={(["top", "all"] as const).map((c) => ({
-              value: c,
-              label: (
-                <>
-                  {CURATION_LABEL[c]} <span className="ml-1 hidden font-mono text-xs text-muted-foreground sm:inline">{counts[c].toLocaleString("en-US")}</span>
-                </>
-              ),
-            }))}
+    <div className="flex flex-col gap-4" aria-busy={loading}>
+      <SearchField id="showcase-q" label={kind === "tools" ? "Search UI libraries and tools" : "Search showcase"} value={q} onChange={setQ} placeholder={kind === "tools" ? "Search libraries or tools…" : "Search sites or tags…"} busy={loading} />
+      {/* One toolbar that stays in view while the grid scrolls. */}
+      <div className="z-30 -mx-4 flex flex-col gap-2 md:sticky md:top-0 bg-background/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+        <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
+          {kind === "website" && (
+            <LiquidSwitch
+              label="Collection"
+              value={pickedCuration}
+              onChange={setCuration}
+              className="shrink-0 flex-nowrap"
+              options={(["top", "all"] as const).map((c) => ({
+                value: c,
+                label: (
+                  <>
+                    {CURATION_LABEL[c]} <span className="ml-1 hidden font-mono text-xs text-muted-foreground sm:inline">{counts[c].toLocaleString("en-US")}</span>
+                  </>
+                ),
+              }))}
+            />
+          )}
+          <CategoryChips
+            value={category}
+            onChange={setCategory}
+            counts={Object.fromEntries(Object.entries(categoryCounts).map(([id, n]) => [id, n[curation]]))}
+          />
+          <FiltersMenu
+            value={styles}
+            onChange={setStyles}
+            counts={Object.fromEntries(Object.entries(styleCounts).map(([id, n]) => [id, n[curation]]))}
+            matches={matchTotal}
+            noun={kind === "tools" ? "tools" : "sites"}
           />
         </div>
-      )}
-      <CategoryChips
-        value={category}
-        onChange={setCategory}
-        counts={Object.fromEntries(Object.entries(categoryCounts).map(([id, n]) => [id, n[curation]]))}
-      />
-      <StyleChips
-        value={styles}
-        onChange={setStyles}
-        counts={Object.fromEntries(Object.entries(styleCounts).map(([id, n]) => [id, n[curation]]))}
-      />
+        <ActiveFilters value={styles} onChange={setStyles} />
+      </div>
       <p aria-live="polite" className="flex min-h-6 flex-wrap items-center gap-x-2 text-sm text-muted-foreground tabular-nums">
         {matchTotal === total ? (
           <span>
@@ -451,6 +525,15 @@ function ShowcaseView({
           </span>
         )}
         <span>{kind === "tools" ? "Component libraries, generators and design tools. Not website references." : CURATION_NOTE[curation]}</span>
+        <button
+          type="button"
+          onClick={() => switchKind(kind === "tools" ? "website" : "tools")}
+          className="inline-flex min-h-11 items-center rounded-full px-2 font-medium text-link underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:min-h-8"
+        >
+          {kind === "tools"
+            ? `Switch to website references (${allCounts.website.viewCounts.all.toLocaleString("en-US")})`
+            : `Switch to UI libraries & tools (${allCounts.tools.viewCounts.all.toLocaleString("en-US")})`}
+        </button>
         {loading && (
           <span className="inline-flex items-center gap-1.5">
             <Orb label="Updating results" /> Updating…

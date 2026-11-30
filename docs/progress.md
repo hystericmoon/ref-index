@@ -1160,3 +1160,10 @@ _(ideas and out-of-scope items noted during sessions)_
 - Not done: audit of the mockup against the guidelines file, owner review, building it in src/app/page.tsx, directory.tsx and site-header.tsx. Mobile check of the final mockup was interrupted (tab reload); desktop check passed.
 - Nightly promotion: still unconfirmed (see the 2026-11-30 entry above); check after today's CI run.
 - Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.
+
+### Resume here (2026-11-30, home redesign built locally; lint 0 errors, typecheck and build pass)
+- Built from docs/mockups/home-redesign.html: slim intro (hero decor deleted), header links Page types and For AI agents (src/components/agents-dialog.tsx; the same two links sit under the intro below 768px), toolbar with Top picks/Everything, a scrolling category row (counts now in tooltips) and a Filters button; Style, Layout and Colour moved into a right-hand Filters panel (Sheet, full width on phones) with removable active chips; "Switch to UI libraries & tools" is a link in the count line.
+- Differences from the mockup: search stays in the page (above the toolbar) rather than in the header, so live search keeps working; Filters is a side panel, not a popover; the toolbar is sticky from 768px up only (on phones it would take 124px).
+- Checked in the browser: desktop and 375px render, no console errors, a style filter updates the URL and count (162 of 403), agents dialog opens, no horizontal scroll. Guidelines audit done by hand against the rules file (placeholders end with an ellipsis, overscroll-contain, remove-filter label).
+- Not done: deploy and live check; the 21-pill category row scrolls sideways (mouse users need shift-scroll or a trackpad; consider arrows if it feels hard); nightly promotion still unconfirmed (see 2026-11-30 entries above).
+- Rules: Sonnet only, no Haiku, at most 3 subagents at once, don't poll, save progress and commit/push after each task.

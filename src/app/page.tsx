@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { HeroDecor } from "@/components/hero-decor";
+import { AgentsDialog } from "@/components/agents-dialog";
+import { Button } from "@/components/ui/button";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/brand";
 import { CATEGORY_IDS } from "@/lib/categories";
 import { parseStyles } from "@/lib/styles";
@@ -34,48 +35,24 @@ export default async function Home({
   ]);
 
   return (
-    <main className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-10 px-4 pb-24 sm:px-6 lg:px-10">
+    <main className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-6 px-4 pb-24 sm:px-6 lg:px-10">
       {/* The first cards' pictures come from Cloudflare Pages: open that connection while the HTML streams (React moves it into <head>). */}
       <link rel="preconnect" href={THUMBS_SMALL} />
       <link rel="preconnect" href={THUMBS} />
-      <header className="relative isolate flex flex-col items-center gap-5 pt-14 pb-2 text-center sm:py-20">
-        <HeroDecor />
-        <p className="rounded-full border bg-card/80 px-3 py-1 font-mono text-xs text-muted-foreground backdrop-blur">
-          <b className="font-medium text-foreground">{counts.website.viewCounts.all.toLocaleString("en-US")}</b> sites · <b className="font-medium text-foreground">{counts.tools.viewCounts.all.toLocaleString("en-US")}</b> UI libraries and tools · free
-        </p>
-        <h1 className="max-w-[16ch] text-4xl font-semibold tracking-[-0.035em] text-balance sm:text-6xl">{SITE_TAGLINE}</h1>
-        <p className="max-w-[56ch] text-balance text-muted-foreground sm:text-lg">
+      <header className="flex flex-col gap-2 pt-6 sm:pt-10">
+        <h1 className="max-w-[24ch] text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{SITE_TAGLINE}</h1>
+        <p className="max-w-[60ch] text-pretty text-muted-foreground sm:text-lg">
           {SITE_NAME} collects well-designed sites from around the web, keeps the ones worth your time, and lets
           you search all of them at once. No paywall, no sign-up to browse.
         </p>
+        {/* The header's links need room; below the md breakpoint they sit here instead. */}
+        <nav aria-label="Browse" className="-ml-3.5 flex items-center gap-1 md:hidden">
+          <Button asChild variant="ghost" className="h-11 px-3.5 text-muted-foreground hover:text-foreground">
+            <Link href="/pages">Page types</Link>
+          </Button>
+          <AgentsDialog />
+        </nav>
       </header>
-      <p className="px-4 text-sm sm:px-6 lg:px-10">
-        <Link href="/pages" className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline">
-          Browse by page type: pricing, about, case studies and more →
-        </Link>
-      </p>
-      {/* Plain text for AI agents that open the site: how to search without scraping the gallery. */}
-      <details className="mx-4 max-w-3xl rounded-lg border bg-card/50 px-4 py-3 text-sm sm:mx-6 lg:mx-10">
-        <summary className="min-h-11 cursor-pointer py-2 font-medium">For AI agents: find references for a project</summary>
-        <div className="flex flex-col gap-2 pb-2 text-muted-foreground">
-          <p>
-            {SITE_NAME} is free to read by script or agent. To pick the best-suited designs for a project:
-          </p>
-          <ol className="list-decimal space-y-1 pl-5">
-            <li>
-              Search: <code>https://ref-index.vercel.app/showcase.json?q=dark+minimal&amp;style=dark,minimal&amp;category=portfolio&amp;view=all</code>{" "}
-              (JSON, 120 per page; parameters q, style, category, medium, view, kind=website|tools, offset).
-            </li>
-            <li>
-              Read the design note of the best 3 to 5 matches: <code>https://ref-index.vercel.app/site/{"{id}"}.md</code> (palette, type, layout, motion).
-            </li>
-            <li>Look at the screenshots linked from each result, then link back to the site&apos;s own URL when you cite it.</li>
-          </ol>
-          <p>
-            Full instructions, tag lists and every endpoint: <a className="underline underline-offset-4" href="/llms.txt">/llms.txt</a>.
-          </p>
-        </div>
-      </details>
       <Directory
         showcase={showcase.items}
         counts={counts}

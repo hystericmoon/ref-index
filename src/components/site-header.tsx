@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AgentsDialog } from "@/components/agents-dialog";
 import { LazyAccountMenu } from "@/components/lazy";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,12 @@ export async function SiteHeader() {
         {SITE_NAME}
       </Link>
       <div className="flex items-center gap-1">
+        <nav aria-label="Browse" className="mr-1 hidden items-center gap-1 md:flex">
+          <Button asChild variant="ghost" className="h-11 px-3.5 text-muted-foreground hover:text-foreground">
+            <Link href="/pages">Page types</Link>
+          </Button>
+          <AgentsDialog />
+        </nav>
         <ThemeToggle />
         {user ? (
           <LazyAccountMenu email={user.email} editor={editor} />
