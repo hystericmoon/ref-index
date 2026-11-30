@@ -1,6 +1,6 @@
 // Style tags for showcase sites, beside the topic categories in categories.ts. Three groups:
 // the look (style), how the page is laid out (layout) and its colour. A site can have several.
-// scripts/ai-categorize.ts fills them from each site's screenshot; ids are stored in
+// They were filled from each site's screenshot; ids are stored in
 // showcase_items.styles and are unique across groups.
 
 export type StyleGroup = "style" | "layout" | "colour";

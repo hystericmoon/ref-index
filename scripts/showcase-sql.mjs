@@ -1,6 +1,6 @@
 // Turns showcase entries into idempotent SQL: new items and new gallery credits are
 // inserted, existing ones are left alone, nothing is deleted.
-// Used by the seed (node scripts/showcase-sql.mjs docs/showcase.json > supabase/migrations/…_seed_showcase.sql)
+// Used by the seed (it once generated the seed migration)
 // and by scripts/refresh-showcase.ts.
 
 import { readFileSync } from "node:fs";
