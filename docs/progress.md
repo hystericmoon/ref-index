@@ -3,25 +3,25 @@
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
-## Resume here (2026-11-30, end of session; everything committed and pushed)
-- Shipped today, all live: home redesign (slim intro, one toolbar, Filters side panel, removable chips), thumbnail
-  glow removed (60 idle animations down to 1), `Sites | Pages | UI libraries` switch with Pages as an in-place tab
-  (`/?show=pages&type=&pattern=`; `/pages` redirects), pattern sub-filter, phone filters as dropdowns.
+## Resume here (2026-12-03; everything committed and pushed)
+- Nightly promotion was broken 2026-11-30 to 12-03 (CI and PC both): `supabase db query` prints a text table unless it
+  detects an AI agent, so the JSON parse failed. Fixed with `-o json` (parser takes a plain array or `{rows}`); also added
+  to `backfill-showcase.ts`. Test scripts outside Claude Code with `env -u CLAUDECODE -u AI_AGENT`.
+- Ran the fixed promotion by hand: batch `2026-12-03-nightly`, 25 promoted, 14 skipped with sensible reasons. Spot-checked
+  all 25 thumbnails: 22 good; hid Blackbox (App Store page), MANIFESTO (black capture), Propel (now a login page) with
+  `reviewed_at` set so they are not picked again. Added an app-store host check. Blank captures can't be caught by image
+  entropy (minimal sites score lower), so no automatic check for those.
+- Filters now match ANY pick inside a group, one from EACH group used (migration `20261203000100`, applied; `p_styles`
+  elements are comma-joined group picks). Grid + Bento: 0 -> 37 top picks. Helper text updated in panel and dropdowns.
 - Next, in this order:
-  1. Check the nightly promotion under the tighter checks: read `tmp/promote.log` (look for `skipped <name>: <reason>`
-     lines), confirm the GitHub "Daily captures" run succeeded including "Promote more sites", spot-check about 20 of the
-     new sites live, tell the owner if the picks still look weak. Needs the 2026-12-01 run (scheduled 07:00 UTC; runs have
-     started around 16:00-17:00 UTC).
-  2. Ask the owner (decision pending, do not build first): in one filter group (Style, Layout, Colour) should a
-     multi-select match ANY choice (OR inside a group, AND across groups)? Today it is AND, so Grid + Bento gives 0 of 403.
-     If yes: change the `p_styles` filter in `src/lib/db/showcase.ts` and the helper text ("Pick up to four. A site must
-     have all of them.") in the Filters panel and phone dropdowns; keep the 4-selection limit.
-  3. Minor, none started: category row scrolls sideways on desktop (maybe arrows); scroll smoothness never measured (browser
+  1. Confirm the 2026-12-04 runs pass: GitHub "Daily captures" (incl. "Promote more sites") and the PC task (11:30 local,
+     `tmp/daily-captures.log`); then glance at that batch's thumbnails (contact-sheet script: `tmp/sheet.mjs`, untracked).
+  2. Minor, none started: category row scrolls sideways on desktop (maybe arrows); scroll smoothness never measured (browser
      pane hidden); Grids still blocked (browser capture gets 429, plain requests 200; retry another day, no workarounds).
 
 ## What is live
 - https://ref-index.vercel.app (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 2,747 listed websites
-  plus 46 UI libraries and tools; 403 "top picks" (staff picks). About 321 curated sites have design notes and inner pages;
+  plus 46 UI libraries and tools; 425 "top picks" (staff picks). About 321 curated sites have design notes and inner pages;
   the rest are a lighter tier (screenshot, tags, no note).
 - Home (`src/app/page.tsx`, `directory.tsx`, `pages-panel.tsx`): switch, search, Top picks/Everything, category row,
   Filters (style, layout, colour; max 4), Pages tab. Filters live in the URL. Header links: `src/components/site-header.tsx`,

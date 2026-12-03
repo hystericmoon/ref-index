@@ -166,7 +166,7 @@ function CategoryChips({ value, onChange, counts }: { value: string; onChange: (
   );
 }
 
-/** Style, layout and colour tags that have sites (or are on), grouped. Several can be on at once (a site must have all of them). */
+/** Style, layout and colour tags that have sites (or are on), grouped. Several can be on at once (any pick within a group, every group used). */
 function styleGroups(value: string[], counts: Record<string, number>) {
   return STYLE_GROUPS.map((g) => ({ ...g, tags: STYLES.filter((t) => t.group === g.id && (counts[t.id] || value.includes(t.id))) })).filter((g) => g.tags.length);
 }
@@ -195,7 +195,7 @@ function FiltersMenu({ value, onChange, counts, matches, noun }: { value: string
       <SheetContent side="right" className="w-full gap-0 sm:max-w-md">
         <SheetHeader>
           <SheetTitle>Filters</SheetTitle>
-          <SheetDescription>Pick up to four. A site must have all of them.</SheetDescription>
+          <SheetDescription>Pick up to four. A site needs one of your picks in each group you use.</SheetDescription>
         </SheetHeader>
         <div className="flex flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-4 pb-6">
           {groups.map((g) => (

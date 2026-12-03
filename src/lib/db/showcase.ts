@@ -1,4 +1,17 @@
 import type { DbClient } from "./client";
+import { STYLES } from "@/lib/styles";
+
+const STYLE_GROUP = new Map(STYLES.map((s) => [s.id, s.group]));
+
+/** Joins picks from the same group with commas ("grid,bento"): a site needs any of a group's picks, and one from every group. */
+function groupStyles(styles: string[]): string[] {
+  const groups = new Map<string, string[]>();
+  for (const id of styles) {
+    const g = STYLE_GROUP.get(id) ?? id;
+    groups.set(g, [...(groups.get(g) ?? []), id]);
+  }
+  return [...groups.values()].map((ids) => ids.join(","));
+}
 
 export type ShowcaseEntry = {
   id: string;
@@ -59,7 +72,7 @@ export async function searchShowcase(db: DbClient, query: ShowcaseQuery = {}) {
     p_category: query.category || undefined,
     p_kind: query.kind ?? "website",
     // Only sent when set, so search keeps working before migration 20261111000300 is applied.
-    ...(query.styles?.length ? { p_styles: query.styles } : {}),
+    ...(query.styles?.length ? { p_styles: groupStyles(query.styles) } : {}),
   });
   if (error) throw error;
   return {

@@ -28,10 +28,15 @@ function query(sql) {
   mkdirSync("tmp", { recursive: true });
   writeFileSync("tmp/promote.sql", sql);
   const cli = join(process.cwd(), "node_modules", ".bin", process.platform === "win32" ? "supabase.cmd" : "supabase");
-  const r = spawnSync(`"${cli}" db query --linked -f tmp/promote.sql`, { shell: true, encoding: "utf8" });
+  // -o json is required: without it the CLI prints a text table unless it detects an AI agent, so the
+  // scheduled and CI runs got a table and failed (2026-11-30 to 12-03). Agent runs wrap rows as {rows: [...]}.
+  const r = spawnSync(`"${cli}" db query --linked -o json -f tmp/promote.sql`, { shell: true, encoding: "utf8" });
   if (r.status !== 0) throw new Error(r.stderr || r.stdout);
-  const out = r.stdout;
-  return JSON.parse(out.slice(out.indexOf("{"), out.lastIndexOf("}") + 1)).rows;
+  const out = r.stdout.trim();
+  const start = out.search(/[[{]/);
+  if (start < 0) throw new Error(`no JSON in query output:\n${out.slice(0, 500)}`);
+  const parsed = JSON.parse(out.slice(start));
+  return Array.isArray(parsed) ? parsed : parsed.rows;
 }
 
 const batch = `${new Date().toISOString().slice(0, 10)}-nightly`;
@@ -62,6 +67,8 @@ const candidates = query(`
 `);
 
 const DEV_HOSTS = /(\.myshopify\.(com|dev)|\.o2\.myshopify\.dev|\.vercel\.app|\.netlify\.app|\.pages\.dev|\.workers\.dev|\.herokuapp\.com|\.github\.io|\.webflow\.io|\.framer\.(website|app)|\.squarespace\.com|\.wixsite\.com)$/i;
+// App store listings are not websites (Blackbox, 2026-12-03).
+const STORE_HOSTS = /(^|\.)(apps\.apple\.com|itunes\.apple\.com|play\.google\.com|chromewebstore\.google\.com)$/i;
 const BAD_TITLE = /for sale|coming soon|under construction|parked|this domain|account suspended|404|not found|(19|20)\d\d\s*[-–—]\s*(19|20)\d\d/i;
 const bare = (host) => host.toLowerCase().replace(/^www\./, "");
 const root = (host) => bare(host).split(".").slice(-2).join(".");
@@ -74,6 +81,7 @@ async function check(c) {
     // A bot wall (403, 429) still means the site exists; gone or broken does not.
     if (!(res.status < 400 || res.status === 403 || res.status === 429)) return `status ${res.status}`;
     const finalHost = new URL(res.url).hostname;
+    if (STORE_HOSTS.test(finalHost) || STORE_HOSTS.test(new URL(c.url).hostname)) return `app store page ${bare(finalHost)}`;
     if (DEV_HOSTS.test(finalHost)) return `dev host ${bare(finalHost)}`;
     if (root(finalHost) !== root(new URL(c.url).hostname)) return `left domain (${bare(finalHost)})`;
     if (res.status < 400) {

@@ -94,7 +94,7 @@ export function MultiDropdown({
         <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className={CONTENT}>
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Pick up to four. A site must have all of them.</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Pick up to four. A site needs at least one of them.</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {options.map((o) => (
           <DropdownMenuCheckboxItem

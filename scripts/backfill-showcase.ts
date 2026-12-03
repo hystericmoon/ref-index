@@ -295,7 +295,7 @@ function apply(name: string) {
     const json = JSON.stringify(chunk).replace(/'/g, "''");
     writeFileSync(file, `-- scripts/backfill-showcase.ts: ${name} ${s.applied}..${s.applied + chunk.length}\nselect public.add_showcase_entries('${json}'::jsonb) as added;\n`);
     const bin = process.platform === "win32" ? ".\\node_modules\\.bin\\supabase.cmd" : "./node_modules/.bin/supabase";
-    const run = spawnSync(`${bin} db query --linked -f ${file}`, { shell: true, encoding: "utf8", maxBuffer: 1 << 24 });
+    const run = spawnSync(`${bin} db query --linked -o json -f ${file}`, { shell: true, encoding: "utf8", maxBuffer: 1 << 24 });
     const out = (run.stdout ?? "") + (run.stderr ?? "");
     const m = out.match(/"credits_added":\s*(\d+)[\s\S]*?"items_added":\s*(\d+)|"items_added":\s*(\d+)[\s\S]*?"credits_added":\s*(\d+)/);
     if (run.status !== 0 || !m) {
