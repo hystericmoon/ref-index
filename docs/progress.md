@@ -13,11 +13,19 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   entropy (minimal sites score lower), so no automatic check for those.
 - Filters now match ANY pick inside a group, one from EACH group used (migration `20261203000100`, applied; `p_styles`
   elements are comma-joined group picks). Grid + Bento: 0 -> 37 top picks. Helper text updated in panel and dropdowns.
-- Next, in this order:
+- Category row (desktop): left/right arrow buttons appear only when there is more that way; fades follow the edges.
+- Scroll smoothness measured with headless Playwright (`tmp/scroll-perf.mjs`, `tmp/scroll-phone.mjs`, untracked): desktop
+  1280x800 a steady 60 fps, no long frames. Phone 390px with 4x slower CPU ~30 fps, mostly paint/raster (headless has no
+  GPU, so pessimistic); the same before and after today's change. Card prefetch now waits 150 ms of hover or a still touch
+  (was instant: ~44 prefetches per wheel scroll, now ~30; swipes cancel). Network saving, not a measured fps gain.
+- Grids retried 2026-12-03: still 429 for the browser capture, 200 for a plain request. Leave it; no workarounds.
+- Preview tool note: it reads `C:\Projects\.claude\launch.json` (not the project's); "ref-index" there is the DEV server,
+  "ref-index-prod" (added) is `next start` on 3001. Measure performance only on prod. preview_stop can leave the dev
+  server running on 3000; check the port.
+- Next:
   1. Confirm the 2026-12-04 runs pass: GitHub "Daily captures" (incl. "Promote more sites") and the PC task (11:30 local,
      `tmp/daily-captures.log`); then glance at that batch's thumbnails (contact-sheet script: `tmp/sheet.mjs`, untracked).
-  2. Minor, none started: category row scrolls sideways on desktop (maybe arrows); scroll smoothness never measured (browser
-     pane hidden); Grids still blocked (browser capture gets 429, plain requests 200; retry another day, no workarounds).
+  2. Nothing else queued. Optional: check phone scrolling on a real device (the emulated number can't settle it).
 
 ## What is live
 - https://ref-index.vercel.app (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 2,747 listed websites
@@ -63,4 +71,4 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 - Write scripts and SQL generators to files; long one-line commands, several heredocs, or apostrophes inside a heredoc can
   fail to parse. node cannot spawn `node_modules/.bin/supabase` directly (run via bash) or find global npm commands.
 - Queries that don't filter `status = 'listed'` include hidden items.
-- The preview pane can't measure frame rate or `innerWidth` while hidden.
+- The preview pane can't measure frame rate or `innerWidth` while hidden; use headless Playwright scripts instead.

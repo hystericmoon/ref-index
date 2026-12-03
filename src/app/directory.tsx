@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -152,17 +152,72 @@ function CategoryChips({ value, onChange, counts }: { value: string; onChange: (
     </button>
   );
   const shown = CATEGORIES.filter((c) => counts[c.id] || c.id === value);
+  const { ref, edges, scroll } = useScrollEdges(shown.length);
+  // Fade only the sides that have more chips past them.
+  const fade = `linear-gradient(90deg, ${edges.left ? "transparent, #000 2.5rem" : "#000"}, ${edges.right ? "#000 calc(100% - 2.5rem), transparent" : "#000"})`;
   return (
-    <div
-      role="group"
-      aria-label="Category"
-      className="order-last -mx-1 hidden min-w-0 basis-full sm:flex gap-1.5 overflow-x-auto px-1 py-0.5 lg:order-none lg:basis-0 lg:flex-1 [mask-image:linear-gradient(90deg,#000_calc(100%-1.75rem),transparent)] [scrollbar-width:none]"
-    >
-      {chip("", "All categories")}
-      {shown.filter((c) => c.group === "type").map((c) => chip(c.id, c.label, counts[c.id] ?? 0))}
-      <span aria-hidden="true" className="mx-1 w-px shrink-0 self-stretch bg-border" />
-      {shown.filter((c) => c.group === "industry").map((c) => chip(c.id, c.label, counts[c.id] ?? 0))}
+    <div className="relative order-last -mx-1 hidden min-w-0 basis-full sm:block lg:order-none lg:basis-0 lg:flex-1">
+      <div
+        ref={ref}
+        role="group"
+        aria-label="Category"
+        style={{ maskImage: fade, WebkitMaskImage: fade }}
+        className="flex gap-1.5 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]"
+      >
+        {chip("", "All categories")}
+        {shown.filter((c) => c.group === "type").map((c) => chip(c.id, c.label, counts[c.id] ?? 0))}
+        <span aria-hidden="true" className="mx-1 w-px shrink-0 self-stretch bg-border" />
+        {shown.filter((c) => c.group === "industry").map((c) => chip(c.id, c.label, counts[c.id] ?? 0))}
+      </div>
+      {edges.left && <ScrollArrow side="left" onClick={() => scroll(-1)} />}
+      {edges.right && <ScrollArrow side="right" onClick={() => scroll(1)} />}
     </div>
+  );
+}
+
+/** Whether a sideways scroller has more content past its left and right edges, and a way to page it. */
+function useScrollEdges(contentKey: unknown) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const left = el.scrollLeft > 4;
+      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+      setEdges((e) => (e.left === left && e.right === right ? e : { left, right }));
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, [contentKey]);
+  const scroll = useCallback((dir: 1 | -1) => {
+    const el = ref.current;
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: reduce ? "auto" : "smooth" });
+  }, []);
+  return { ref, edges, scroll };
+}
+
+/** Mouse helper for the category row. Keyboard users tab through the chips, which scroll into view on their own. */
+function ScrollArrow({ side, onClick }: { side: "left" | "right"; onClick: () => void }) {
+  const Icon = side === "left" ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label={`Scroll categories ${side}`}
+      onClick={onClick}
+      className={`absolute top-1/2 ${side === "left" ? "left-0" : "right-0"} inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground`}
+    >
+      <Icon className="size-4" aria-hidden="true" />
+    </button>
   );
 }
 
@@ -290,15 +345,26 @@ const ShowcaseCard = memo(function ShowcaseCard({
   const href = e.url ?? e.sourceUrl ?? undefined;
   const router = useRouter();
   const site = `/site/${e.id}`;
-  // Panels load on intent (hover, focus, touch) rather than for all 60 cards on screen at once.
+  // Panels load on intent (hover, focus, touch) rather than for all 60 cards on screen at once. Hover and touch
+  // wait a moment: cards sliding under a resting mouse while scrolling, or a swipe that starts on a card, fired
+  // about 40 prefetches per scroll and made slow phones drop frames (measured 2026-12-03).
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const prefetch = () => router.prefetch(site);
+  const prefetchSoon = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(prefetch, 150);
+  };
+  const cancelPrefetch = () => clearTimeout(timer.current);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const picture = (
     // The picture opens the site's detail panel over the list; the name below goes straight to the live site.
     <Link
       href={site}
       prefetch={false}
-      onPointerEnter={prefetch}
-      onTouchStart={prefetch}
+      onPointerEnter={prefetchSoon}
+      onPointerLeave={cancelPrefetch}
+      onTouchStart={prefetchSoon}
+      onTouchMove={cancelPrefetch}
       onFocus={prefetch}
       scroll={false}
       aria-label={`${e.name}: full page and inner pages${e.thumbIsShareImage ? " (picture is the site's share image)" : ""}`}
