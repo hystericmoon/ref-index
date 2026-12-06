@@ -59,8 +59,9 @@ function categorize(meta: Meta | undefined, name: string, tags: string[]): strin
     const id = FROM_TAGS[t.toLowerCase()];
     if (id) scores.set(id, (scores.get(id) ?? 0) + 4);
   }
+  // An industry needs a second hit (score 3+) so one stray word can't label a site; a kind of site needs 2.
   const ranked = (group: "type" | "industry", keep: number) =>
-    CATEGORIES.filter((c) => c.group === group && (scores.get(c.id) ?? 0) >= 2)
+    CATEGORIES.filter((c) => c.group === group && (scores.get(c.id) ?? 0) >= (group === "industry" ? 3 : 2))
       .sort((a, b) => scores.get(b.id)! - scores.get(a.id)!)
       .slice(0, keep)
       .map((c) => c.id);
