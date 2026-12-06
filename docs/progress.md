@@ -3,29 +3,17 @@
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
-## Resume here (2026-12-03; everything committed and pushed)
-- Nightly promotion was broken 2026-11-30 to 12-03 (CI and PC both): `supabase db query` prints a text table unless it
-  detects an AI agent, so the JSON parse failed. Fixed with `-o json` (parser takes a plain array or `{rows}`); also added
-  to `backfill-showcase.ts`. Test scripts outside Claude Code with `env -u CLAUDECODE -u AI_AGENT`.
-- Ran the fixed promotion by hand: batch `2026-12-03-nightly`, 25 promoted, 14 skipped with sensible reasons. Spot-checked
-  all 25 thumbnails: 22 good; hid Blackbox (App Store page), MANIFESTO (black capture), Propel (now a login page) with
-  `reviewed_at` set so they are not picked again. Added an app-store host check. Blank captures can't be caught by image
-  entropy (minimal sites score lower), so no automatic check for those.
-- Filters now match ANY pick inside a group, one from EACH group used (migration `20261203000100`, applied; `p_styles`
-  elements are comma-joined group picks). Grid + Bento: 0 -> 37 top picks. Helper text updated in panel and dropdowns.
-- Category row (desktop): left/right arrow buttons appear only when there is more that way; fades follow the edges.
-- Scroll smoothness measured with headless Playwright (`tmp/scroll-perf.mjs`, `tmp/scroll-phone.mjs`, untracked): desktop
-  1280x800 a steady 60 fps, no long frames. Phone 390px with 4x slower CPU ~30 fps, mostly paint/raster (headless has no
-  GPU, so pessimistic); the same before and after today's change. Card prefetch now waits 150 ms of hover or a still touch
-  (was instant: ~44 prefetches per wheel scroll, now ~30; swipes cancel). Network saving, not a measured fps gain.
-- Grids retried 2026-12-03: still 429 for the browser capture, 200 for a plain request. Leave it; no workarounds.
-- Preview tool note: it reads `C:\Projects\.claude\launch.json` (not the project's); "ref-index" there is the DEV server,
-  "ref-index-prod" (added) is `next start` on 3001. Measure performance only on prod. preview_stop can leave the dev
-  server running on 3000; check the port.
+## Resume here (2026-12-06; everything committed and pushed)
+- Nightly promotion and GitHub "Daily captures" confirmed healthy: runs 12-04, 12-05 passed; PC run 12-06 promoted 25
+  (`2026-12-06-nightly`). Its thumbnails are not yet spot-checked (`tmp/sheet.mjs`).
+- No-category fix: 1,211 listed sites had no category (1,189 from batch `2026-11-30-a`). Read their home pages
+  (`scripts/site-meta.ts`; it crashes on an undici bug now and then, just rerun, it resumes) and ran `categorize-showcase.ts`
+  keyword rules, applied only to rows with no categories (SQL: `tmp/site-meta/nocat-fix.sql`). 786 got categories (rough:
+  keyword guesses, some noisy, e.g. .SWOOSH -> travel); 425 still have none (too little text). Cache cleared.
+- Owner reported "a lot of mislabeled" sites but gave no examples yet; the sampled categories looked mostly right.
 - Next:
-  1. Confirm the 2026-12-04 runs pass: GitHub "Daily captures" (incl. "Promote more sites") and the PC task (11:30 local,
-     `tmp/daily-captures.log`); then glance at that batch's thumbnails (contact-sheet script: `tmp/sheet.mjs`, untracked).
-  2. Nothing else queued. Optional: check phone scrolling on a real device (the emulated number can't settle it).
+  1. Ask the owner for example mislabeled sites; fix those and tighten the keyword lists in `src/lib/categories.ts`.
+  2. Spot-check the 12-06 batch thumbnails. Decide what to do with the 425 still uncategorized (by hand only, no API).
 
 ## What is live
 - https://ref-index.vercel.app (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 2,747 listed websites
