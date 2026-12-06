@@ -11,7 +11,7 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   hand-labeled 453 more from their page titles and 28 corrections (all with `categories_set_at` set, so reruns skip them).
   84 listed sites still have no category (no usable page text); live check of /showcase.json by category works.
 - Next:
-  1. Owner: say if more mislabels remain. Privacy (/privacy) and terms (/terms) are published, with a footer link on every page (run by Hosni Rachmani, Indonesia); next, publish the Google OAuth consent screen.
+  1. Owner: say if more mislabels remain. Privacy (/privacy) and terms (/terms) are published, with a footer link on every page (run by Hosni Rachmani, Indonesia); Google OAuth consent screen (project `ref-index`) is already In production with those links; no verification needed (no sensitive scopes).
   2. Optional: check phone scrolling on a real device; the 84 blank sites by hand.
 
 ## What is live
