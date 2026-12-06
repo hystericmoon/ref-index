@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/brand";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LazyToaster } from "@/components/lazy";
@@ -48,6 +49,7 @@ export default function RootLayout({ children, modal }: Readonly<{ children: Rea
           <div className="flex min-h-dvh flex-col">
             <SiteHeader />
             {children}
+            <SiteFooter />
           </div>
           {modal}
           <LazyToaster />
