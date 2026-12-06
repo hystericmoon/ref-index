@@ -10,9 +10,16 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   crashes on an undici bug now and then, rerun, it resumes), ran `categorize-showcase.ts` (industry now needs score 3+), then
   hand-labeled 453 more from their page titles and 28 corrections (all with `categories_set_at` set, so reruns skip them).
   84 listed sites still have no category (no usable page text); live check of /showcase.json by category works.
+- Renamed to Openrefs in docs, the legal pages and the Google consent screen (project `ref-index`, already In production).
+  The address, folder and project IDs still say `ref-index`.
 - Next:
-  1. Owner: say if more mislabels remain. Privacy (/privacy) and terms (/terms) are published, with a footer link on every page (run by Hosni Rachmani, Indonesia); Google OAuth consent screen (project `ref-index`) is already In production with those links; no verification needed (no sensitive scopes).
-  2. Optional: check phone scrolling on a real device; the 84 blank sites by hand.
+  1. Plan agreed, not started: move to `openrefs.vercel.app` (availability not yet confirmed; `openrefs.com` is taken).
+     Order: add domain in Vercel (keep the old one) -> Supabase redirect URLs + site URL -> Google OAuth client origins,
+     consent-screen links and authorized domain -> replace the 22 `ref-index.vercel.app` references in code and docs
+     (`grep -rn ref-index.vercel.app`), lint/typecheck/build, push -> test Google and email sign-in, /privacy, /terms,
+     /llms.txt, /showcase.json -> redirect old to new in `vercel.json` -> a week later remove the old address from
+     Supabase and Google. Owner does Vercel and Supabase dashboards, or signs in on the browser pane; Google can be done in the pane.
+  2. Owner: say if more mislabels remain. Optional: phone scrolling on a real device; the 84 blank-category sites by hand.
 
 ## What is live
 - https://ref-index.vercel.app (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 2,747 listed websites
