@@ -10,7 +10,7 @@ bracketed parts. This is a plain-language starting point, not legal advice.
 
 _Last updated: [date]_
 
-Ref Index ("we") is run by [your name or company], [country]. Contact: [email].
+Openrefs ("we") is run by [your name or company], [country]. Contact: [email].
 
 **What we collect**
 - Your email address, and your name and profile picture if you sign in with Google, so you can
@@ -51,8 +51,8 @@ users.
 
 _Last updated: [date]_
 
-**Using Ref Index**
-Ref Index helps you collect and organise screenshots of interfaces for reference, and links to
+**Using Openrefs**
+Openrefs helps you collect and organise screenshots of interfaces for reference, and links to
 design galleries. You need an account for the library. Keep your sign-in secure; you're
 responsible for what happens under your account.
 
@@ -78,7 +78,7 @@ total liability is limited to [the amount you paid us in the last 12 months / US
 service].
 
 **Ending**
-You can stop using Ref Index and ask us to delete your account at any time. We may suspend or
+You can stop using Openrefs and ask us to delete your account at any time. We may suspend or
 end the service with reasonable notice.
 
 **Law**

@@ -1,4 +1,4 @@
-# Ref Index (Openrefs)
+# Openrefs
 
 A public, searchable directory of well-designed websites (about 2,700 curated references, plus
 46 UI libraries and tools, plus single-page screenshots by page type), and a private,

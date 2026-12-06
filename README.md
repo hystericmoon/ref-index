@@ -1,4 +1,4 @@
-# Ref Index
+# Openrefs
 
 A private library of UI screens you capture and tag, plus a public index of the websites and
 apps that design galleries feature.

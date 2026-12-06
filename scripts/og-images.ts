@@ -20,7 +20,7 @@ const out = arg("out", "tmp/og/batch-1");
 const limit = Number(arg("limit", "100000"));
 const workers = Number(arg("workers", "8"));
 const items = (JSON.parse(readFileSync(arg("ids", "tmp/og/candidates.json"), "utf8")) as { id: string; name: string; url: string }[]).slice(0, limit);
-const UA = "ref-index-share-image-reader/1.0";
+const UA = "openrefs-share-image-reader/1.0";
 const MIN_WIDTH = 600;
 
 mkdirSync(join(out, "img", "og"), { recursive: true });
