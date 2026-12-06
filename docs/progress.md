@@ -6,14 +6,13 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 ## Resume here (2026-12-06; everything committed and pushed)
 - Nightly promotion and GitHub "Daily captures" confirmed healthy: runs 12-04, 12-05 passed; PC run 12-06 promoted 25
   (`2026-12-06-nightly`). Its 25 thumbnails spot-checked: all good.
-- No-category fix: 1,211 listed sites had no category (1,189 from batch `2026-11-30-a`). Read their home pages
-  (`scripts/site-meta.ts`; it crashes on an undici bug now and then, rerun, it resumes) and ran `categorize-showcase.ts`.
-  Owner flagged mislabels: hand-fixed 10 (e.g. Preply, Eraser; `categories_set_at` set so reruns skip them), tightened
-  keywords (industry now needs score 3+; dropped tickets, expo, holiday, money) and re-applied to the 786. About 540 listed
-  sites still have no category (too little text); by hand only, no API.
+- No-category fix: 1,211 listed sites had no category (1,189 from batch `2026-11-30-a`). Read home pages (`scripts/site-meta.ts`;
+  crashes on an undici bug now and then, rerun, it resumes), ran `categorize-showcase.ts` (industry now needs score 3+), then
+  hand-labeled 453 more from their page titles and 28 corrections (all with `categories_set_at` set, so reruns skip them).
+  84 listed sites still have no category (no usable page text); live check of /showcase.json by category works.
 - Next:
-  1. Ask the owner whether more mislabels remain; spot-check the new categories on the site.
-  2. Decide what to do with the ~540 still uncategorized (by hand only, no API).
+  1. Owner: say if more mislabels remain; publish privacy policy and terms (drafts in `docs/legal-drafts.md`; needed for Google OAuth).
+  2. Optional: check phone scrolling on a real device; the 84 blank sites by hand.
 
 ## What is live
 - https://ref-index.vercel.app (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 2,747 listed websites
