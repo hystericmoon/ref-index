@@ -33,7 +33,8 @@ Current state, next steps and how the jobs run: `docs/progress.md` (read it firs
 - `pnpm supabase db push` applies new migrations to the hosted project
 
 ## Working rules
-- Model: Sonnet only, no Haiku. At most 3 subagents at a time. Don't poll for background work.
+- Models: Opus plans and coordinates; Sonnet subagents do the work (Haiku for simple lookups and checks).
+  Always set the subagent model explicitly. At most 3 subagents at a time. Don't poll for background work.
 - Read only the files the task needs. Don't scan the whole repo.
 - After each task: run lint, typecheck and build, rewrite the "Resume here" section of
   `docs/progress.md` (replace it, keep the file under ~100 lines), commit and push.

@@ -18,14 +18,17 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   and curation note hidden, agents link in the footer, site page no longer scrolls sideways, bigger card/tag text,
   44px targets. This replaces the old "sticky from 768px only" decision.
 - Removed: ui/badge, an applied one-off SQL file, docs/legal-drafts.md (pages are live), two unused script variables.
+- Pages tab (commit 7adde68): cards use 720px copies (`openrefs-thumbs-sm`) with the original as the 1280w choice and
+  as the onError fallback. `cdn-sync` adds a copy for every tagged page capture; thumbs-sm is now 14,855 of its 20,000
+  files. A full-page card went from ~620 KB to ~16 KB. Measured live (first 48 cards, headless): desktop 1440 at DPR 1
+  loads 48 copies, 732 KB, no errors; iPhone 13 at DPR 3 picks the 1280w original for all 48 (4.0 MB, sharp screens),
+  no broken images. Cards only set srcSet when `smallUrl` exists (old cached /pages.json has none).
 - Next (ideas, ask first):
-  1. Pages tab: cards load full detail captures (~100 KB each, some full-page up to 537 KB). Make 16:10 small crops
-     like thumbs-sm (touches the capture pipeline and needs new image paths).
-  2. Home is still rendered per request (filters in the URL). Could be made static with client-side filtering.
-  3. One-off scripts nothing references (designs-sql, import-sitemap-gallery, inventory-links, recapture-scroll,
-     backfill-showcase, capture-inner-loose + inner-loose-sql, og-images + og-images-sql, extract-facts + facts-sql):
-     owner to say which to delete.
-  4. Owner: say if more mislabels remain; the 84 blank-category sites by hand (optional).
+  1. Home is still rendered per request (filters in the URL). Could be made static with client-side filtering.
+  2. The one-off scripts (designs-sql, import-sitemap-gallery, inventory-links, recapture-scroll, backfill-showcase,
+     capture-inner-loose + inner-loose-sql, og-images + og-images-sql, extract-facts + facts-sql) are kept on purpose:
+     they never ship to visitors. Nothing to do.
+  3. Owner: say if more mislabels remain; the 84 blank-category sites by hand (optional).
 
 ## What is live
 - https://openrefs.vercel.app (old ref-index.vercel.app redirects with a 308) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 2,747 listed websites
@@ -58,6 +61,7 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 ## Decisions that still matter
 - The owner has no API/token budget: no automated note-writing or tagging with the API; design notes by hand only.
 - The directory links out only; the screenshots are our own captures.
+- Models (rule changed 2026-12-10): Opus plans and coordinates, Sonnet subagents do the work, Haiku for simple checks.
 - Browser: built-in pane by default; `agent-browser` only for bulk or parallel browsing.
 - Home redesign: search stays on the page (not the header); Filters is a side panel; the toolbar is sticky at every width
   (one sideways-scrolling row on phones, since 2026-12-10); Pages is in-place so the tabs behave alike.
