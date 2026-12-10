@@ -2,7 +2,7 @@
 
 A public, searchable directory of well-designed websites (about 2,700 curated references, plus
 46 UI libraries and tools, plus single-page screenshots by page type), and a private,
-taggable library of UI screenshots under `/library`. Live at https://ref-index.vercel.app.
+taggable library of UI screenshots under `/library`. Live at https://openrefs.vercel.app.
 Current state, next steps and how the jobs run: `docs/progress.md` (read it first).
 
 ## Stack

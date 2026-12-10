@@ -20,7 +20,7 @@ const code = Geist_Mono({
 const description = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ref-index.vercel.app"),
+  metadataBase: new URL("https://openrefs.vercel.app"),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description,
   // Hints for AI agents and crawlers: where the machine-readable versions live.

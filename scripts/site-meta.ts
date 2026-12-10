@@ -58,7 +58,7 @@ async function read(url: string) {
   const response = await fetch(url, {
     redirect: "follow",
     signal: AbortSignal.timeout(15_000),
-    headers: { "user-agent": "Mozilla/5.0 (compatible; OpenrefsBot/1.0; +https://ref-index.vercel.app)", accept: "text/html" },
+    headers: { "user-agent": "Mozilla/5.0 (compatible; OpenrefsBot/1.0; +https://openrefs.vercel.app)", accept: "text/html" },
   });
   if (!response.ok) return { error: `status ${response.status}` };
   const html = (await response.text()).slice(0, 400_000);

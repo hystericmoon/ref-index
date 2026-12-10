@@ -271,7 +271,7 @@ export const GALLERIES: Gallery[] = [
   },
 ];
 
-export const USER_AGENT = "RefIndex showcase refresh (names and links only; https://ref-index.vercel.app)";
+export const USER_AGENT = "RefIndex showcase refresh (names and links only; https://openrefs.vercel.app)";
 const GENERIC =
   /^(website|web site|logo|view|view site|visit|visit site|visit website|more|details|read more|open|site of the day|sotd|honorable mention|developer award|new|featured|\d+)$/i;
 const NOT_PROJECTS =

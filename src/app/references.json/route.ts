@@ -4,7 +4,7 @@ import { SHOWCASE_TAG } from "@/lib/db/showcase-cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { unstable_cache } from "next/cache";
 
-const SITE = "https://ref-index.vercel.app";
+const SITE = "https://openrefs.vercel.app";
 const PAGE = 1000;
 
 /** Every live listed site as plain records, for AI agents and scripts (see /llms.txt). */

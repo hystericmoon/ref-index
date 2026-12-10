@@ -3,22 +3,18 @@
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
-## Resume here (2026-12-06; everything committed and pushed)
-- Nightly promotion and GitHub "Daily captures" confirmed healthy: runs 12-04, 12-05 passed; PC run 12-06 promoted 25
-  (`2026-12-06-nightly`). Its 25 thumbnails spot-checked: all good.
-- No-category fix: 1,211 listed sites had no category (1,189 from batch `2026-11-30-a`). Read home pages (`scripts/site-meta.ts`;
-  crashes on an undici bug now and then, rerun, it resumes), ran `categorize-showcase.ts` (industry now needs score 3+), then
-  hand-labeled 453 more from their page titles and 28 corrections (all with `categories_set_at` set, so reruns skip them).
-  84 listed sites still have no category (no usable page text); live check of /showcase.json by category works.
-- Renamed to Openrefs in docs, the legal pages and the Google consent screen (project `ref-index`, already In production).
-  The address, folder and project IDs still say `ref-index`.
+## Resume here (2026-12-10; branch `openrefs-domain` committed locally, NOT pushed; main is pushed)
+- Domain move to `openrefs.vercel.app` started. 2026-12-10 it returned `DEPLOYMENT_NOT_FOUND` (nothing deployed there;
+  Vercel confirms for sure when the domain is added). `openrefs.com` is taken.
+- Done on branch `openrefs-domain`: all 22 `ref-index.vercel.app` references in code and docs now say
+  `openrefs.vercel.app` (llms.txt, layout metadataBase, references.json, agents dialog, designs.ts, scripts, CLAUDE.md,
+  edge function user agent). Lint, typecheck, build pass. Do not merge or push before the domain works in Vercel, or
+  llms.txt and metadata point at a dead address. `galleries.ts` change only takes effect after the edge function is redeployed.
 - Next:
-  1. Plan agreed, not started: move to `openrefs.vercel.app` (availability not yet confirmed; `openrefs.com` is taken).
-     Order: add domain in Vercel (keep the old one) -> Supabase redirect URLs + site URL -> Google OAuth client origins,
-     consent-screen links and authorized domain -> replace the 22 `ref-index.vercel.app` references in code and docs
-     (`grep -rn ref-index.vercel.app`), lint/typecheck/build, push -> test Google and email sign-in, /privacy, /terms,
-     /llms.txt, /showcase.json -> redirect old to new in `vercel.json` -> a week later remove the old address from
-     Supabase and Google. Owner does Vercel and Supabase dashboards, or signs in on the browser pane; Google can be done in the pane.
+  1. Owner: add `openrefs.vercel.app` in Vercel (keep the old one) -> Supabase redirect URLs + site URL -> Google OAuth
+     client origins, consent-screen links and authorized domain (can be done in the browser pane) -> merge
+     `openrefs-domain` into main and push -> test Google and email sign-in, /privacy, /terms, /llms.txt, /showcase.json
+     -> redirect old to new in `vercel.json` -> a week later remove the old address from Supabase and Google.
   2. Owner: say if more mislabels remain. Optional: phone scrolling on a real device; the 84 blank-category sites by hand.
 
 ## What is live
