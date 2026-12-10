@@ -24,6 +24,10 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   loads 48 copies, 732 KB, no errors; iPhone 13 at DPR 3 picks the 1280w original for all 48 (4.0 MB, sharp screens),
   no broken images. Cards only set srcSet when `smallUrl` exists (old cached /pages.json has none).
 - Next (ideas, ask first):
+  0. Recommended first (no quality loss): phones at DPR 2-3 still pick the 1280w ORIGINAL on Pages cards, and a third of
+     those (325 of 1,061) are full-page captures up to ~620 KB. Have `cdn-sync.ts` also make a 1280px 16:10 top crop
+     (e.g. path `<name>@1280.webp` in openrefs-thumbs-sm; ~15,920 of 20,000 files after) and point the 1280w srcSet entry
+     at it in `pages-panel.tsx`, keeping the original as the onError fallback. Run cdn-sync, deploy, re-measure on iPhone.
   1. Home is still rendered per request (filters in the URL). Could be made static with client-side filtering.
   2. The one-off scripts (designs-sql, import-sitemap-gallery, inventory-links, recapture-scroll, backfill-showcase,
      capture-inner-loose + inner-loose-sql, og-images + og-images-sql, extract-facts + facts-sql) are kept on purpose:
