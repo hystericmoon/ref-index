@@ -12,8 +12,9 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   llms.txt and metadata point at a dead address. `galleries.ts` change only takes effect after the edge function is redeployed.
 - Next:
   1. Done 2026-12-10: Supabase site URL is now `https://openrefs.vercel.app`; redirect URLs are
-     `https://openrefs.vercel.app/**`, `https://ref-index.vercel.app/**`, `http://localhost:3000/**`. Next: Google OAuth
-     client origins, consent-screen links and authorized domain (can be done in the browser pane) -> merge
+     `https://openrefs.vercel.app/**`, `https://ref-index.vercel.app/**`, `http://localhost:3000/**`. Google OAuth client
+     "Ref Index" origins now include `https://openrefs.vercel.app` (old one kept); consent-screen home/privacy/terms
+     links point at openrefs.vercel.app; authorized domains: openrefs, supabase.co, ref-index. Next: merge
      `openrefs-domain` into main and push -> test Google and email sign-in, /privacy, /terms, /llms.txt, /showcase.json
      -> redirect old to new in `vercel.json` -> a week later remove the old address from Supabase and Google.
   2. Owner: say if more mislabels remain. Optional: phone scrolling on a real device; the 84 blank-category sites by hand.
