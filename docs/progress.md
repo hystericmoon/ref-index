@@ -3,24 +3,24 @@
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
-## Resume here (2026-12-10; branch `openrefs-domain` committed locally, NOT pushed; main is pushed)
-- Domain move to `openrefs.vercel.app` started. 2026-12-10 added in Vercel (ref-index project, Production, no redirect)
-  next to `ref-index.vercel.app`; both serve the site (/, /llms.txt, /showcase.json return 200). `openrefs.com` is taken.
-- Done on branch `openrefs-domain`: all 22 `ref-index.vercel.app` references in code and docs now say
-  `openrefs.vercel.app` (llms.txt, layout metadataBase, references.json, agents dialog, designs.ts, scripts, CLAUDE.md,
-  edge function user agent). Lint, typecheck, build pass. Do not merge or push before the domain works in Vercel, or
-  llms.txt and metadata point at a dead address. `galleries.ts` change only takes effect after the edge function is redeployed.
+## Resume here (2026-12-10; everything committed and pushed)
+- Moved to `https://openrefs.vercel.app` (`openrefs.com` is taken). Vercel: added to the ref-index project on Production,
+  `ref-index.vercel.app` kept, both serve the site. Code: all 22 old-address references replaced; deployed from main.
+- Supabase: site URL `https://openrefs.vercel.app`; redirect URLs openrefs/**, ref-index/**, localhost:3000/**.
+  Google OAuth client "Ref Index": origins openrefs, ref-index, localhost; consent-screen home/privacy/terms links on
+  openrefs; authorized domains openrefs, supabase.co, ref-index.
+- Tested live 2026-12-10: /, /privacy, /terms, /llms.txt, /showcase.json, /references.json, /pages.json, /designs.md,
+  /sign-in all 200 with no old address left; og:url is openrefs; Google sign-in works on openrefs (lands on /library).
+- Not done: email sign-in test (owner, sends a mail); `showcase-refresh` edge function still has the old user agent
+  until redeployed (`galleries.ts`).
 - Next:
-  1. Done 2026-12-10: Supabase site URL is now `https://openrefs.vercel.app`; redirect URLs are
-     `https://openrefs.vercel.app/**`, `https://ref-index.vercel.app/**`, `http://localhost:3000/**`. Google OAuth client
-     "Ref Index" origins now include `https://openrefs.vercel.app` (old one kept); consent-screen home/privacy/terms
-     links point at openrefs.vercel.app; authorized domains: openrefs, supabase.co, ref-index. Next: merge
-     `openrefs-domain` into main and push -> test Google and email sign-in, /privacy, /terms, /llms.txt, /showcase.json
-     -> redirect old to new in `vercel.json` -> a week later remove the old address from Supabase and Google.
-  2. Owner: say if more mislabels remain. Optional: phone scrolling on a real device; the 84 blank-category sites by hand.
+  1. Owner: test email sign-in on openrefs.vercel.app/sign-in.
+  2. Redirect old to new in `vercel.json` (host `ref-index.vercel.app` -> openrefs, permanent); ask before pushing.
+  3. About 2026-12-17: remove `ref-index.vercel.app` from Supabase redirect URLs and the Google client and authorized domains.
+  4. Owner: say if more mislabels remain. Optional: phone scrolling on a real device; the 84 blank-category sites by hand.
 
 ## What is live
-- https://ref-index.vercel.app (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 2,747 listed websites
+- https://openrefs.vercel.app (old https://ref-index.vercel.app still serves too) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 2,747 listed websites
   plus 46 UI libraries and tools; 425 "top picks" (staff picks). About 321 curated sites have design notes and inner pages;
   the rest are a lighter tier (screenshot, tags, no note).
 - Home (`src/app/page.tsx`, `directory.tsx`, `pages-panel.tsx`): switch, search, Top picks/Everything, category row,
