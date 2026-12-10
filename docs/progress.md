@@ -12,20 +12,17 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   Fontsight became design-tools, so it moved to the tools list. Not applied, for the owner: low-confidence blanks in
   `tmp/blank-categories.tsv`, 57 medium/low in `tmp/mislabels-2.tsv` (Editorial New / PP Neue Montreal fit design-tools,
   not product). Listed websites are now 2,929.
-- Static home: branch `static-home` (local only, worktree `C:\Projects\ref-index-static-home`, commits 3197df7, 255cd7e).
+- Static home: SHELVED by the owner (2026-12-11). Kept as local branch `static-home` (3197df7, 255cd7e; worktree removed).
   / prerenders the default view (revalidate 600) and reads filters from the URL on the client; search stays server-side.
   Results match production, but local mobile Lighthouse TBT rose to ~1,100 ms (score ~70–77 vs 81–95 baseline; LCP same),
-  and filtered links hide the list ~0.3 s and show the default list without JS. NOT merged: waiting on the owner.
+  and filtered links hide the list ~0.3 s and show the default list without JS. Home stays rendered per request.
 - Earlier (2026-12-10): domain moved to openrefs.vercel.app (old address 308s; Google/email sign-in work). Deploy
   `showcase-refresh` from the dashboard Code tab (CLI token lacks `edge_functions_read`). Speed work (a8124af): static
   header, ISR site pages, 24 home cards + auto-load; mobile Lighthouse site page 99, home 93–98. Phones: one sticky
   sideways-scrolling toolbar row, 44px targets. Pages cards use 720px copies (7adde68).
 - Next (ideas, ask first):
-  1. Owner decides `static-home`: (a) shelve it (recommended: LCP gain is none, TBT worse locally), (b) push the branch
-     for a Vercel preview and measure there, or (c) profile hydration first. Remove the worktree when done
-     (`git worktree remove ../ref-index-static-home`).
-  2. Owner: review the leftover category proposals in tmp/ (above); consider hiding the 6 dead blank sites.
-  3. The one-off scripts are kept on purpose (they never ship). Nothing to do.
+  1. Owner: review the leftover category proposals in tmp/ (above); consider hiding the 6 dead blank sites.
+  2. The one-off scripts are kept on purpose (they never ship). Nothing to do.
 
 ## What is live
 - https://openrefs.vercel.app (old ref-index.vercel.app redirects with a 308) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 2,929 listed websites
