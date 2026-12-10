@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["hnd1"]
+  "regions": ["hnd1"],
+  "redirects": [
+    {
+      "source": "/:path(.*)",
+      "has": [{ "type": "host", "value": "ref-index.vercel.app" }],
+      "destination": "https://openrefs.vercel.app/:path",
+      "permanent": true
+    }
+  ]
 }
