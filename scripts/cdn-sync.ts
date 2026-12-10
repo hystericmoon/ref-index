@@ -29,8 +29,8 @@ import { DeleteObjectsCommand, GetObjectCommand, ListObjectsV2Command, PutObject
 import sharp from "sharp";
 
 // The free plan allows 20,000 files per project; start another project before one fills up.
-// Order matters: the small copies are made from the screenshot mirror, so thumbs goes first.
-const PROJECTS = { thumbs: "openrefs-thumbs", thumbsSmall: "openrefs-thumbs-sm", details: "openrefs-details" };
+// Order matters: the small copies are made from the screenshot and detail mirrors, so those go first.
+const PROJECTS = { thumbs: "openrefs-thumbs", details: "openrefs-details", thumbsSmall: "openrefs-thumbs-sm" };
 const MAX_FILES = 20_000;
 const MIRROR = "cdn";
 const R2_BUCKET = "openrefs-images";
@@ -107,9 +107,12 @@ async function pool<T>(list: T[], workers: number, task: (item: T) => Promise<bo
 const supabaseUrl = env("NEXT_PUBLIC_SUPABASE_URL");
 const key = env("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
 
-// Every image path the site can show, by project. Small copies share the screenshots' paths.
+// Every image path the site can show, by project. Small copies share their originals' paths: every
+// card screenshot, plus the tagged page captures the Pages tab shows as cards (img/details/...).
 const thumbs = new Set<string>();
-const wanted = { thumbs, thumbsSmall: thumbs, details: new Set<string>() };
+const pageCards = new Set<string>();
+// Key order is the processing order (see PROJECTS).
+const wanted = { thumbs, details: new Set<string>(), thumbsSmall: new Set<string>() };
 for (let from = 0; ; from += 1000) {
   const response = await fetch(`${supabaseUrl}/rest/v1/showcase_items?select=id,thumb_path,details&thumb_path=not.is.null&order=id`, {
     headers: { apikey: key, range: `${from}-${from + 999}` },
@@ -120,6 +123,15 @@ for (let from = 0; ; from += 1000) {
     wanted.thumbs.add(row.thumb_path);
     if (row.details) for (const path of [row.details.full, ...row.details.pages.map((p) => p.path)]) wanted.details.add(path);
   }
+  if (page.length < 1000) break;
+}
+for (let from = 0; ; from += 1000) {
+  const response = await fetch(`${supabaseUrl}/rest/v1/showcase_pages?select=path&order=path`, {
+    headers: { apikey: key, range: `${from}-${from + 999}` },
+  });
+  if (!response.ok) throw new Error(`Couldn't read showcase pages: ${response.status}`);
+  const page = (await response.json()) as { path: string }[];
+  for (const row of page) if (wanted.details.has(row.path)) pageCards.add(row.path);
   if (page.length < 1000) break;
 }
 
@@ -138,11 +150,27 @@ if (added && existsSync(added)) {
   }
 }
 
-/** A 720px copy of a mirrored screenshot. */
+for (const path of [...thumbs, ...pageCards]) wanted.thumbsSmall.add(path);
+
+/**
+ * A 720px copy of a mirrored screenshot. Page captures (some are whole pages, thousands of pixels
+ * tall) are cut to the card's 16:10 top first, which is all a card shows.
+ */
 async function small(path: string): Promise<Buffer | null> {
-  const full = join(MIRROR, PROJECTS.thumbs, path);
+  const page = path.startsWith("img/details/");
+  const full = join(MIRROR, page ? PROJECTS.details : PROJECTS.thumbs, path);
   if (!existsSync(full)) return null;
-  return sharp(full).resize({ width: 720, withoutEnlargement: true }).webp({ quality: 72, smartSubsample: true }).toBuffer().catch(() => null);
+  try {
+    let image = sharp(full);
+    if (page) {
+      const { width = 0, height = 0 } = await image.metadata();
+      const top = Math.min(height, Math.round((width * 10) / 16));
+      if (width && top < height) image = sharp(full).extract({ left: 0, top: 0, width, height: top });
+    }
+    return await image.resize({ width: 720, withoutEnlargement: true }).webp({ quality: 72, smartSubsample: true }).toBuffer();
+  } catch {
+    return null;
+  }
 }
 
 for (const [name, paths] of Object.entries(wanted) as [keyof typeof PROJECTS, Set<string>][]) {

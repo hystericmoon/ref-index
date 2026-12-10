@@ -9,6 +9,9 @@ import { PAGE_PATTERNS, PAGE_TYPES, pageTypeLabel } from "@/lib/page-types";
 
 export type PagesResult = { items: ShowcasePage[]; total: number };
 
+/** Same card widths as the home grid: the full screen width on phones, at most ~420px in the grid. */
+const CARD_SIZES = "(max-width: 600px) calc(100vw - 2rem), 420px";
+
 const CHIP =
   "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:min-h-9";
 const SUB_CHIP =
@@ -154,8 +157,27 @@ export function PagesPanel({
                 className="group flex flex-col gap-2 focus-visible:outline-none"
               >
                 <span className="block aspect-[16/10] overflow-hidden rounded-2xl border bg-muted group-focus-visible:ring-[3px] group-focus-visible:ring-ring">
+                  {/* A 720px copy of the card's top for most screens, the original capture for sharper ones.
+                      If the copy isn't uploaded yet (a page tagged since the last sync), the original shows. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.imageUrl} alt="" width={1280} height={800} loading="lazy" decoding="async" className="size-full object-cover object-top" />
+                  <img
+                    src={p.imageUrl}
+                    srcSet={`${p.smallUrl} 720w, ${p.imageUrl} 1280w`}
+                    sizes={CARD_SIZES}
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (img.srcset) {
+                        img.removeAttribute("srcset");
+                        img.src = p.imageUrl;
+                      }
+                    }}
+                    alt=""
+                    width={1280}
+                    height={800}
+                    loading="lazy"
+                    decoding="async"
+                    className="size-full object-cover object-top"
+                  />
                 </span>
                 <span className="truncate px-1 text-sm font-medium group-hover:underline">
                   {p.site.name}

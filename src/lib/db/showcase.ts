@@ -235,6 +235,8 @@ export type ShowcasePage = {
   /** The page's address on the live site. */
   url: string | null;
   imageUrl: string;
+  /** A 720px copy of the top 16:10 of the capture, for cards. */
+  smallUrl: string;
   site: { id: string; name: string; url: string | null };
 };
 
@@ -261,6 +263,7 @@ export async function listShowcasePages(db: DbClient, query: ShowcasePageQuery =
         title: r.title,
         url: r.url,
         imageUrl: imageUrl(r.path),
+        smallUrl: `${THUMBS_SMALL}/${r.path}`,
         site: { id: r.showcase_items.id, name: r.showcase_items.name, url: r.showcase_items.url },
       }),
     ),
