@@ -4,14 +4,14 @@ Read this at the start of every session. Rewrite "Resume here" after each task (
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
 ## Resume here (2026-12-10; branch `openrefs-domain` committed locally, NOT pushed; main is pushed)
-- Domain move to `openrefs.vercel.app` started. 2026-12-10 it returned `DEPLOYMENT_NOT_FOUND` (nothing deployed there;
-  Vercel confirms for sure when the domain is added). `openrefs.com` is taken.
+- Domain move to `openrefs.vercel.app` started. 2026-12-10 added in Vercel (ref-index project, Production, no redirect)
+  next to `ref-index.vercel.app`; both serve the site (/, /llms.txt, /showcase.json return 200). `openrefs.com` is taken.
 - Done on branch `openrefs-domain`: all 22 `ref-index.vercel.app` references in code and docs now say
   `openrefs.vercel.app` (llms.txt, layout metadataBase, references.json, agents dialog, designs.ts, scripts, CLAUDE.md,
   edge function user agent). Lint, typecheck, build pass. Do not merge or push before the domain works in Vercel, or
   llms.txt and metadata point at a dead address. `galleries.ts` change only takes effect after the edge function is redeployed.
 - Next:
-  1. Owner: add `openrefs.vercel.app` in Vercel (keep the old one) -> Supabase redirect URLs + site URL -> Google OAuth
+  1. Supabase redirect URLs + site URL -> Google OAuth
      client origins, consent-screen links and authorized domain (can be done in the browser pane) -> merge
      `openrefs-domain` into main and push -> test Google and email sign-in, /privacy, /terms, /llms.txt, /showcase.json
      -> redirect old to new in `vercel.json` -> a week later remove the old address from Supabase and Google.
