@@ -237,6 +237,8 @@ export type ShowcasePage = {
   imageUrl: string;
   /** A 720px copy of the top 16:10 of the capture, for cards. */
   smallUrl: string;
+  /** A 1280px copy of the same top crop, for phones at 2-3x pixel density. */
+  cropUrl: string;
   site: { id: string; name: string; url: string | null };
 };
 
@@ -264,6 +266,7 @@ export async function listShowcasePages(db: DbClient, query: ShowcasePageQuery =
         url: r.url,
         imageUrl: imageUrl(r.path),
         smallUrl: `${THUMBS_SMALL}/${r.path}`,
+        cropUrl: `${THUMBS_SMALL}/${r.path.replace(/\.webp$/, "@1280.webp")}`,
         site: { id: r.showcase_items.id, name: r.showcase_items.name, url: r.showcase_items.url },
       }),
     ),

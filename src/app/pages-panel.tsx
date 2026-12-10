@@ -162,8 +162,8 @@ export function PagesPanel({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={p.imageUrl}
-                    srcSet={p.smallUrl ? `${p.smallUrl} 720w, ${p.imageUrl} 1280w` : undefined}
-                    sizes={p.smallUrl ? CARD_SIZES : undefined}
+                    srcSet={p.smallUrl && p.cropUrl ? `${p.smallUrl} 720w, ${p.cropUrl} 1280w` : undefined}
+                    sizes={p.smallUrl && p.cropUrl ? CARD_SIZES : undefined}
                     onError={(e) => {
                       const img = e.currentTarget;
                       if (img.srcset) {

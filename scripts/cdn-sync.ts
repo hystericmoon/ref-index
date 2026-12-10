@@ -151,12 +151,18 @@ if (added && existsSync(added)) {
 }
 
 for (const path of [...thumbs, ...pageCards]) wanted.thumbsSmall.add(path);
+// Page cards also get a 1280px top crop (<name>@1280.webp) for phones at 2-3x pixel density.
+const CROP_SUFFIX = "@1280.webp";
+const cropPath = (path: string) => path.replace(/\.webp$/, CROP_SUFFIX);
+for (const path of pageCards) wanted.thumbsSmall.add(cropPath(path));
 
 /**
  * A 720px copy of a mirrored screenshot. Page captures (some are whole pages, thousands of pixels
  * tall) are cut to the card's 16:10 top first, which is all a card shows.
  */
-async function small(path: string): Promise<Buffer | null> {
+async function small(wantedPath: string): Promise<Buffer | null> {
+  const crop = wantedPath.endsWith(CROP_SUFFIX);
+  const path = crop ? wantedPath.slice(0, -CROP_SUFFIX.length) + ".webp" : wantedPath;
   const page = path.startsWith("img/details/");
   const full = join(MIRROR, page ? PROJECTS.details : PROJECTS.thumbs, path);
   if (!existsSync(full)) return null;
@@ -167,7 +173,7 @@ async function small(path: string): Promise<Buffer | null> {
       const top = Math.min(height, Math.round((width * 10) / 16));
       if (width && top < height) image = sharp(full).extract({ left: 0, top: 0, width, height: top });
     }
-    return await image.resize({ width: 720, withoutEnlargement: true }).webp({ quality: 72, smartSubsample: true }).toBuffer();
+    return await image.resize({ width: crop ? 1280 : 720, withoutEnlargement: true }).webp({ quality: crop ? 75 : 72, smartSubsample: true }).toBuffer();
   } catch {
     return null;
   }
