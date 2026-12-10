@@ -1,4 +1,3 @@
-import { AgentsDialog } from "@/components/agents-dialog";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/brand";
 import { CATEGORY_IDS } from "@/lib/categories";
 import { parseStyles } from "@/lib/styles";
@@ -7,8 +6,11 @@ import { cachedDirectoryCounts, cachedPageTypeCounts, cachedShowcasePage, cached
 import { PAGE_PATTERN_IDS, PAGE_TYPE_IDS } from "@/lib/page-types";
 import { Directory } from "./directory";
 
-/** The HTML carries one screenful of top picks; search and paging go through /showcase.json. */
-const FIRST_SCREEN = 60;
+/**
+ * The HTML carries the first few rows of top picks (less to send, hydrate and lay out); the grid
+ * fetches the next batch from /showcase.json as you scroll near its end.
+ */
+const FIRST_SCREEN = 24;
 
 export default async function Home({
   searchParams,
@@ -44,16 +46,13 @@ export default async function Home({
       {/* The first cards' pictures come from Cloudflare Pages: open that connection while the HTML streams (React moves it into <head>). */}
       <link rel="preconnect" href={THUMBS_SMALL} />
       <link rel="preconnect" href={THUMBS} />
-      <header className="flex flex-col gap-2 pt-6 sm:pt-10">
-        <h1 className="max-w-[24ch] text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{SITE_TAGLINE}</h1>
-        <p className="max-w-[60ch] text-pretty text-muted-foreground sm:text-lg">
+      <header className="flex flex-col gap-2 pt-4 sm:pt-10">
+        <h1 className="max-w-[24ch] text-[1.75rem] leading-tight font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{SITE_TAGLINE}</h1>
+        {/* Phones get the pictures sooner: the intro and the agents link (now in the footer) are for wider screens. */}
+        <p className="hidden max-w-[60ch] text-pretty text-muted-foreground sm:block sm:text-lg">
           {SITE_NAME} collects well-designed sites from around the web, keeps the ones worth your time, and lets
           you search all of them at once. No paywall, no sign-up to browse.
         </p>
-        {/* The header's links need room; below the md breakpoint they sit here instead. */}
-        <nav aria-label="For agents" className="-ml-3.5 flex items-center gap-1 md:hidden">
-          <AgentsDialog />
-        </nav>
       </header>
       <Directory
         showcase={showcase.items}

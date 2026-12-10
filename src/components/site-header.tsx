@@ -1,17 +1,12 @@
 import Link from "next/link";
 import { AgentsDialog } from "@/components/agents-dialog";
-import { LazyAccountMenu } from "@/components/lazy";
+import { HeaderAccount } from "@/components/header-account";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
-import { getCurrentUser } from "@/lib/auth";
 import { SITE_NAME } from "@/lib/brand";
-import { isEditor } from "@/lib/db/showcase";
-import { createClient } from "@/lib/supabase/server";
 
-export async function SiteHeader() {
-  const user = await getCurrentUser();
-  const editor = user ? await isEditor(await createClient()) : false;
-
+// No cookies or session here: the header is the same for everyone, so pages can be cached.
+// The account slot fills in from the browser (HeaderAccount).
+export function SiteHeader() {
   return (
     <header className="mx-auto flex w-full max-w-[100rem] items-center justify-between gap-2 px-4 py-4 sm:px-6 lg:px-10">
       <Link
@@ -25,13 +20,7 @@ export async function SiteHeader() {
           <AgentsDialog />
         </nav>
         <ThemeToggle />
-        {user ? (
-          <LazyAccountMenu email={user.email} editor={editor} />
-        ) : (
-          <Button asChild variant="ghost" className="h-11 px-4">
-            <Link href="/sign-in">Sign in</Link>
-          </Button>
-        )}
+        <HeaderAccount />
       </div>
     </header>
   );

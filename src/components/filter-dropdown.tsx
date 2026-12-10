@@ -19,8 +19,11 @@ import {
 // Several choices: a checkbox list that stays open while you tick items.
 
 const TRIGGER =
-  "inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium transition-colors hover:border-ring/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none data-[state=open]:border-ring";
-const CONTENT = "max-h-[60vh] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain p-1.5";
+  "inline-flex min-h-11 max-w-full shrink-0 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium whitespace-nowrap transition-colors hover:border-ring/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none data-[state=open]:border-ring";
+// Lists open downward from the sticky toolbar and never run past the bottom of the screen.
+const CONTENT =
+  "max-h-[min(60vh,var(--radix-dropdown-menu-content-available-height))] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain p-1.5";
+const CONTENT_PROPS = { align: "start", side: "bottom", collisionPadding: 12 } as const;
 const ITEM = "min-h-11 cursor-pointer rounded-lg pr-3 pl-8 text-sm";
 
 export type Option = { id: string; label: string; href?: string; hint?: string };
@@ -45,7 +48,7 @@ export function SelectDropdown({
         <span className="truncate font-semibold">{picked}</span>
         <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className={CONTENT}>
+      <DropdownMenuContent {...CONTENT_PROPS} className={CONTENT}>
         {options.some((o) => o.href) ? (
           options.map((o) => (
             <DropdownMenuItem key={o.id || "all"} asChild className={ITEM}>
@@ -93,7 +96,7 @@ export function MultiDropdown({
         )}
         <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className={CONTENT}>
+      <DropdownMenuContent {...CONTENT_PROPS} className={CONTENT}>
         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Pick up to four. A site needs at least one of them.</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {options.map((o) => (

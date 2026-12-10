@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { amEditor } from "@/app/curate/actions";
+import { mightBeSignedIn } from "@/components/header-account";
 import { BrowseSwitch } from "@/components/browse-switch";
 import { MultiDropdown, SelectDropdown } from "@/components/filter-dropdown";
 import { Beam, LiquidSwitch, Orb } from "@/components/effects";
@@ -22,9 +23,6 @@ const EditorTools = dynamic(() => import("@/app/curate/editor-tools").then((m) =
 const CARD_SIZES = "(max-width: 600px) calc(100vw - 2rem), 420px";
 
 const PLATFORM_LABEL: Record<string, string> = { web: "Web", "3d": "3D", ios: "iOS", android: "Android", mobile: "App" };
-
-/** Supabase keeps the session in readable `sb-…-auth-token` cookies; without one nobody is signed in. */
-const mightBeSignedIn = () => /(?:^|; )sb-[^=]*-auth-token/.test(document.cookie);
 
 type Filters = { kind: ShowcaseKind; view: Curation; q: string; category: string; styles: string[] };
 
@@ -411,16 +409,16 @@ const ShowcaseCard = memo(function ShowcaseCard({
             // One tab stop per card: the picture link above is it, and its panel links to the live site.
             // Pointer and screen-reader users still reach this link directly.
             tabIndex={-1}
-            className="flex min-h-11 items-center font-semibold tracking-tight break-words hover:underline focus-visible:underline sm:min-h-0"
+            className="flex min-h-11 min-w-11 items-center font-semibold tracking-tight break-words hover:underline focus-visible:underline sm:min-h-0 sm:min-w-0"
           >
             {e.name}
             <span className="sr-only"> (opens in new tab)</span>
           </a>
-          <span className="shrink-0 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+          <span className="shrink-0 font-mono text-xs tracking-wider text-muted-foreground uppercase sm:text-[11px]">
             {PLATFORM_LABEL[e.platform] ?? e.platform}
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground sm:text-xs">
           {e.staffPick && (
             <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 font-medium text-accent-foreground">
               <Sparkles className="size-3" aria-hidden="true" /> Staff pick
@@ -498,7 +496,7 @@ function ShowcaseView({
   const [section, setSection] = useState<Section>(initialSection);
   const [pType, setPType] = useState(pagesStart.type);
   const [pPattern, setPPattern] = useState(pagesStart.pattern);
-  // Filtering and paging run in the database; the page ships the first 60 matches for the URL's filters.
+  // Filtering and paging run in the database; the page ships the first 24 matches for the URL's filters.
   const [kind, setKind] = useState<ShowcaseKind>(initialFilters.kind);
   // Tools have no staff picks yet, so that menu always lists everything.
   const [pickedCuration, setCuration] = useState<Curation>(initialFilters.view);
@@ -567,6 +565,18 @@ function ShowcaseView({
   const gridRef = useRef<HTMLUListElement>(null);
   const roving = useRovingGrid(gridRef, list);
 
+  // The next batch loads by itself when the "Show more" button comes within about a screen of view.
+  const moreRef = useRef<HTMLButtonElement>(null);
+  const hasMore = list.length < matchTotal;
+  useEffect(() => {
+    const el = moreRef.current;
+    if (!el || !hasMore || loading) return;
+    const io = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && load(list.length), { rootMargin: "600px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-arm after each batch
+  }, [hasMore, loading, list.length]);
+
   const browse = section === "pages" ? "pages" : kind === "tools" ? "tools" : "sites";
   const onBrowse = (v: "sites" | "pages" | "tools") => {
     if (v === "pages") {
@@ -598,9 +608,9 @@ function ShowcaseView({
     <div className="flex flex-col gap-4" aria-busy={loading}>
       <BrowseSwitch current={browse} onSelect={onBrowse} />
       <SearchField id="showcase-q" label={kind === "tools" ? "Search UI libraries and tools" : "Search showcase"} value={q} onChange={setQ} placeholder={kind === "tools" ? "Search libraries or tools…" : "Search sites or tags…"} busy={loading} />
-      {/* One toolbar that stays in view while the grid scrolls. */}
-      <div className="z-30 -mx-4 flex flex-col gap-2 md:sticky md:top-0 bg-background/95 px-4 py-2 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
-        <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
+      {/* One toolbar that stays in view while the grid scrolls. On phones it is a single row that scrolls sideways. */}
+      <div className="sticky top-0 z-30 -mx-4 flex flex-col gap-2 bg-background/95 px-4 py-2 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 lg:flex-nowrap [&::-webkit-scrollbar]:hidden">
           {kind === "website" && (
             <LiquidSwitch
               label="Collection"
@@ -631,9 +641,8 @@ function ShowcaseView({
               noun={kind === "tools" ? "tools" : "sites"}
             />
           </div>
-        </div>
-        {/* Phones: one dropdown per filter instead of rows of chips. */}
-        <div className="flex flex-wrap gap-2 sm:hidden">
+          {/* Phones: one dropdown per filter instead of rows of chips, in the same row as the switch. */}
+          <div className="flex shrink-0 gap-2 sm:hidden">
           <SelectDropdown
             label="Category"
             value={category}
@@ -652,6 +661,7 @@ function ShowcaseView({
               />
             );
           })}
+          </div>
         </div>
         <ActiveFilters value={styles} onChange={setStyles} />
       </div>
@@ -665,7 +675,7 @@ function ShowcaseView({
             <b className="font-semibold text-foreground">{matchTotal.toLocaleString("en-US")}</b> of {total.toLocaleString("en-US")} {noun}.
           </span>
         )}
-        <span>{kind === "tools" ? "Component libraries, generators and design tools. Not website references." : CURATION_NOTE[curation]}</span>
+        <span className="hidden sm:inline">{kind === "tools" ? "Component libraries, generators and design tools. Not website references." : CURATION_NOTE[curation]}</span>
         {loading && (
           <span className="inline-flex items-center gap-1.5">
             <Orb label="Updating results" /> Updating…
@@ -692,6 +702,7 @@ function ShowcaseView({
       )}
       {list.length < matchTotal && (
         <button
+          ref={moreRef}
           type="button"
           disabled={loading}
           onClick={() => load(list.length)}

@@ -33,7 +33,6 @@ const targets = JSON.parse(readFileSync(arg("targets", "tmp/targets.json"), "utf
 
 const BOT_CHECK = /security verification|just a moment|verify you are human|checking your browser|attention required|access denied|captcha/i;
 const VIEW = { width: 1280, height: 800 };
-const MAX_SCREENS_HOME = 8;
 const MAX_SCREENS_INNER = 2;
 
 async function open(page: Page, url: string): Promise<string | null> {

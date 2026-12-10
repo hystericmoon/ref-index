@@ -4,6 +4,12 @@ import { SITE_NAME } from "@/lib/brand";
 import { BackLink } from "./back-link";
 import { SiteDetail, hostOf, loadSite } from "./site-detail";
 
+// Built on first visit and cached for 10 minutes, like the data behind it (the header reads no cookies).
+export const revalidate = 600;
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const item = await loadSite((await params).id);
   if (!item) return {};

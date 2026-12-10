@@ -27,7 +27,7 @@ import { join } from "node:path";
 import { chromium, type BrowserContext } from "playwright";
 import sharp from "sharp";
 import { blockConsent, hideBanners, type Box } from "./consent.ts";
-import { BROWSER_ARGS, ERROR_PAGE, waitForScreen } from "./screen.ts";
+import { ERROR_PAGE, waitForScreen } from "./screen.ts";
 
 type Item = { id: string; url: string; thumb_path?: string | null };
 

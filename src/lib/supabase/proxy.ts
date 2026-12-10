@@ -7,10 +7,23 @@ import { supabaseKey, supabaseUrl } from "./env";
 const PROTECTED = ["/library", "/curate"];
 
 /**
- * Refreshes the Supabase session cookie on every request and sends signed-out
+ * Refreshes the Supabase session cookie on every request that has one, and sends signed-out
  * visitors on protected paths to /sign-in, remembering where they were going.
  */
 export async function updateSession(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const isProtected = PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const toSignIn = () => {
+    const url = request.nextUrl.clone();
+    url.pathname = "/sign-in";
+    url.search = `?next=${encodeURIComponent(pathname + search)}`;
+    return NextResponse.redirect(url);
+  };
+
+  // No session cookie means nobody is signed in: skip the Supabase check (most visitors, most requests).
+  const hasSession = request.cookies.getAll().some((c) => /^sb-.*-auth-token/.test(c.name));
+  if (!hasSession) return isProtected ? toSignIn() : NextResponse.next({ request });
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(supabaseUrl(), supabaseKey(), {
@@ -30,14 +43,8 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims);
 
-  const { pathname, search } = request.nextUrl;
-  const isProtected = PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-
   if (isProtected && !signedIn) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/sign-in";
-    url.search = `?next=${encodeURIComponent(pathname + search)}`;
-    const redirect = NextResponse.redirect(url);
+    const redirect = toSignIn();
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
     return redirect;
   }

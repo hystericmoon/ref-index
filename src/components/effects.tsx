@@ -2,7 +2,8 @@
 
 // The site's motion pieces, built on the libraries.dev packages (MIT):
 // border-beam for glowing edges, thinking-orbs for loading, liquid-gooey for switches.
-// Each library loads after the page is interactive, so none of them is in the first download;
+// None of them is in the first download: the beam loads on first use, the gooey switch when the
+// browser is idle, the orb when something is loading;
 // until it arrives the plain element shows (the beam's child, a plain pill, an empty orb box).
 
 import { useTheme } from "next-themes";
@@ -11,18 +12,33 @@ import { cn } from "@/lib/utils";
 
 type Lib<T> = { subscribe: (onChange: () => void) => () => void; get: () => T | null };
 
-/** A library imported on first use in the browser; every component using it re-renders once it's in. */
-function lazyLib<T>(load: () => Promise<T>): Lib<T> {
+/** When the main thread is free (falls back to a short timer where requestIdleCallback is missing). */
+function whenIdle(run: () => void) {
+  if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 4000 });
+  else setTimeout(run, 1500);
+}
+
+/**
+ * A library imported on first use in the browser; every component using it re-renders once it's in.
+ * `idle` waits until the browser is idle, so decoration never competes with the first paint.
+ */
+function lazyLib<T>(load: () => Promise<T>, { idle = false } = {}): Lib<T> {
   let mod: T | null = null;
-  let loading: Promise<void> | null = null;
+  let started = false;
   const listeners = new Set<() => void>();
+  const start = () =>
+    load().then((m) => {
+      mod = m;
+      listeners.forEach((l) => l());
+    });
   return {
     subscribe(onChange) {
       listeners.add(onChange);
-      loading ??= load().then((m) => {
-        mod = m;
-        listeners.forEach((l) => l());
-      });
+      if (!started) {
+        started = true;
+        if (idle) whenIdle(start);
+        else start();
+      }
       return () => listeners.delete(onChange);
     },
     get: () => mod,
@@ -30,15 +46,16 @@ function lazyLib<T>(load: () => Promise<T>): Lib<T> {
 }
 
 const none = () => null;
+const noSubscribe = () => () => {};
 
-/** The library once loaded; null on the server, during hydration and while it downloads. */
-function useLib<T>(lib: Lib<T>) {
-  return useSyncExternalStore(lib.subscribe, lib.get, none);
+/** The library once loaded; null on the server, during hydration and while it downloads. Pass `wanted=false` to not load it yet. */
+function useLib<T>(lib: Lib<T>, wanted = true) {
+  return useSyncExternalStore(wanted ? lib.subscribe : noSubscribe, lib.get, none);
 }
 
 const beamLib = lazyLib(() => import("border-beam"));
 const orbLib = lazyLib(() => import("thinking-orbs"));
-const gooeyLib = lazyLib(() => import("liquid-gooey"));
+const gooeyLib = lazyLib(() => import("liquid-gooey"), { idle: true });
 
 type BeamProps = Omit<ComponentProps<typeof import("border-beam").BorderBeam>, "theme"> & { children: ReactNode };
 
@@ -48,7 +65,8 @@ type BeamProps = Omit<ComponentProps<typeof import("border-beam").BorderBeam>, "
  */
 export function Beam({ children, ...props }: BeamProps) {
   const { resolvedTheme } = useTheme();
-  const lib = useLib(beamLib);
+  // The beam only shows while active (search focused or busy), so it downloads the first time it's needed.
+  const lib = useLib(beamLib, Boolean(props.active));
   if (!lib) return <>{children}</>;
   return (
     <lib.BorderBeam theme={resolvedTheme === "light" ? "light" : "dark"} {...props}>

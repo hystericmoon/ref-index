@@ -50,7 +50,7 @@ export async function DesignNote({ id }: { id: string }) {
         </h2>
         <div className="flex flex-wrap items-center gap-3">
           <CopyPromptButton id={id} />
-          <a href={`/site/${id}.md`} className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
+          <a href={`/site/${id}.md`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
             Markdown version
           </a>
         </div>

@@ -38,7 +38,7 @@ export function SiteDetail({ item }: { item: ShowcaseItem }) {
             {item.url && <> · {hostOf(item.url)}</>}
           </p>
           <h1 className="text-3xl font-semibold tracking-tight text-balance break-words sm:text-5xl">{item.name}</h1>
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-[13px] sm:text-xs">
             {item.staffPick && (
               <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 font-medium text-accent-foreground">
                 <Sparkles className="size-3" aria-hidden="true" /> Staff pick
@@ -70,13 +70,24 @@ export function SiteDetail({ item }: { item: ShowcaseItem }) {
             Inner pages
           </h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {d.pages.map((p) => (
+            {d.pages.map((p, i) => (
               <li key={p.imageUrl} className="flex min-w-0 flex-col gap-2">
                 <a href={p.url} target="_blank" rel="noopener" className="group flex flex-col gap-2">
                   <span className="block aspect-[16/10] overflow-hidden rounded-2xl border bg-muted">
-                    <Image src={p.imageUrl} alt="" width={1280} height={800} unoptimized className="size-full object-cover object-top" />
+                    {/* The first picture is the largest thing on the first screen, so it loads right away. */}
+                    <Image
+                      src={p.imageUrl}
+                      alt=""
+                      width={1280}
+                      height={800}
+                      unoptimized
+                      loading={i === 0 ? "eager" : "lazy"}
+                      fetchPriority={i === 0 ? "high" : "auto"}
+                      className="size-full object-cover object-top"
+                    />
                   </span>
-                  <span className="truncate px-1 text-sm font-medium group-hover:underline">
+                  {/* relative: the sr-only text inside is absolutely placed and must be clipped here, or phones scroll sideways. */}
+                  <span className="relative truncate px-1 text-sm font-medium group-hover:underline">
                     {p.title || hostOf(p.url)}
                     {p.type && <span className="font-normal text-muted-foreground"> · {pageTypeLabel(p.type)}</span>}
                     <span className="sr-only"> (opens in a new tab)</span>
