@@ -15,12 +15,13 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   until redeployed (`galleries.ts`).
 - Next:
   1. Owner: test email sign-in on openrefs.vercel.app/sign-in.
-  2. Redirect old to new in `vercel.json` (host `ref-index.vercel.app` -> openrefs, permanent); ask before pushing.
+  2. Done 2026-12-10: `vercel.json` sends every `ref-index.vercel.app` request to openrefs with a 308, keeping path
+     and query (tested /, /site/{id}.md?prompt, /showcase.json?q=...).
   3. About 2026-12-17: remove `ref-index.vercel.app` from Supabase redirect URLs and the Google client and authorized domains.
   4. Owner: say if more mislabels remain. Optional: phone scrolling on a real device; the 84 blank-category sites by hand.
 
 ## What is live
-- https://openrefs.vercel.app (old https://ref-index.vercel.app still serves too) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 2,747 listed websites
+- https://openrefs.vercel.app (old https://ref-index.vercel.app redirects there with a 308) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 2,747 listed websites
   plus 46 UI libraries and tools; 425 "top picks" (staff picks). About 321 curated sites have design notes and inner pages;
   the rest are a lighter tier (screenshot, tags, no note).
 - Home (`src/app/page.tsx`, `directory.tsx`, `pages-panel.tsx`): switch, search, Top picks/Everything, category row,
