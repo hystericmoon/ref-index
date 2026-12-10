@@ -11,7 +11,8 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   edge function user agent). Lint, typecheck, build pass. Do not merge or push before the domain works in Vercel, or
   llms.txt and metadata point at a dead address. `galleries.ts` change only takes effect after the edge function is redeployed.
 - Next:
-  1. Supabase redirect URLs + site URL -> Google OAuth
+  1. Done 2026-12-10: Supabase site URL is now `https://openrefs.vercel.app`; redirect URLs are
+     `https://openrefs.vercel.app/**`, `https://ref-index.vercel.app/**`, `http://localhost:3000/**`. Next: Google OAuth
      client origins, consent-screen links and authorized domain (can be done in the browser pane) -> merge
      `openrefs-domain` into main and push -> test Google and email sign-in, /privacy, /terms, /llms.txt, /showcase.json
      -> redirect old to new in `vercel.json` -> a week later remove the old address from Supabase and Google.
