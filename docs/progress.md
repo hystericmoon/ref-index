@@ -3,39 +3,32 @@
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
-## Resume here (2026-12-10; everything committed and pushed)
-- Domain move finished: live at https://openrefs.vercel.app; `ref-index.vercel.app` 308-redirects there (vercel.json).
-  The old address is removed from Supabase redirect URLs and from the Google client origins and authorized domains.
-  Google and email sign-in tested by the owner and work.
-- `showcase-refresh` redeployed from the dashboard editor (user agent says Openrefs). The CLI token lacks
-  `edge_functions_read`, so CLI deploys fail; use the dashboard Code tab (deployed code matched the repo).
-- Speed (commit a8124af): header reads no cookies (account slot fills in from the browser via `currentAccount`), so
-  /privacy and /terms are static and /site/[id] is ISR (10 min, x-vercel-cache HIT). Proxy skips Supabase without an
-  `sb-…-auth-token` cookie. Home sends 24 cards (was 60) and auto-loads more near the end. Beam loads on first use,
-  gooey switch and toaster when idle. Mobile Lighthouse after: site page 99 (LCP 1.9 s, was 83 / 4.6 s); home 93–98
-  (LCP 1.8–2.7 s, TBT 130–220 ms; was 83 / 3.7 s / 300 ms; one noisy run scored 81).
-- Phones: one sticky toolbar row (Collection + dropdowns, scrolls sideways), dropdowns open downward, intro paragraph
-  and curation note hidden, agents link in the footer, site page no longer scrolls sideways, bigger card/tag text,
-  44px targets. This replaces the old "sticky from 768px only" decision.
-- Removed: ui/badge, an applied one-off SQL file, docs/legal-drafts.md (pages are live), two unused script variables.
-- Pages tab (commit 7adde68): cards use 720px copies (`openrefs-thumbs-sm`) with the original as the 1280w choice and
-  as the onError fallback. `cdn-sync` adds a copy for every tagged page capture; thumbs-sm is now 14,855 of its 20,000
-  files. A full-page card went from ~620 KB to ~16 KB. Measured live (first 48 cards, headless): desktop 1440 at DPR 1
-  loads 48 copies, 732 KB, no errors; iPhone 13 at DPR 3 picks the 1280w original for all 48 (4.0 MB, sharp screens),
-  no broken images. Cards only set srcSet when `smallUrl` exists (old cached /pages.json has none).
+## Resume here (2026-12-11; everything committed and pushed)
+- Pages cards on phones (commit 49b0967): `cdn-sync` also makes `<name>@1280.webp` (1280px 16:10 top crop) in
+  openrefs-thumbs-sm (15,920 of 20,000 files); /pages.json has `cropUrl`; srcSet = smallUrl 720w, cropUrl 1280w (only when
+  both exist), original stays src/onError. iPhone 13 first 48 cards: 4,035 KB → 1,583 KB; desktop 732 KB; no errors.
+- Categories (data, 2026-12-11): 38 blank sites got a category (84 → 46 blank; the rest were guesses, mostly local
+  service businesses, plus 6 dead pages), 26 + 54 clear mislabels fixed (applied via `supabase db query --linked -f`).
+  Fontsight became design-tools, so it moved to the tools list. Not applied, for the owner: low-confidence blanks in
+  `tmp/blank-categories.tsv`, 57 medium/low in `tmp/mislabels-2.tsv` (Editorial New / PP Neue Montreal fit design-tools,
+  not product). Listed websites are now 2,929.
+- Static home: branch `static-home` (local only, worktree `C:\Projects\ref-index-static-home`, commits 3197df7, 255cd7e).
+  / prerenders the default view (revalidate 600) and reads filters from the URL on the client; search stays server-side.
+  Results match production, but local mobile Lighthouse TBT rose to ~1,100 ms (score ~70–77 vs 81–95 baseline; LCP same),
+  and filtered links hide the list ~0.3 s and show the default list without JS. NOT merged: waiting on the owner.
+- Earlier (2026-12-10): domain moved to openrefs.vercel.app (old address 308s; Google/email sign-in work). Deploy
+  `showcase-refresh` from the dashboard Code tab (CLI token lacks `edge_functions_read`). Speed work (a8124af): static
+  header, ISR site pages, 24 home cards + auto-load; mobile Lighthouse site page 99, home 93–98. Phones: one sticky
+  sideways-scrolling toolbar row, 44px targets. Pages cards use 720px copies (7adde68).
 - Next (ideas, ask first):
-  0. Recommended first (no quality loss): phones at DPR 2-3 still pick the 1280w ORIGINAL on Pages cards, and a third of
-     those (325 of 1,061) are full-page captures up to ~620 KB. Have `cdn-sync.ts` also make a 1280px 16:10 top crop
-     (e.g. path `<name>@1280.webp` in openrefs-thumbs-sm; ~15,920 of 20,000 files after) and point the 1280w srcSet entry
-     at it in `pages-panel.tsx`, keeping the original as the onError fallback. Run cdn-sync, deploy, re-measure on iPhone.
-  1. Home is still rendered per request (filters in the URL). Could be made static with client-side filtering.
-  2. The one-off scripts (designs-sql, import-sitemap-gallery, inventory-links, recapture-scroll, backfill-showcase,
-     capture-inner-loose + inner-loose-sql, og-images + og-images-sql, extract-facts + facts-sql) are kept on purpose:
-     they never ship to visitors. Nothing to do.
-  3. Owner: say if more mislabels remain; the 84 blank-category sites by hand (optional).
+  1. Owner decides `static-home`: (a) shelve it (recommended: LCP gain is none, TBT worse locally), (b) push the branch
+     for a Vercel preview and measure there, or (c) profile hydration first. Remove the worktree when done
+     (`git worktree remove ../ref-index-static-home`).
+  2. Owner: review the leftover category proposals in tmp/ (above); consider hiding the 6 dead blank sites.
+  3. The one-off scripts are kept on purpose (they never ship). Nothing to do.
 
 ## What is live
-- https://openrefs.vercel.app (old ref-index.vercel.app redirects with a 308) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 2,747 listed websites
+- https://openrefs.vercel.app (old ref-index.vercel.app redirects with a 308) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 2,929 listed websites
   plus 46 UI libraries and tools; 425 "top picks" (staff picks). About 321 curated sites have design notes and inner pages;
   the rest are a lighter tier (screenshot, tags, no note).
 - Home (`src/app/page.tsx`, `directory.tsx`, `pages-panel.tsx`): switch, search, Top picks/Everything, category row,
