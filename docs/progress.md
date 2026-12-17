@@ -29,10 +29,11 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   header, ISR site pages, 24 home cards + auto-load; mobile Lighthouse site page 99, home 93–98. Phones: one sticky
   sideways-scrolling toolbar row, 44px targets. Pages cards use 720px copies (7adde68).
 - Next (ideas, ask first):
-  1. Around 2026-12-21: recheck Tilton, Collage (522 timeouts), /zeroz Brand Site (maintenance) and Avant Mater (avantmater.com
-     shows a parked page since 2026-12-17 but www.avantmater.com works: if so, point the link at www); ask before changing any.
-  2. Tidy (ask first): Vincent Tavano (top pick) now leads to Alex Glevsky; duplicates Christopher Ireland x2 and Unmoth = Office Commun;
-     95 sites redirect to a new domain (mostly rebrands; list in `tmp/health-1.txt`); closed but still up: Dimension, Qatalog, Alden.
+  1. Waiting for the owner's yes: hide 6 (CHRISTOPHER IRELAND CREATIVE = duplicate of the top pick; Unmoth = now Office Commun;
+     Vincent Tavano = now another developer's site; Qatalog and Alden = acquired, links open the announcement; Dimension = closed),
+     and point Avant Mater at https://www.avantmater.com/ (the address without www is parked on and off). Set `reviewed_at` too.
+  2. Around 2026-12-21: recheck Tilton, Collage (still 522 late on 12-17) and /zeroz Brand Site (maintenance); ask before hiding.
+     The 95 addresses that redirect to a new domain still work (list in `tmp/health-1.txt`); updating them is optional.
   3. The one-off scripts are kept on purpose (they never ship). Nothing to do.
 
 ## What is live
