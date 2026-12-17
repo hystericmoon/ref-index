@@ -4,6 +4,9 @@ Read this at the start of every session. Rewrite "Resume here" after each task (
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
 ## Resume here (2026-12-17; everything committed and pushed)
+- Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
+  Tested 2026-12-17 on 2,309 saved addresses (only real problems flagged) and on the next 150 candidates (25 still pass).
+  First real run is the next nightly: look for "spam" / "parked" in `tmp/promote.log`.
 - Full site check done (2026-12-17, all 3,129 listings; checker: `tmp/site-health.mjs`, PC only): 15 more hidden (Moderne hijacked by
   gambling spam, 14 dead or closed). Undo: `tmp/dec17b-undo.sql`, then clear the cache. To hide a site for good ALSO set
   `reviewed_at = now()`: nightly promotion relists hidden sites without it (set on all 26 hidden this day).
@@ -26,11 +29,11 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   header, ISR site pages, 24 home cards + auto-load; mobile Lighthouse site page 99, home 93–98. Phones: one sticky
   sideways-scrolling toolbar row, 44px targets. Pages cards use 720px copies (7adde68).
 - Next (ideas, ask first):
-  1. Add a spam and parked-page check to `scripts/promote-nightly.mjs` (it has none; Moderne was listed with a gambling screenshot).
-  2. Around 2026-12-21: recheck Tilton, Collage (522 timeouts) and /zeroz Brand Site (maintenance); hide if still down.
-  3. Tidy: Vincent Tavano (top pick) now leads to Alex Glevsky; duplicates Christopher Ireland x2 and Unmoth = Office Commun;
+  1. Around 2026-12-21: recheck Tilton, Collage (522 timeouts), /zeroz Brand Site (maintenance) and Avant Mater (avantmater.com
+     began serving a parked page on 2026-12-17 after loading fine earlier that day); ask before hiding any.
+  2. Tidy (ask first): Vincent Tavano (top pick) now leads to Alex Glevsky; duplicates Christopher Ireland x2 and Unmoth = Office Commun;
      95 sites redirect to a new domain (mostly rebrands; list in `tmp/health-1.txt`); closed but still up: Dimension, Qatalog, Alden.
-  4. The one-off scripts are kept on purpose (they never ship). Nothing to do.
+  3. The one-off scripts are kept on purpose (they never ship). Nothing to do.
 
 ## What is live
 - https://openrefs.vercel.app (old ref-index.vercel.app redirects with a 308) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 3,047 listed websites
@@ -51,7 +54,7 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   refresh are inserted as `hidden`.
 - Nightly promotion: `scripts/promote-nightly.mjs`, settings in `scripts/promote.config.json` (25 a night, 2,000 total,
   `enabled:false` pauses). Picks the best hidden websites, runs live checks (no category, left the stored domain, dev or
-  preview host, parked/404/archive title all skip), tags `unhide_batch = <date>-nightly`, logs to `tmp/promote.log`.
+  preview host, parked/404/archive title, spam, parked page all skip), tags `unhide_batch = <date>-nightly`, logs to `tmp/promote.log`.
   Reverse a batch: `update showcase_items set status='hidden' where unhide_batch='<batch>'`, then clear the cache.
 - Images: Cloudflare Pages (thumbs, thumbs-sm, details) plus R2. A changed capture needs a NEW image path (Pages caches a
   year). `cdn/` (1.1 GB mirror) exists only on the PC: never run `scripts/cdn-sync.ts` without it.

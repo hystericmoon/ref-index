@@ -3,7 +3,8 @@
 // (enabled = the pause switch, dailyCap per run, totalCap for all nightly batches together).
 // Checks per site: not editor-hidden, no AI flag, live address, real screenshot (not a share image),
 // website kind, not only from Three.js or Apple Design Awards, has a category, and the address still answers
-// as the same site (stays on its domain, not a dev/preview host, no parked/for-sale/archive title).
+// as the same site (stays on its domain, not a dev/preview host, no parked/for-sale/archive title,
+// no gambling or other spam, no parked page): scripts/live-check.mjs. To keep a hidden site out for good, set reviewed_at.
 // Best first: staff picks, then most galleries, then the tight galleries.
 // Each run is tagged unhide_batch = '<date>-nightly'. Reverse one with:
 //   update public.showcase_items set status = 'hidden' where unhide_batch = '<date>-nightly';
@@ -11,6 +12,7 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { check } from "./live-check.mjs";
 
 const config = JSON.parse(readFileSync(new URL("./promote.config.json", import.meta.url), "utf8"));
 const log = (line) => {
@@ -65,34 +67,6 @@ const candidates = query(`
     i.first_seen desc, i.id
   limit ${want * 6}
 `);
-
-const DEV_HOSTS = /(\.myshopify\.(com|dev)|\.o2\.myshopify\.dev|\.vercel\.app|\.netlify\.app|\.pages\.dev|\.workers\.dev|\.herokuapp\.com|\.github\.io|\.webflow\.io|\.framer\.(website|app)|\.squarespace\.com|\.wixsite\.com)$/i;
-// App store listings are not websites (Blackbox, 2026-12-03).
-const STORE_HOSTS = /(^|\.)(apps\.apple\.com|itunes\.apple\.com|play\.google\.com|chromewebstore\.google\.com)$/i;
-const BAD_TITLE = /for sale|coming soon|under construction|parked|this domain|account suspended|404|not found|(19|20)\d\d\s*[-–—]\s*(19|20)\d\d/i;
-const bare = (host) => host.toLowerCase().replace(/^www\./, "");
-const root = (host) => bare(host).split(".").slice(-2).join(".");
-
-// Returns null when the site passes, or the reason it failed. Still the same site: the final address stays on
-// the stored domain, is not a dev/preview host, and the title is not a parked, archived or error page.
-async function check(c) {
-  try {
-    const res = await fetch(c.url, { method: "GET", redirect: "follow", signal: AbortSignal.timeout(10_000), headers: { "user-agent": "Mozilla/5.0 (compatible; link-check)" } });
-    // A bot wall (403, 429) still means the site exists; gone or broken does not.
-    if (!(res.status < 400 || res.status === 403 || res.status === 429)) return `status ${res.status}`;
-    const finalHost = new URL(res.url).hostname;
-    if (STORE_HOSTS.test(finalHost) || STORE_HOSTS.test(new URL(c.url).hostname)) return `app store page ${bare(finalHost)}`;
-    if (DEV_HOSTS.test(finalHost)) return `dev host ${bare(finalHost)}`;
-    if (root(finalHost) !== root(new URL(c.url).hostname)) return `left domain (${bare(finalHost)})`;
-    if (res.status < 400) {
-      const title = ((await res.text()).match(/<title[^>]*>([^<]*)/i)?.[1] ?? "").trim();
-      if (BAD_TITLE.test(title)) return `bad title "${title.slice(0, 50)}"`;
-    }
-    return null;
-  } catch {
-    return "no answer";
-  }
-}
 
 const ok = [];
 const rejected = [];
