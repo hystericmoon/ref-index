@@ -4,11 +4,15 @@ Read this at the start of every session. Rewrite "Resume here" after each task (
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
 ## Resume here (2026-12-17; everything committed and pushed)
+- Full site check done (2026-12-17, all 3,129 listings; checker: `tmp/site-health.mjs`, PC only): 15 more hidden (Moderne hijacked by
+  gambling spam, 14 dead or closed). Undo: `tmp/dec17b-undo.sql`, then clear the cache. To hide a site for good ALSO set
+  `reviewed_at = now()`: nightly promotion relists hidden sites without it (set on all 26 hidden this day).
+  Not confirmed, they block automated visits: Laravel, Amrit Palace, Warren & Mahoney, Verba, Akson.
 - Category review done (data only, owner approved 2026-12-17): 55 fixes applied, 11 sites hidden (10X HUB was hijacked by gambling
   spam; the others were dead, for sale, or had a broken certificate). Undo: `tmp/dec17-undo.sql` (PC only), then clear the cache.
   Five moved to the tools list (Editorial New, PP Neue Montreal, Pryzm, ASCII Magic, Craftwork). Left alone: ViV Management,
   Standout as a Web Designer, Dul Zorigoo (uncertain), and 34 sites with no category (mostly local services, or too little text).
-- Now 3,062 websites and 67 tools listed. Daily jobs healthy. Nightly promotion still adds 25, but skips are rising
+- Now 3,047 websites and 67 tools listed. Daily jobs healthy. Nightly promotion still adds 25, but skips are rising
   (23 on Dec 4, 97 on Dec 17; mostly no category or redirects to another domain), so the hidden pool is thinning.
 - Pages cards on phones (commit 49b0967): `cdn-sync` also makes `<name>@1280.webp` (1280px 16:10 top crop) in
   openrefs-thumbs-sm (15,920 of 20,000 files); /pages.json has `cropUrl`; srcSet = smallUrl 720w, cropUrl 1280w (only when
@@ -22,11 +26,14 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   header, ISR site pages, 24 home cards + auto-load; mobile Lighthouse site page 99, home 93–98. Phones: one sticky
   sideways-scrolling toolbar row, 44px targets. Pages cards use 720px copies (7adde68).
 - Next (ideas, ask first):
-  1. Re-check listed sites for hijacked or dead pages (10X HUB was found by chance; only the 46 blank-category sites were checked).
-  2. The one-off scripts are kept on purpose (they never ship). Nothing to do.
+  1. Add a spam and parked-page check to `scripts/promote-nightly.mjs` (it has none; Moderne was listed with a gambling screenshot).
+  2. Around 2026-12-21: recheck Tilton, Collage (522 timeouts) and /zeroz Brand Site (maintenance); hide if still down.
+  3. Tidy: Vincent Tavano (top pick) now leads to Alex Glevsky; duplicates Christopher Ireland x2 and Unmoth = Office Commun;
+     95 sites redirect to a new domain (mostly rebrands; list in `tmp/health-1.txt`); closed but still up: Dimension, Qatalog, Alden.
+  4. The one-off scripts are kept on purpose (they never ship). Nothing to do.
 
 ## What is live
-- https://openrefs.vercel.app (old ref-index.vercel.app redirects with a 308) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 3,062 listed websites
+- https://openrefs.vercel.app (old ref-index.vercel.app redirects with a 308) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 3,047 listed websites
   plus 67 UI libraries and tools (2026-12-17; grows nightly); 425 "top picks" (staff picks). About 321 curated sites have design notes and inner pages;
   the rest are a lighter tier (screenshot, tags, no note).
 - Home (`src/app/page.tsx`, `directory.tsx`, `pages-panel.tsx`): switch, search, Top picks/Everything, category row,
