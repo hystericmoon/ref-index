@@ -30,7 +30,7 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   sideways-scrolling toolbar row, 44px targets. Pages cards use 720px copies (7adde68).
 - Next (ideas, ask first):
   1. Around 2026-12-21: recheck Tilton, Collage (522 timeouts), /zeroz Brand Site (maintenance) and Avant Mater (avantmater.com
-     began serving a parked page on 2026-12-17 after loading fine earlier that day); ask before hiding any.
+     shows a parked page since 2026-12-17 but www.avantmater.com works: if so, point the link at www); ask before changing any.
   2. Tidy (ask first): Vincent Tavano (top pick) now leads to Alex Glevsky; duplicates Christopher Ireland x2 and Unmoth = Office Commun;
      95 sites redirect to a new domain (mostly rebrands; list in `tmp/health-1.txt`); closed but still up: Dimension, Qatalog, Alden.
   3. The one-off scripts are kept on purpose (they never ship). Nothing to do.
