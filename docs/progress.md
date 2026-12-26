@@ -11,18 +11,20 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   `node scripts/similar-sites-sql.ts tmp/similar-sites.json tmp/similar.sql`, load it with `supabase db query --linked -f`, clear the cache.
   The browser pane's download needs someone at the PC to accept the save dialog; if nobody is there, print the matches in a cell as
   base64 with a sha256 and read the page text (`tmp/similar-decode.mjs`, `tmp/similar-ids.mjs`). Page check: `tmp/similar-verify.mjs <url>`.
-  807 of the sites are App Store pages (they match each other well). Weak spot: screenshots with a popup match other popups (e.g. FRAMA).
-- IN PROGRESS (2026-12-26): popup check. `scripts/find-popups.ipynb` (source: `find-popups.build.py`) is running on Colab over 2,412 sites
-  (Qwen3-VL 4B; A clean, B small banner, C large popup, D not loaded; the last cell prints the flagged list). The owner said yes to
-  retaking the bad ones. Plan, in order:
-  1. Check the flagged pictures by eye (`node tmp/popup-sheets.mjs <flagged.json> CD`, sheets in `tmp/popups/`).
-  2. Copy their current pictures from `cdn/openrefs-thumbs` to `tmp/popups/before/` and save their thumb_path values as undo SQL:
-     `cdn-sync` deletes pictures the site stops using, from the mirror and from R2.
-  3. Retake: `scripts/capture-showcase.ts --ids <file> --prefix v4 --out tmp/showcase-popups/batch-1`. Compare old and new by eye, delete
-     the retakes that aren't better, then `cdn-sync.ts --add`, `showcase-thumbs-sql.ts`, clear the cache, check live.
-  4. Rerun `similar-sites.ipynb` and reload the matches.
-  5. Approved 2026-12-26: 50-site trial of `scripts/describe-sites.ipynb` (hidden descriptions for search). Show the owner the results;
-     describing every site and adding the text to search needs another yes.
+  807 of the sites are App Store pages (they match each other well).
+- Popup check and retakes done (2026-12-26): `scripts/find-popups.ipynb` (source: `find-popups.build.py`, Qwen3-VL 4B, about 1 s a picture)
+  checked 2,412 sites; 162 looked bad by eye; 126 retaken pictures are live under `img/v5/`, 36 kept their old one because the retake was
+  no better or failed (e.g. Control, Flying Papers, NAMESAKE, Bink, Charlie, Noomo Beat, CLOU). Then matches were rerun and loaded.
+  `capture-showcase.ts --ids <file> --popups --prefix <new>` takes off pop-ups of any wording (`hidePopups` in `consent.ts`): only for pages
+  known to show one, and check every result by eye. Tiled 2x2 pictures are a capture glitch: retake with 2 workers.
+  Undo (PC only): old pictures in `tmp/popups/before/<id>.webp`, old paths in `tmp/popups/undo.sql`. Put the files back in
+  `cdn/openrefs-thumbs/<old path>` and upload them before running the SQL (cdn-sync deletes unused pictures).
+- 50-site description trial done (`scripts/describe-sites.ipynb`, results `tmp/describe-trial.json`, page `tmp/description-trial.html`): 2.3 s a
+  site on a T4, so all 2,412 would take about 1.5 hours and 2 units. Colours and images are right; lettering is not (45 of 50 "sans-serif",
+  wrong for AYR, Fallen Grape, Finding Ctrl, CUE; Heretic's blackletter missed), and most say "minimal", "modern", "clean". Don't run it on
+  all sites as it is. Suggested next, needs a yes: same 50 with a larger model, fixed lettering choices and those words banned.
+- Colab balance after all this: 197.86 of 200 units, disconnected.
+- To check (seen in the trial): Rally and Clockwise show closing notices, Bento now shows Linktree, Fontsmith shows Monotype.
 - Later Colab ideas (ask first): tag and category suggestions, similar pages, scoring hidden sites for nightly promotion.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
   Tested 2026-12-17 on 2,309 saved addresses (only real problems flagged) and on the next 150 candidates (25 still pass).
