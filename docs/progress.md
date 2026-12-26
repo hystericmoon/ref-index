@@ -4,6 +4,8 @@ Read this at the start of every session. Rewrite "Resume here" after each task (
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
 ## Resume here (2026-12-26; everything committed and pushed)
+- NEXT: nothing half-done. Ask the owner how the redesign feels on a real phone (long scrolling is the weak spot) and whether the signed-in
+  library and curate pages look right, then fix what they report. After that, the "Later ideas" below (each needs a yes).
 - REDESIGN: LIVE since 2026-12-26 (owner approved), merged from branch `redesign`.
   Everything is a solid logo shape with a slit (`src/app/shapes.css`; `--o` 0 shut to 1 open). `components/wall.tsx` (`useWall`) opens shapes near the pointer,
   or mid-screen on touch; elsewhere `.shape-solo` opens on hover in CSS. Colour per section via `data-ground` (Sites lime, Pages lilac, UI libraries tomato);
@@ -63,7 +65,7 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 - https://openrefs.vercel.app (old ref-index.vercel.app redirects with a 308) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 3,041 listed websites
   plus 67 UI libraries and tools (2026-12-17; grows nightly); 425 "top picks" (staff picks). About 321 curated sites have design notes and inner pages;
   the rest are a lighter tier (screenshot, tags, no note).
-- Home (`src/app/page.tsx`, `directory.tsx`, `pages-panel.tsx`): switch, search, Top picks/Everything, category row,
+- Home (`src/app/page.tsx`, `directory.tsx`, `pages-panel.tsx`, `view-toggle.tsx`): arrival logo, switch, search, wall or plain pictures, Top picks/Everything, category row,
   Filters (style, layout, colour; max 4), Pages tab. Filters live in the URL. Header links: `src/components/site-header.tsx`,
   `agents-dialog.tsx` ("For AI agents"). Phone dropdowns: `src/components/filter-dropdown.tsx` (under 640px). Account slot: `header-account.tsx`.
 - Data endpoints: `/showcase.json`, `/references.json`, `/pages.json`, `/site/{id}.md`, `/designs.md`, `/designs.zip`,
