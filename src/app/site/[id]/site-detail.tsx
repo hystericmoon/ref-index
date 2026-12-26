@@ -1,12 +1,16 @@
 import { ExternalLink, Sparkles } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { cache, Suspense } from "react";
 import { CATEGORIES } from "@/lib/categories";
+import { collectionForFilter } from "@/lib/collections";
 import { DETAILS, type ShowcaseItem } from "@/lib/db/showcase";
 import { cachedShowcaseItem } from "@/lib/db/showcase-cache";
 import { pageTypeLabel } from "@/lib/page-types";
+import { hostOf } from "@/lib/utils";
 import { DesignNote } from "./design-note";
 import { SimilarSites } from "./similar-sites";
+import { SiteLook } from "./site-look";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const PLATFORM_LABEL: Record<string, string> = { web: "Web", "3d": "3D", ios: "iOS", android: "Android", mobile: "App" };
@@ -14,18 +18,13 @@ const PLATFORM_LABEL: Record<string, string> = { web: "Web", "3d": "3D", ios: "i
 /** One showcase item by id, once per request (shared by the full page and the slide-up panel). */
 export const loadSite = cache(async (id: string) => (UUID.test(id) ? cachedShowcaseItem(id) : null));
 
-export function hostOf(url: string) {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
-
 /** One showcase site: its full home page and a few inner pages, with a link to the site. */
 export function SiteDetail({ item, inPanel = false }: { item: ShowcaseItem; inPanel?: boolean }) {
   const href = item.url ?? item.sourceUrl;
-  const labels = item.categories.map((c) => CATEGORIES.find((x) => x.id === c)?.label).filter(Boolean);
+  const labels = item.categories.flatMap((id) => {
+    const label = CATEGORIES.find((x) => x.id === id)?.label;
+    return label ? [{ label, slug: collectionForFilter({ category: id })?.slug }] : [];
+  });
   const d = item.details;
 
   return (
@@ -45,11 +44,23 @@ export function SiteDetail({ item, inPanel = false }: { item: ShowcaseItem; inPa
                 <Sparkles className="size-3" aria-hidden="true" /> Staff pick
               </span>
             )}
-            {labels.map((l) => (
-              <span key={l} className="rounded-full border px-2.5 py-1 text-muted-foreground">
-                {l}
-              </span>
-            ))}
+            {labels.map((l) =>
+              l.slug ? (
+                <Link
+                  key={l.label}
+                  href={`/collections/${l.slug}`}
+                  prefetch={false}
+                  // The pill stays small; the invisible edge around it makes a 44px touch target.
+                  className="relative rounded-full border px-2.5 py-1 text-muted-foreground before:absolute before:-inset-x-0.5 before:-inset-y-2 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  {l.label}
+                </Link>
+              ) : (
+                <span key={l.label} className="rounded-full border px-2.5 py-1 text-muted-foreground">
+                  {l.label}
+                </span>
+              ),
+            )}
           </div>
         </div>
         {href && (
@@ -101,6 +112,7 @@ export function SiteDetail({ item, inPanel = false }: { item: ShowcaseItem; inPa
       )}
 
       <DesignNote id={item.id} />
+      <SiteLook id={item.id} />
 
       <section aria-labelledby="home-page" className="flex flex-col gap-3">
         <h2 id="home-page" className="text-lg font-semibold tracking-tight">

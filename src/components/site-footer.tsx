@@ -10,6 +10,9 @@ export function SiteFooter() {
       <nav aria-label="For agents" className="md:hidden">
         <AgentsDialog />
       </nav>
+      <Link href="/collections" className={LINK}>
+        Collections
+      </Link>
       <Link href="/privacy" className={LINK}>
         Privacy
       </Link>

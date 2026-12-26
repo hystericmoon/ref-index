@@ -1,5 +1,7 @@
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/brand";
+import type { Metadata } from "next";
+import { AGENT_LINKS, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/brand";
 import { CATEGORY_IDS } from "@/lib/categories";
+import { collectionForFilter } from "@/lib/collections";
 import { parseStyles } from "@/lib/styles";
 import { SHOWCASE_KINDS, SHOWCASE_VIEWS, THUMBS, THUMBS_SMALL, type ShowcaseKind, type ShowcaseView } from "@/lib/db/showcase";
 import { cachedDirectoryCounts, cachedPageTypeCounts, cachedShowcasePage, cachedShowcasePages } from "@/lib/db/showcase-cache";
@@ -12,11 +14,33 @@ import { Directory } from "./directory";
  */
 const FIRST_SCREEN = 24;
 
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+/**
+ * One title and one main address per kind of view, so search engines don't see every mix of filters as
+ * its own page. A single category or style points to its collection page.
+ */
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const params = await searchParams;
+  const view = (title: string, description: string, canonical: string): Metadata => ({
+    title: { absolute: title },
+    description,
+    alternates: { canonical, types: AGENT_LINKS },
+    openGraph: { type: "website", siteName: SITE_NAME, title, description, url: canonical },
+    twitter: { card: "summary_large_image", title, description },
+  });
+  if (params.show === "pages")
+    return view(`Web page designs by type · ${SITE_NAME}`, "Screenshots of pricing, about, contact and other pages from well-designed websites, sorted by page type. Free to browse.", "/?show=pages");
+  if (params.kind === "tools") return view(`UI libraries and design tools · ${SITE_NAME}`, "Component libraries, animated components and design tools for building websites, in one free list.", "/?kind=tools");
+  const styles = parseStyles(typeof params.style === "string" ? params.style : "");
+  const { category, q } = params;
+  const collection =
+    q ? undefined : typeof category === "string" && category && !styles.length ? collectionForFilter({ category }) : !category && styles.length === 1 ? collectionForFilter({ style: styles[0] }) : undefined;
+  if (collection) return view(`${collection.title} · ${SITE_NAME}`, collection.intro, `/collections/${collection.slug}`);
+  return view(`${SITE_NAME}: website design inspiration, free`, SITE_DESCRIPTION, "/");
+}
+
+export default async function Home({ searchParams }: Props) {
   // Filters live in the URL, so a shared link or the Back button shows the same results.
   const params = await searchParams;
   const one = (k: string) => (typeof params[k] === "string" ? params[k] : "");

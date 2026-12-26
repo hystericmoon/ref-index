@@ -1,4 +1,5 @@
 import type { DbClient } from "./client";
+import type { CollectionSource } from "@/lib/collections";
 import { STYLES } from "@/lib/styles";
 
 const STYLE_GROUP = new Map(STYLES.map((s) => [s.id, s.group]));
@@ -309,4 +310,90 @@ export async function getPageTypeCounts(db: DbClient): Promise<Record<string, nu
   const counts: Record<string, number> = {};
   for (const r of data) if (r.page_type) counts[r.page_type] = (counts[r.page_type] ?? 0) + 1;
   return counts;
+}
+
+/** What a site's card picture shows, written by an AI model from the screenshot (showcase_descriptions). */
+export type SiteLook = { background: string; accents: string; picture: string; mood: string; lettering: string };
+
+type LookRow = Omit<SiteLook, "lettering"> & { lettering: string };
+/** The lettering column ends with extra words that only help search. */
+const toLook = (r: LookRow): SiteLook => ({
+  background: r.background,
+  accents: r.accents,
+  picture: r.picture,
+  mood: r.mood,
+  lettering: r.lettering.replace(/ lettering font headline typography$/, ""),
+});
+
+export async function getSiteLook(db: DbClient, id: string): Promise<SiteLook | null> {
+  const { data, error } = await db.from("showcase_descriptions").select("background, accents, picture, mood, lettering").eq("item_id", id).maybeSingle();
+  if (error) throw error;
+  return data ? toLook(data) : null;
+}
+
+export type CollectionSite = SimilarSite & { look: SiteLook | null };
+
+/** Whether one of the words is part of the main background: "purple with white grid" is purple, "white with purple circle" isn't. */
+const isMainBackground = (background: string, words: string[]) => {
+  const main = background.toLowerCase().split(/\b(?:with|on|over)\b/)[0];
+  return words.some((w) => new RegExp(`\\b${w}\\b`).test(main));
+};
+
+/** Listed sites with a screenshot that belong to a collection (src/lib/collections.ts), staff picks first. App Store pages are left out. */
+export async function listCollection(db: DbClient, source: CollectionSource, limit: number): Promise<{ sites: CollectionSite[]; total: number }> {
+  const byColour = "background" in source;
+  // A colour's rows are checked one by one below, so it reads them all; the others read one page and a count.
+  const look = `look:showcase_descriptions${byColour ? "!inner" : ""}(background, accents, picture, mood, lettering)` as "look:showcase_descriptions(background, accents, picture, mood, lettering)";
+  let q = db
+    .from("showcase_items")
+    .select(`id, name, url, thumb_path, thumb_is_share_image, ${look}`, { count: "exact" })
+    .eq("status", "listed")
+    .eq("kind", "website")
+    .in("platform", ["web", "3d"])
+    .not("thumb_path", "is", null)
+    .eq("thumb_is_share_image", false);
+  if (byColour) q = q.or(source.background.map((w) => `background.ilike.%${w}%`).join(","), { referencedTable: "look" });
+  else if ("category" in source) q = q.contains("categories", [source.category]);
+  else q = q.contains("styles", [source.style]);
+  const { data, error, count } = await q
+    .order("staff_pick", { ascending: false })
+    .order("gallery_count", { ascending: false })
+    .order("first_seen", { ascending: false })
+    .order("id")
+    .limit(byColour ? 1000 : limit);
+  if (error) throw error;
+  const rows = byColour ? data.filter((r) => r.look && isMainBackground(r.look.background, source.background)) : data;
+  return {
+    total: byColour ? rows.length : (count ?? rows.length),
+    sites: rows.slice(0, limit).map((r) => ({
+      id: r.id,
+      name: r.name,
+      url: r.url,
+      thumbUrl: r.thumb_path ? imageUrl(r.thumb_path) : null,
+      thumbSmallUrl: smallThumbUrl(r.thumb_path),
+      thumbIsShareImage: r.thumb_is_share_image,
+      look: r.look ? toLook(r.look) : null,
+    })),
+  };
+}
+
+/**
+ * Site pages worth listing in the sitemap: those with inner pages or a written description. The rest
+ * (App Store pages, sites added since the last description run) say too little to be found on their own.
+ */
+export async function listSitemapSiteIds(db: DbClient): Promise<string[]> {
+  const ids: string[] = [];
+  const size = 1000; // the most rows Supabase returns at once
+  for (let from = 0; ; from += size) {
+    const { data, error } = await db
+      .from("showcase_items")
+      .select("id, has_details:details->full, look:showcase_descriptions(item_id)")
+      .eq("status", "listed")
+      .eq("kind", "website")
+      .order("id")
+      .range(from, from + size - 1);
+    if (error) throw error;
+    for (const r of data) if (r.has_details || r.look) ids.push(r.id);
+    if (data.length < size) return ids;
+  }
 }

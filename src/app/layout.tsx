@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/brand";
+import { AGENT_LINKS, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/brand";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LazyToaster } from "@/components/lazy";
 import "./globals.css";
@@ -20,16 +20,10 @@ const code = Geist_Mono({
 const description = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://openrefs.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description,
-  // Hints for AI agents and crawlers: where the machine-readable versions live.
-  alternates: {
-    types: {
-      "text/plain": [{ url: "/llms.txt", title: "Instructions for AI agents" }],
-      "application/json": [{ url: "/showcase.json", title: "Search API" }],
-    },
-  },
+  alternates: { types: AGENT_LINKS },
   openGraph: { type: "website", siteName: SITE_NAME, title: SITE_NAME, description, url: "/" },
   twitter: { card: "summary_large_image", title: SITE_NAME, description },
 };

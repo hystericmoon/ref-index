@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
-import { SHOWCASE_KINDS, getCategoryCounts, getPageTypeCounts, getShowcaseItem, getSimilarSites, getStyleCounts, getViewCounts, listShowcasePages, searchShowcase, type ShowcasePageQuery, type ShowcaseQuery } from "./showcase";
+import { findCollection } from "@/lib/collections";
+import { SHOWCASE_KINDS, getCategoryCounts, getPageTypeCounts, getShowcaseItem, getSimilarSites, getSiteLook, getStyleCounts, getViewCounts, listCollection, listShowcasePages, listSitemapSiteIds, searchShowcase, type ShowcasePageQuery, type ShowcaseQuery } from "./showcase";
 
 /**
  * Public showcase reads, kept in Next's data cache for 10 minutes so most visits skip the
@@ -39,3 +40,19 @@ export const cachedShowcasePages = unstable_cache((query: ShowcasePageQuery) => 
 
 /** Counts per page type, for the /pages filter chips. */
 export const cachedPageTypeCounts = unstable_cache(() => getPageTypeCounts(createPublicClient()), ["page-type-counts"], options);
+
+/** What a site's picture shows, for its detail page. */
+export const cachedSiteLook = unstable_cache((id: string) => getSiteLook(createPublicClient(), id), ["site-look"], options);
+
+/** A collection's sites, by its slug. */
+export const cachedCollection = unstable_cache(
+  async (slug: string, limit: number) => {
+    const collection = findCollection(slug);
+    return collection ? listCollection(createPublicClient(), collection.source, limit) : { sites: [], total: 0 };
+  },
+  ["collection"],
+  options,
+);
+
+/** The site pages in the sitemap. */
+export const cachedSitemapSiteIds = unstable_cache(() => listSitemapSiteIds(createPublicClient()), ["sitemap-sites"], options);

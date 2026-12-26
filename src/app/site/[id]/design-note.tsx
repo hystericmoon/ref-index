@@ -4,7 +4,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { SHOWCASE_TAG } from "@/lib/db/showcase-cache";
 import { CopyPromptButton } from "./copy-prompt-button";
 
-const loadNote = unstable_cache(
+export const loadNote = unstable_cache(
   async (id: string) => {
     const { data, error } = await createPublicClient().from("showcase_designs").select("design_md").eq("item_id", id).maybeSingle();
     if (error) throw error;
