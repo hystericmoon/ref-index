@@ -7,6 +7,9 @@ import { useState, type ReactNode } from "react";
 
 const EXIT_MS = 300;
 
+/** What had focus on the page behind the panel, kept while "Similar sites" swaps one panel for the next. */
+let lastOpener: HTMLElement | null = null;
+
 /**
  * A site's detail page as a panel that slides up over the list, after Awwwards. Closing it (×, Esc,
  * the backdrop or the Back button) returns to the list as it was: filters, loaded cards and scroll.
@@ -16,7 +19,12 @@ export function DetailSheet({ id, title, children }: { id: string; title: ReactN
   const [open, setOpen] = useState(true);
   // The card link that opened the panel isn't a Dialog.Trigger, so Radix can't hand focus back to it.
   // Read before the dialog moves focus into itself.
-  const [opener] = useState(() => (typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null)));
+  const [opener] = useState(() => {
+    if (typeof document === "undefined") return null;
+    const el = document.activeElement as HTMLElement | null;
+    if (!el?.closest('[role="dialog"]')) lastOpener = el;
+    return lastOpener;
+  });
 
   function close() {
     setOpen(false);
@@ -49,7 +57,7 @@ export function DetailSheet({ id, title, children }: { id: string; title: ReactN
               </a>
               <Dialog.Close className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
                 <X className="size-5" aria-hidden="true" />
-                <span className="sr-only">Close and return to the list</span>
+                <span className="sr-only">Close and go back</span>
               </Dialog.Close>
             </div>
           </div>

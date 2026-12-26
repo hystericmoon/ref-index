@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
-import { SHOWCASE_KINDS, getCategoryCounts, getPageTypeCounts, getShowcaseItem, getStyleCounts, getViewCounts, listShowcasePages, searchShowcase, type ShowcasePageQuery, type ShowcaseQuery } from "./showcase";
+import { SHOWCASE_KINDS, getCategoryCounts, getPageTypeCounts, getShowcaseItem, getSimilarSites, getStyleCounts, getViewCounts, listShowcasePages, searchShowcase, type ShowcasePageQuery, type ShowcaseQuery } from "./showcase";
 
 /**
  * Public showcase reads, kept in Next's data cache for 10 minutes so most visits skip the
@@ -30,6 +30,9 @@ export const cachedDirectoryCounts = unstable_cache(
 
 /** One site for its detail page or panel. */
 export const cachedShowcaseItem = unstable_cache((id: string) => getShowcaseItem(createPublicClient(), id), ["showcase-item"], options);
+
+/** A site's "Similar sites". Errors are thrown, so a failed read isn't cached as an empty list. */
+export const cachedSimilarSites = unstable_cache((id: string) => getSimilarSites(createPublicClient(), id), ["similar-sites"], options);
 
 /** One page of tagged page screenshots (/pages and /pages.json). */
 export const cachedShowcasePages = unstable_cache((query: ShowcasePageQuery) => listShowcasePages(createPublicClient(), query), ["showcase-pages"], options);

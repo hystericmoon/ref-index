@@ -5,5 +5,5 @@ import { SiteDetail, loadSite } from "@/app/site/[id]/site-detail";
 export default async function SiteSheet({ params }: { params: Promise<{ id: string }> }) {
   const item = await loadSite((await params).id);
   if (!item) notFound();
-  return <SiteDetail item={item} />;
+  return <SiteDetail item={item} inPanel />;
 }

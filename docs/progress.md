@@ -3,7 +3,14 @@
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
-## Resume here (2026-12-17; everything committed and pushed)
+## Resume here (2026-12-26; "Similar sites" is on local branch `similar-sites`, NOT pushed, waiting for the owner's yes)
+- "Similar sites" (6 cards at the bottom of /site/<id>): code, migration `20261226000100_showcase_similar.sql` (NOT applied) and
+  `scripts/similar-sites-sql.ts` are done; lint, typecheck and build pass. Matches come from `scripts/similar-sites.ipynb`, run on
+  Colab 2026-12-26 on 3,219 sites (T4, about 7 minutes; Colab had 200 units at about 1.32 an hour). It is in the owner's Drive as
+  similar-sites.ipynb. The result `similar-sites.json` is on the Colab machine only: if that has stopped, run the notebook again.
+  To release (needs a yes): download the JSON to `tmp/`, `pnpm supabase db push`, run the SQL script (usage in its header), load
+  the SQL, clear the cache, check a site page, merge to main and push. New nightly sites get no matches until the notebook is rerun.
+  Known weakness: screenshots with a popup match other popups (e.g. FRAMA); those captures need redoing.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
   Tested 2026-12-17 on 2,309 saved addresses (only real problems flagged) and on the next 150 candidates (25 still pass).
   First real run is the next nightly: look for "spam" / "parked" in `tmp/promote.log`.

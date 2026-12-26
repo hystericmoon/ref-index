@@ -1,11 +1,12 @@
 import { ExternalLink, Sparkles } from "lucide-react";
 import Image from "next/image";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 import { CATEGORIES } from "@/lib/categories";
 import { DETAILS, type ShowcaseItem } from "@/lib/db/showcase";
 import { cachedShowcaseItem } from "@/lib/db/showcase-cache";
 import { pageTypeLabel } from "@/lib/page-types";
 import { DesignNote } from "./design-note";
+import { SimilarSites } from "./similar-sites";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const PLATFORM_LABEL: Record<string, string> = { web: "Web", "3d": "3D", ios: "iOS", android: "Android", mobile: "App" };
@@ -22,7 +23,7 @@ export function hostOf(url: string) {
 }
 
 /** One showcase site: its full home page and a few inner pages, with a link to the site. */
-export function SiteDetail({ item }: { item: ShowcaseItem }) {
+export function SiteDetail({ item, inPanel = false }: { item: ShowcaseItem; inPanel?: boolean }) {
   const href = item.url ?? item.sourceUrl;
   const labels = item.categories.map((c) => CATEGORIES.find((x) => x.id === c)?.label).filter(Boolean);
   const d = item.details;
@@ -138,6 +139,11 @@ export function SiteDetail({ item }: { item: ShowcaseItem }) {
           <p className="text-sm text-muted-foreground">No capture of this site yet.</p>
         )}
       </section>
+
+      {/* Last on the page and often absent, so nothing waits for it and it needs no placeholder. */}
+      <Suspense>
+        <SimilarSites id={item.id} inPanel={inPanel} />
+      </Suspense>
     </>
   );
 }

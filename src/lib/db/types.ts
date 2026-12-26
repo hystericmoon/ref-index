@@ -458,6 +458,42 @@ export type Database = {
           },
         ]
       }
+      showcase_similar: {
+        Row: {
+          item_id: string
+          rank: number
+          score: number
+          similar_id: string
+        }
+        Insert: {
+          item_id: string
+          rank: number
+          score: number
+          similar_id: string
+        }
+        Update: {
+          item_id?: string
+          rank?: number
+          score?: number
+          similar_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "showcase_similar_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "showcase_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "showcase_similar_similar_id_fkey"
+            columns: ["similar_id"]
+            isOneToOne: false
+            referencedRelation: "showcase_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       showcase_refresh_runs: {
         Row: {
           id: number

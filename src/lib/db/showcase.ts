@@ -226,6 +226,30 @@ export async function getShowcaseItem(db: DbClient, id: string): Promise<Showcas
   };
 }
 
+export type SimilarSite = Pick<ShowcaseEntry, "id" | "name" | "url" | "thumbUrl" | "thumbSmallUrl" | "thumbIsShareImage">;
+
+/** Up to 6 listed websites that look like this one (showcase_similar), closest first. */
+export async function getSimilarSites(db: DbClient, id: string): Promise<SimilarSite[]> {
+  const { data, error } = await db
+    .from("showcase_similar")
+    // Both of the table's foreign keys point at showcase_items, so the embed names the one to follow.
+    .select("rank, similar:showcase_items!showcase_similar_similar_id_fkey!inner(id, name, url, thumb_path, thumb_is_share_image)")
+    .eq("item_id", id)
+    .eq("similar.status", "listed")
+    .eq("similar.kind", "website")
+    .order("rank")
+    .limit(6);
+  if (error) throw error;
+  return data.map(({ similar: s }) => ({
+    id: s.id,
+    name: s.name,
+    url: s.url,
+    thumbUrl: s.thumb_path ? imageUrl(s.thumb_path) : null,
+    thumbSmallUrl: smallThumbUrl(s.thumb_path),
+    thumbIsShareImage: s.thumb_is_share_image,
+  }));
+}
+
 export type ShowcasePage = {
   /** 0 is the home page. */
   position: number;
