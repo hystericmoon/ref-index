@@ -29,7 +29,7 @@ export default async function LibraryPage({
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 pb-24 sm:px-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-3xl font-bold tracking-tight">Library</h1>
+        <h1 className="shout text-5xl">Library</h1>
         {!libraryEmpty && (
           <div className="flex gap-2">
             <Button asChild variant="outline" className="h-11 px-4">

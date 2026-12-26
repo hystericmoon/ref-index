@@ -6,6 +6,7 @@ import { parseStyles } from "@/lib/styles";
 import { SHOWCASE_KINDS, SHOWCASE_VIEWS, THUMBS, THUMBS_SMALL, type ShowcaseKind, type ShowcaseView } from "@/lib/db/showcase";
 import { cachedDirectoryCounts, cachedPageTypeCounts, cachedShowcasePage, cachedShowcasePages } from "@/lib/db/showcase-cache";
 import { PAGE_PATTERN_IDS, PAGE_TYPE_IDS } from "@/lib/page-types";
+import { ArrivalLogo } from "@/components/arrival-logo";
 import { Directory } from "./directory";
 
 /**
@@ -66,19 +67,13 @@ export default async function Home({ searchParams }: Props) {
   ]);
 
   return (
-    <main className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-6 px-4 pb-24 sm:px-6 lg:px-10">
+    <main className="flex w-full flex-1 flex-col gap-5 px-3 pb-12 sm:gap-7 sm:px-5">
       {/* The first cards' pictures come from Cloudflare Pages: open that connection while the HTML streams (React moves it into <head>). */}
       <link rel="preconnect" href={THUMBS_SMALL} />
       <link rel="preconnect" href={THUMBS} />
-      <header className="flex flex-col gap-2 pt-4 sm:pt-10">
-        <h1 className="max-w-[24ch] text-[1.75rem] leading-tight font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{SITE_TAGLINE}</h1>
-        {/* Phones get the pictures sooner: the intro and the agents link (now in the footer) are for wider screens. */}
-        <p className="hidden max-w-[60ch] text-pretty text-muted-foreground sm:block sm:text-lg">
-          {SITE_NAME} collects well-designed sites from around the web, keeps the ones worth your time, and lets
-          you search all of them at once. No paywall, no sign-up to browse.
-        </p>
-      </header>
+      <ArrivalLogo className="mt-2 w-full sm:mt-4" />
       <Directory
+        heading={<h1 className="text-xl font-medium text-balance sm:text-3xl">{SITE_TAGLINE}</h1>}
         showcase={showcase.items}
         counts={counts}
         initialFilters={filters}
@@ -86,6 +81,7 @@ export default async function Home({ searchParams }: Props) {
         initialSection={section}
         pagesStart={{ type: pType, pattern: pPattern, data: pagesData }}
         pageTypeCounts={pageTypeCounts}
+        initialPlain={one("look") === "plain"}
       />
     </main>
   );

@@ -18,14 +18,14 @@ export async function SimilarSites({ id, inPanel }: { id: string; inPanel: boole
   if (!sites.length) return null;
 
   return (
-    <section aria-labelledby="similar-sites" className="flex flex-col gap-3">
-      <h2 id="similar-sites" className="text-lg font-semibold tracking-tight">
+    <section aria-labelledby="similar-sites" className="flex flex-col gap-5">
+      <h2 id="similar-sites" className="shout px-3 text-3xl sm:text-5xl">
         Similar sites
       </h2>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
-        {sites.map((s) => (
+      <ul className="grid grid-cols-2 gap-x-2.5 gap-y-6 sm:grid-cols-3">
+        {sites.map((s, i) => (
           <li key={s.id} className="min-w-0">
-            <SiteCard site={s} scroll={false} replace={inPanel} />
+            <SiteCard site={s} index={i} scroll={false} replace={inPanel} />
           </li>
         ))}
       </ul>

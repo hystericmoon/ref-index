@@ -9,20 +9,20 @@ import { SITE_NAME } from "@/lib/brand";
 // The account slot fills in from the browser (HeaderAccount).
 export function SiteHeader() {
   return (
-    <header className="mx-auto flex w-full max-w-[100rem] items-center justify-between gap-2 px-4 py-4 sm:px-6 lg:px-10">
-      <Link
-        href="/"
-        aria-label={`${SITE_NAME} home`}
-        className="flex min-h-11 items-center rounded-full"
-      >
-        <Logo className="h-7 w-auto" />
+    <header className="flex w-full items-center justify-between gap-2 px-3 py-3 sm:px-5">
+      {/* The home page has the logo at full width right below, so the small one steps aside there. */}
+      <Link href="/" aria-label={`${SITE_NAME} home`} className="flex min-h-11 items-center rounded-full px-1 in-[:root:has([data-arrival])]:hidden">
+        <Logo className="h-8 w-auto" />
+      </Link>
+      <Link href="/collections" className="hidden min-h-11 items-center rounded-full px-3 text-[15px] font-bold underline-offset-4 hover:underline in-[:root:has([data-arrival])]:inline-flex">
+        Collections
       </Link>
       <div className="flex items-center gap-1">
-        <nav aria-label="For agents" className="mr-1 hidden items-center gap-1 md:flex">
+        <nav aria-label="For agents" className="hidden items-center md:flex">
           <AgentsDialog />
         </nav>
-        <ThemeToggle />
         <HeaderAccount />
+        <ThemeToggle />
       </div>
     </header>
   );

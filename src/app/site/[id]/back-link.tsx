@@ -22,9 +22,9 @@ export function BackLink() {
     <Link
       href="/"
       onClick={onClick}
-      className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+      className="inline-flex min-h-11 w-fit items-center group gap-2 px-3 text-base font-bold"
     >
-      <ArrowLeft className="size-4" aria-hidden="true" /> All sites
+      <ArrowLeft className="size-5 transition-transform duration-300 ease-snap group-hover:-translate-x-1.5 motion-reduce:transition-none" strokeWidth={3} aria-hidden="true" /> All sites
     </Link>
   );
 }

@@ -1,20 +1,24 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { amEditor } from "@/app/curate/actions";
 import { mightBeSignedIn } from "@/components/header-account";
 import { BrowseSwitch } from "@/components/browse-switch";
 import { MultiDropdown, SelectDropdown } from "@/components/filter-dropdown";
-import { Beam, LiquidSwitch, Orb } from "@/components/effects";
+import { Chip, FlipText, LogoLoader, SlideSwitch, Spinner, Star, Watchers } from "@/components/motion";
+import { useWall, WallFill } from "@/components/wall";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CATEGORIES } from "@/lib/categories";
 import type { CategoryCounts, ShowcaseEntry, ShowcaseKind, ShowcaseView as Curation, StyleCounts } from "@/lib/db/showcase";
+import { shapeProps, type Ground } from "@/lib/shapes";
 import { STYLE_GROUPS, STYLES } from "@/lib/styles";
+import { rememberTile } from "@/lib/tile-origin";
 import { PagesPanel, type PagesResult } from "./pages-panel";
+import { ViewToggle } from "./view-toggle";
 
 // Curation controls only load for editors, so visitors don't download them.
 const EditorTools = dynamic(() => import("@/app/curate/editor-tools").then((m) => m.EditorTools));
@@ -46,7 +50,7 @@ function hostOf(url: string | null) {
 }
 
 /** Keep the filters in the URL so a link, a reload or the Back button reproduces what you see. */
-function useUrlState({ kind, view, q, category, styles, section, pType, pPattern }: Filters & { section: Section; pType: string; pPattern: string }) {
+function useUrlState({ kind, view, q, category, styles, section, pType, pPattern, plain }: Filters & { section: Section; pType: string; pPattern: string; plain: boolean }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const set = (k: string, v: string) => (v ? params.set(k, v) : params.delete(k));
@@ -65,46 +69,44 @@ function useUrlState({ kind, view, q, category, styles, section, pType, pPattern
       // Old links may still carry the gallery filter, which no longer exists.
       params.delete("gallery");
     }
+    set("look", plain ? "plain" : "");
     const search = params.toString();
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
-  }, [kind, view, q, category, styles, section, pType, pPattern]);
+  }, [kind, view, q, category, styles, section, pType, pPattern, plain]);
 }
 
-function SearchField({
-  id,
-  label,
-  value,
-  onChange,
-  placeholder,
-  busy = false,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder: string;
-  busy?: boolean;
-}) {
-  const [focused, setFocused] = useState(false);
+/** What the search box suggests while it is empty, one after another. */
+const HINTS = ["Try red", "Try calm", "Try mountains", "Try big type", "Try a purple sphere"];
+
+function SearchField({ id, label, value, onChange, hints, busy = false }: { id: string; label: string; value: string; onChange: (v: string) => void; hints: string[]; busy?: boolean }) {
+  const [hint, setHint] = useState(0);
+  useEffect(() => {
+    if (value || hints.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => !document.hidden && setHint((h) => h + 1), 2800);
+    return () => window.clearInterval(t);
+  }, [value, hints]);
   return (
-    <Beam size="line" colorVariant="forest" active={focused || busy} strength={0.9}>
-    <div className="flex items-center gap-2 rounded-full border bg-card px-4 shadow-sm transition-colors focus-within:border-ring/60">
-      <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+    <div className="relative flex h-16 items-center gap-3 rounded-full bg-foreground pr-2 pl-5 text-background transition-[border-radius] duration-500 ease-snap focus-within:rounded-2xl has-[input:focus-visible]:outline-4 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-foreground motion-reduce:transition-none sm:h-24 sm:gap-5 sm:pr-4 sm:pl-9">
+      {busy ? <Star className="star-spin size-6 shrink-0 sm:size-9" /> : <Search className="size-6 shrink-0 sm:size-9" strokeWidth={3} aria-hidden="true" />}
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <input
-        id={id}
-        type="search"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        placeholder={placeholder}
-        autoComplete="off"
-        spellCheck={false}
-        className="h-12 min-w-0 flex-1 bg-transparent text-base font-medium outline-none placeholder:text-muted-foreground sm:text-lg [&::-webkit-search-cancel-button]:hidden"
-      />
+      <div className="relative h-full min-w-0 flex-1">
+        <input
+          id={id}
+          type="search"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          autoComplete="off"
+          spellCheck={false}
+          className="size-full bg-transparent font-display text-[1.375rem] outline-none sm:text-5xl [&::-webkit-search-cancel-button]:hidden"
+        />
+        {!value && (
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center overflow-hidden font-display text-[1.375rem] whitespace-nowrap opacity-70 sm:text-5xl">
+            <FlipText text={hints[hint % hints.length]} />
+          </span>
+        )}
+      </div>
       {value && (
         <button
           type="button"
@@ -112,13 +114,13 @@ function SearchField({
             onChange("");
             document.getElementById(id)?.focus();
           }}
-          className="min-h-11 rounded-full px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          aria-label="Clear search"
+          className="x-turn grid size-12 shrink-0 place-items-center rounded-full bg-background text-foreground outline-offset-[-5px] outline-foreground sm:size-16"
         >
-          Clear
+          <X className="size-6 sm:size-8" strokeWidth={3} aria-hidden="true" />
         </button>
       )}
     </div>
-    </Beam>
   );
 }
 
@@ -135,22 +137,12 @@ function showcaseUrl(kind: ShowcaseKind, view: Curation, q: string, category: st
   return `/showcase.json${params.size ? `?${params}` : ""}`;
 }
 
-const CHIP =
-  "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border bg-card px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9";
-
 /** One scrolling row of category chips: what kind of site, then what field. Empty categories are left out; counts live in the tooltip. */
 function CategoryChips({ value, onChange, counts }: { value: string; onChange: (id: string) => void; counts: Record<string, number> }) {
   const chip = (id: string, label: string, n?: number) => (
-    <button
-      key={id || "all"}
-      type="button"
-      aria-pressed={value === id}
-      title={n === undefined ? undefined : `${n.toLocaleString("en-US")} sites`}
-      onClick={() => onChange(value === id ? "" : id)}
-      className={CHIP}
-    >
+    <Chip key={id || "all"} on={value === id} title={n === undefined ? undefined : `${n.toLocaleString("en-US")} sites`} onClick={() => onChange(value === id ? "" : id)}>
       {label}
-    </button>
+    </Chip>
   );
   const shown = CATEGORIES.filter((c) => counts[c.id] || c.id === value);
   const { ref, edges, scroll } = useScrollEdges(shown.length);
@@ -167,7 +159,7 @@ function CategoryChips({ value, onChange, counts }: { value: string; onChange: (
       >
         {chip("", "All categories")}
         {shown.filter((c) => c.group === "type").map((c) => chip(c.id, c.label, counts[c.id] ?? 0))}
-        <span aria-hidden="true" className="mx-1 w-px shrink-0 self-stretch bg-border" />
+        <Star className="mx-1 h-4 shrink-0 self-center" />
         {shown.filter((c) => c.group === "industry").map((c) => chip(c.id, c.label, counts[c.id] ?? 0))}
       </div>
       {edges.left && <ScrollArrow side="left" onClick={() => scroll(-1)} />}
@@ -215,9 +207,9 @@ function ScrollArrow({ side, onClick }: { side: "left" | "right"; onClick: () =>
       tabIndex={-1}
       aria-label={`Scroll categories ${side}`}
       onClick={onClick}
-      className={`absolute top-1/2 ${side === "left" ? "left-0" : "right-0"} inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full border bg-card text-muted-foreground shadow-sm transition-colors hover:text-foreground`}
+      className={`absolute top-1/2 ${side === "left" ? "left-0" : "right-0"} inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-foreground text-background`}
     >
-      <Icon className="size-4" aria-hidden="true" />
+      <Icon className="size-5" strokeWidth={3} aria-hidden="true" />
     </button>
   );
 }
@@ -236,12 +228,12 @@ function FiltersMenu({ value, onChange, counts, matches, noun }: { value: string
       <SheetTrigger asChild>
         <button
           type="button"
-          className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border bg-card px-4 text-sm font-semibold transition-colors lg:ml-0 hover:border-ring/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:min-h-9"
+          className="group inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-card px-4 text-[15px] font-bold text-card-foreground transition-[background-color,color,scale] duration-200 hover:bg-foreground hover:text-background active:scale-95"
         >
-          <SlidersHorizontal className="size-4" aria-hidden="true" />
+          <SlidersHorizontal className="size-4 transition-[rotate] duration-500 ease-snap group-hover:rotate-180 motion-reduce:transition-none" strokeWidth={2.5} aria-hidden="true" />
           Filters
           {value.length > 0 && (
-            <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 font-mono text-[11px] font-semibold text-primary-foreground">
+            <span className="inline-flex size-6 items-center justify-center rounded-full bg-tomato text-[13px] font-bold text-ink">
               {value.length}
               <span className="sr-only"> active</span>
             </span>
@@ -256,39 +248,37 @@ function FiltersMenu({ value, onChange, counts, matches, noun }: { value: string
         <div className="flex flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-4 pb-6">
           {groups.map((g) => (
             <section key={g.id} aria-labelledby={`filter-${g.id}`}>
-              <h3 id={`filter-${g.id}`} className="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              <h3 id={`filter-${g.id}`} className="mb-3 text-base font-bold">
                 {g.label}
               </h3>
               <div role="group" aria-labelledby={`filter-${g.id}`} className="flex flex-wrap gap-1.5">
                 {g.tags.map((t) => (
-                  <button
+                  <Chip
                     key={t.id}
-                    type="button"
-                    aria-pressed={value.includes(t.id)}
+                    on={value.includes(t.id)}
                     title={`${(counts[t.id] ?? 0).toLocaleString("en-US")} sites`}
                     onClick={() => onChange(value.includes(t.id) ? value.filter((v) => v !== t.id) : [...value, t.id].slice(-4))}
-                    className={CHIP}
                   >
                     {t.label}
-                  </button>
+                  </Chip>
                 ))}
               </div>
             </section>
           ))}
         </div>
-        <SheetFooter className="flex-row items-center justify-between border-t">
+        <SheetFooter className="flex-row items-center justify-between">
           <button
             type="button"
             disabled={!value.length}
             onClick={() => onChange([])}
-            className="min-h-11 rounded-full px-4 text-sm font-semibold hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50"
+            className="min-h-12 rounded-full px-4 font-bold hover:bg-muted disabled:opacity-50"
           >
             Clear all
           </button>
           <SheetClose asChild>
             <button
               type="button"
-              className="min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              className="slit min-h-12 rounded-full bg-primary px-6 font-bold text-primary-foreground"
             >
               Show {matches.toLocaleString("en-US")} {noun}
             </button>
@@ -311,10 +301,10 @@ function ActiveFilters({ value, onChange }: { value: string[]; onChange: (ids: s
             <button
               type="button"
               onClick={() => onChange(value.filter((v) => v !== id))}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent pr-2.5 pl-3.5 text-sm font-medium text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:min-h-8"
+              className="x-turn inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground pr-3 pl-4 text-[15px] font-medium text-background"
             >
               {label}
-              <X className="size-3.5" aria-hidden="true" />
+              <X className="size-4" strokeWidth={3} aria-hidden="true" />
               <span className="sr-only"> (remove filter)</span>
             </button>
           </li>
@@ -324,24 +314,24 @@ function ActiveFilters({ value, onChange }: { value: string[]; onChange: (ids: s
   );
 }
 
-/** Memoized: typing in search or switching filters re-renders the controls, not 60 cards. */
+/**
+ * One site, as a shape on the wall or as a plain picture. Memoized: typing in search or switching filters
+ * re-renders the controls, not every card.
+ */
 const ShowcaseCard = memo(function ShowcaseCard({
   entry: e,
+  index,
+  ground,
+  plain,
   editor,
   onHidden,
-  first,
-  lead,
 }: {
   entry: ShowcaseEntry;
+  index: number;
+  ground: Ground;
+  plain: boolean;
   editor: boolean;
   onHidden: (id: string) => void;
-  /** In the first row on a wide screen: loaded right away instead of when scrolled near. */
-  first: boolean;
-  /**
-   * The very first card: its picture is the page's largest paint on phones (one column), so only
-   * it gets high priority; the rest of the row would compete with it on a slow connection.
-   */
-  lead: boolean;
 }) {
   const href = e.url ?? e.sourceUrl ?? undefined;
   const router = useRouter();
@@ -357,80 +347,71 @@ const ShowcaseCard = memo(function ShowcaseCard({
   };
   const cancelPrefetch = () => clearTimeout(timer.current);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const picture = (
-    // The picture opens the site's detail panel over the list; the name below goes straight to the live site.
-    <Link
-      href={site}
-      prefetch={false}
-      onPointerEnter={prefetchSoon}
-      onPointerLeave={cancelPrefetch}
-      onTouchStart={prefetchSoon}
-      onTouchMove={cancelPrefetch}
-      onFocus={prefetch}
-      scroll={false}
-      aria-label={`${e.name}: full page and inner pages${e.thumbIsShareImage ? " (picture is the site's share image)" : ""}`}
-      className="group relative block aspect-[16/10] overflow-hidden rounded-2xl border bg-muted focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-    >
-      {e.thumbUrl ? (
-        // A plain img: next/image doesn't take a hand-written srcSet. Cards are ~290-420 CSS px wide
-        // (full width under 600px), so most screens get the 720px copy and only 2x+ screens the 1280px one.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={e.thumbUrl}
-          srcSet={e.thumbSmallUrl ? `${e.thumbSmallUrl} 720w, ${e.thumbUrl} 1280w` : undefined}
-          sizes={e.thumbSmallUrl ? CARD_SIZES : undefined}
-          alt=""
-          width={1280}
-          height={800}
-          loading={first ? "eager" : "lazy"}
-          fetchPriority={lead ? "high" : "auto"}
-          decoding="async"
-          className="size-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
-        />
-      ) : (
-        <span className="dot-grid flex size-full items-center justify-center p-6 text-center text-xl font-semibold tracking-tight text-balance break-words text-muted-foreground">
-          {e.name}
-        </span>
-      )}
-      {e.thumbUrl && e.thumbIsShareImage ? (
-        // The site blocks capture scripts, so this is the picture it publishes for link previews.
-        <span aria-hidden className="absolute bottom-2 left-2 rounded-full border bg-background/90 px-2 py-0.5 text-xs font-medium text-foreground">
-          Share image
-        </span>
-      ) : null}
-    </Link>
+  // The whole shape opens the site's panel over the list; the panel links to the live site.
+  const link = {
+    href: site,
+    prefetch: false,
+    scroll: false,
+    onPointerEnter: prefetchSoon,
+    onPointerLeave: cancelPrefetch,
+    onTouchStart: prefetchSoon,
+    onTouchMove: cancelPrefetch,
+    onFocus: prefetch,
+    onClick: (ev: React.MouseEvent<HTMLElement>) => rememberTile(ev.currentTarget),
+    "aria-label": `${e.name}: full page and inner pages${e.thumbIsShareImage ? " (picture is the site's share image)" : ""}`,
+  };
+  const picture = e.thumbUrl ? (
+    // A plain img: next/image doesn't take a hand-written srcSet. Cards are at most ~420 CSS px wide
+    // (full width under 640px), so most screens get the 720px copy and only 2x+ screens the 1280px one.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={e.thumbUrl}
+      srcSet={e.thumbSmallUrl ? `${e.thumbSmallUrl} 720w, ${e.thumbUrl} 1280w` : undefined}
+      sizes={e.thumbSmallUrl ? CARD_SIZES : undefined}
+      alt=""
+      width={1280}
+      height={800}
+      loading={index < 5 ? "eager" : "lazy"}
+      // Only the first picture: on phones it is the largest thing painted, and the others would compete with it.
+      fetchPriority={index === 0 ? "high" : "auto"}
+      decoding="async"
+      className={plain ? "size-full object-cover object-top transition-transform duration-500 ease-snap group-hover:scale-105 motion-reduce:transition-none" : undefined}
+    />
+  ) : (
+    <span className="shape-name">{e.name}</span>
   );
-  return (
-    <li className="flex min-w-0 flex-col gap-2.5">
-      {picture}
-      <div className="flex flex-col gap-1 px-1">
-        <div className="flex items-center justify-between gap-3">
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener"
-            // One tab stop per card: the picture link above is it, and its panel links to the live site.
-            // Pointer and screen-reader users still reach this link directly.
-            tabIndex={-1}
-            className="flex min-h-11 min-w-11 items-center font-semibold tracking-tight break-words hover:underline focus-visible:underline sm:min-h-0 sm:min-w-0"
-          >
+  if (!plain)
+    return (
+      <li className="shape" {...shapeProps(index, { ground, dark: e.tags.includes("dark") })}>
+        <Link {...link} className="shape-face">
+          <span className="shape-slit">{picture}</span>
+          <span aria-hidden="true" className="shape-tag">
             {e.name}
-            <span className="sr-only"> (opens in new tab)</span>
-          </a>
-          <span className="shrink-0 font-mono text-xs tracking-wider text-muted-foreground uppercase sm:text-[11px]">
-            {PLATFORM_LABEL[e.platform] ?? e.platform}
           </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground sm:text-xs">
-          {e.staffPick && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 font-medium text-accent-foreground">
-              <Sparkles className="size-3" aria-hidden="true" /> Staff pick
-            </span>
-          )}
-          <span className="font-mono">{e.url ? hostOf(e.url) : "No live address"}</span>
-        </div>
-        {editor && <EditorTools item={e} onHidden={() => onHidden(e.id)} />}
+        </Link>
+      </li>
+    );
+  return (
+    <li className="flex min-w-0 flex-col gap-2">
+      <Link {...link} className="group relative block aspect-[16/10] overflow-hidden rounded-lg bg-card">
+        {picture}
+      </Link>
+      <div className="flex items-baseline justify-between gap-3 px-1">
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener"
+          // One tab stop per card: the picture link above is it, and its panel links to the live site.
+          // Pointer and screen-reader users still reach this link directly.
+          tabIndex={-1}
+          className="flex min-h-11 min-w-11 items-center font-bold break-words hover:underline sm:min-h-0"
+        >
+          {e.name}
+          <span className="sr-only"> (opens in new tab)</span>
+        </a>
+        <span className="truncate text-sm text-muted-foreground">{e.url ? hostOf(e.url) : (PLATFORM_LABEL[e.platform] ?? e.platform)}</span>
       </div>
+      {editor && <EditorTools item={e} onHidden={() => onHidden(e.id)} />}
     </li>
   );
 });
@@ -473,6 +454,8 @@ function useRovingGrid(grid: React.RefObject<HTMLUListElement | null>, items: un
   return { onFocus, onKeyDown };
 }
 
+const TOOL_HINTS = ["Try buttons", "Try icons", "Try charts", "Try motion"];
+
 const CURATION_LABEL: Record<Curation, string> = { top: "Top picks", all: "Everything" };
 const CURATION_NOTE: Record<Curation, string> = {
   top: "Staff picks and the sites design curators pick most.",
@@ -487,6 +470,8 @@ function ShowcaseView({
   initialSection,
   pagesStart,
   pageTypeCounts,
+  initialPlain,
+  heading,
 }: {
   initial: ShowcaseEntry[];
   allCounts: Record<ShowcaseKind, KindCounts>;
@@ -495,7 +480,10 @@ function ShowcaseView({
   initialSection: Section;
   pagesStart: PagesStart;
   pageTypeCounts: Record<string, number>;
+  initialPlain: boolean;
+  heading: ReactNode;
 }) {
+  const [plain, setPlain] = useState(initialPlain);
   const [section, setSection] = useState<Section>(initialSection);
   const [pType, setPType] = useState(pagesStart.type);
   const [pPattern, setPPattern] = useState(pagesStart.pattern);
@@ -510,10 +498,12 @@ function ShowcaseView({
   const [entries, setEntries] = useState(initial);
   const [matchTotal, setMatchTotal] = useState(initialTotal);
   const [loading, setLoading] = useState(false);
+  // Replacing the results slams the wall shut until the new ones arrive; adding to the end doesn't.
+  const [replacing, setReplacing] = useState(false);
   const [q, setQ] = useState(initialFilters.q);
   const [category, setCategory] = useState(initialFilters.category);
   const [styles, setStyles] = useState(initialFilters.styles);
-  useUrlState({ kind, view: curation, q, category, styles, section, pType, pPattern });
+  useUrlState({ kind, view: curation, q, category, styles, section, pType, pPattern, plain });
   const switchKind = (next: ShowcaseKind) => {
     // Categories and style tags differ between the two menus, so they start clean.
     setCategory("");
@@ -537,6 +527,7 @@ function ShowcaseView({
   async function load(offset: number) {
     const id = ++request.current;
     setLoading(true);
+    if (!offset) setReplacing(true);
     try {
       const res = await fetch(showcaseUrl(kind, curation, q, category, styles, offset));
       if (!res.ok) throw new Error(String(res.status));
@@ -547,7 +538,10 @@ function ShowcaseView({
     } catch {
       // Keep what's shown; the next change retries.
     } finally {
-      if (id === request.current) setLoading(false);
+      if (id === request.current) {
+        setLoading(false);
+        setReplacing(false);
+      }
     }
   }
 
@@ -567,6 +561,12 @@ function ShowcaseView({
   const list = entries;
   const gridRef = useRef<HTMLUListElement>(null);
   const roving = useRovingGrid(gridRef, list);
+  const typing = q.trim() !== "";
+  useWall(gridRef, `${plain}:${section}:${list.length}:${list[0]?.id}:${list.at(-1)?.id}`, {
+    // A search asks "which ones?", so its answers stand open; browsing keeps them ajar.
+    rest: typing ? 0.84 : category || styles.length ? 0.4 : 0.1,
+    shut: replacing,
+  });
 
   // The next batch loads by itself when the "Show more" button comes within about a screen of view.
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -592,14 +592,19 @@ function ShowcaseView({
   };
   if (section === "pages") {
     return (
-      <div className="flex flex-col gap-4">
-        <BrowseSwitch current={browse} onSelect={onBrowse} />
+      <div data-ground="pages" className="flex flex-col gap-5">
+        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+          {heading}
+          <BrowseSwitch current={browse} onSelect={onBrowse} />
+        </div>
         <PagesPanel
           type={pType}
           pattern={pPattern}
           onType={setPType}
           onPattern={setPPattern}
           counts={pageTypeCounts}
+          plain={plain}
+          onPlain={setPlain}
           // The server's batch only fits the address it was built for.
           initial={pagesStart.data && pType === pagesStart.type && pPattern === pagesStart.pattern ? pagesStart.data : null}
         />
@@ -608,23 +613,25 @@ function ShowcaseView({
   }
 
   return (
-    <div className="flex flex-col gap-4" aria-busy={loading}>
-      <BrowseSwitch current={browse} onSelect={onBrowse} />
-      <SearchField id="showcase-q" label={kind === "tools" ? "Search UI libraries and tools" : "Search showcase"} value={q} onChange={setQ} placeholder={kind === "tools" ? "Search libraries or tools…" : "Search names, colors, pictures…"} busy={loading} />
+    <div data-ground={browse} className="flex flex-col gap-4 sm:gap-5" aria-busy={loading}>
+      <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+          {heading}
+          <BrowseSwitch current={browse} onSelect={onBrowse} />
+        </div>
+      <SearchField id="showcase-q" label={kind === "tools" ? "Search UI libraries and tools" : "Search showcase"} value={q} onChange={setQ} hints={kind === "tools" ? TOOL_HINTS : HINTS} busy={replacing} />
       {/* One toolbar that stays in view while the grid scrolls. On phones it is a single row that scrolls sideways. */}
-      <div className="sticky top-0 z-30 -mx-4 flex flex-col gap-2 bg-background/95 px-4 py-2 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
-        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 lg:flex-nowrap [&::-webkit-scrollbar]:hidden">
+      <div className="sticky top-0 z-30 -mx-3 flex flex-col gap-2 bg-background px-3 py-2 sm:-mx-5 sm:px-5">
+        <div className="-mx-3 flex items-center gap-2 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 lg:flex-nowrap [&::-webkit-scrollbar]:hidden">
           {kind === "website" && (
-            <LiquidSwitch
+            <SlideSwitch
               label="Collection"
               value={pickedCuration}
               onChange={setCuration}
-              className="shrink-0 flex-nowrap"
               options={(["top", "all"] as const).map((c) => ({
                 value: c,
                 label: (
                   <>
-                    {CURATION_LABEL[c]} <span className="ml-1 hidden font-mono text-xs text-muted-foreground sm:inline">{counts[c].toLocaleString("en-US")}</span>
+                    {CURATION_LABEL[c]} <span className="ml-1 hidden text-sm opacity-75 sm:inline">{counts[c].toLocaleString("en-US")}</span>
                   </>
                 ),
               }))}
@@ -635,7 +642,8 @@ function ShowcaseView({
             onChange={setCategory}
             counts={Object.fromEntries(Object.entries(categoryCounts).map(([id, n]) => [id, n[curation]]))}
           />
-          <div className="ml-auto hidden sm:block lg:ml-0">
+          <div className="ml-auto hidden gap-2 sm:flex lg:ml-0">
+            <ViewToggle plain={plain} onChange={setPlain} />
             <FiltersMenu
               value={styles}
               onChange={setStyles}
@@ -646,6 +654,7 @@ function ShowcaseView({
           </div>
           {/* Phones: one dropdown per filter instead of rows of chips, in the same row as the switch. */}
           <div className="flex shrink-0 gap-2 sm:hidden">
+          <ViewToggle plain={plain} onChange={setPlain} />
           <SelectDropdown
             label="Category"
             value={category}
@@ -668,39 +677,42 @@ function ShowcaseView({
         </div>
         <ActiveFilters value={styles} onChange={setStyles} />
       </div>
-      <p aria-live="polite" className="flex min-h-6 flex-wrap items-center gap-x-2 text-sm text-muted-foreground tabular-nums">
+      <p aria-live="polite" className="flex min-h-6 flex-wrap items-center gap-x-2 text-base tabular-nums">
         {matchTotal === total ? (
           <span>
-            <b className="font-semibold text-foreground">{total.toLocaleString("en-US")}</b> {noun}.
+            <b className="font-bold">{total.toLocaleString("en-US")}</b> {noun}.
           </span>
         ) : (
           <span>
-            <b className="font-semibold text-foreground">{matchTotal.toLocaleString("en-US")}</b> of {total.toLocaleString("en-US")} {noun}.
+            <b className="font-bold">{matchTotal.toLocaleString("en-US")}</b> of {total.toLocaleString("en-US")} {noun}.
           </span>
         )}
         <span className="hidden sm:inline">{kind === "tools" ? "Component libraries, generators and design tools. Not website references." : CURATION_NOTE[curation]}</span>
         {loading && (
           <span className="inline-flex items-center gap-1.5">
-            <Orb label="Updating results" /> Updating…
+            <Spinner label="Updating results" /> Updating…
           </span>
         )}
       </p>
       {list.length === 0 && !loading ? (
-        <p className="rounded-2xl border border-dashed bg-card p-8 text-center text-muted-foreground">
-          Nothing matches. Try a broader word or clear the filters.
-        </p>
+        <Watchers>
+          <p className="shout text-3xl sm:text-5xl">Nothing here but us</p>
+          <p className="max-w-[44ch] text-lg">No site matches that. Try a broader word, or clear the filters.</p>
+        </Watchers>
       ) : (
-        <ul ref={gridRef} {...roving} className="grid gap-x-4 gap-y-6 [grid-template-columns:repeat(auto-fill,minmax(17rem,1fr))]">
+        <ul ref={gridRef} {...roving} className={plain ? "grid gap-x-3 gap-y-6 [grid-template-columns:repeat(auto-fill,minmax(17rem,1fr))]" : "wall"}>
           {list.map((e, i) => (
             <ShowcaseCard
               key={e.id}
               entry={e}
-              first={i < 5}
-              lead={i === 0}
+              index={i}
+              ground={kind === "tools" ? "tools" : "sites"}
+              plain={plain}
               editor={editor}
               onHidden={onHidden}
             />
           ))}
+          {!plain && <WallFill />}
         </ul>
       )}
       {list.length < matchTotal && (
@@ -709,18 +721,16 @@ function ShowcaseView({
           type="button"
           disabled={loading}
           onClick={() => load(list.length)}
-          className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-full border bg-card px-5 text-sm font-semibold hover:border-ring/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-70"
+          className="slit mx-auto mt-4 inline-flex min-h-16 min-w-64 items-center justify-center rounded-full bg-primary px-8 text-lg font-bold text-primary-foreground"
         >
           {loading ? (
-            <>
-              <Orb label="Loading more" state="working" /> Loading…
-            </>
+            <LogoLoader label="Loading more" className="h-7" />
           ) : (
             `Show more (${(matchTotal - list.length).toLocaleString("en-US")} left)`
           )}
         </button>
       )}
-      <p className="max-w-[72ch] border-t pt-4 text-sm text-muted-foreground">
+      <p className="max-w-[72ch] pt-6 text-base text-muted-foreground">
         Collected from around the web, refreshed daily, then curated: top picks are the sites design curators
         pick most plus our own staff picks, and dead or parked sites are removed. Screenshots are our own
         captures of each live site. Sponsored placements are left out.
@@ -737,6 +747,8 @@ export function Directory({
   initialSection,
   pagesStart,
   pageTypeCounts,
+  initialPlain,
+  heading,
 }: {
   showcase: ShowcaseEntry[];
   counts: Record<ShowcaseKind, KindCounts>;
@@ -745,6 +757,8 @@ export function Directory({
   initialSection: Section;
   pagesStart: PagesStart;
   pageTypeCounts: Record<string, number>;
+  initialPlain: boolean;
+  heading: ReactNode;
 }) {
   return (
     <ShowcaseView
@@ -755,6 +769,8 @@ export function Directory({
       initialSection={initialSection}
       pagesStart={pagesStart}
       pageTypeCounts={pageTypeCounts}
+      initialPlain={initialPlain}
+      heading={heading}
     />
   );
 }

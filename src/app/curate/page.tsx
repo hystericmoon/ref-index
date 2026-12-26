@@ -17,7 +17,7 @@ export default async function CuratePage({ searchParams }: { searchParams: Promi
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 pb-24 sm:px-6">
       <header className="flex flex-col gap-2 pt-6">
-        <h1 className="text-3xl font-semibold tracking-tight">Curate</h1>
+        <h1 className="shout text-5xl">Curate</h1>
         <p className="max-w-[64ch] text-muted-foreground">
           Unreviewed sites with a screenshot, most-featured first. <b className="text-foreground">Feature</b> makes a staff
           pick, <b className="text-foreground">Keep</b> leaves it listed, <b className="text-foreground">Hide</b> removes it

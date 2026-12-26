@@ -21,7 +21,7 @@ export default async function FlowsPage() {
           <ChevronLeft className="size-4" aria-hidden="true" />
           Library
         </Link>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Flows</h1>
+        <h1 className="shout text-5xl">Flows</h1>
         <p className="text-muted-foreground">Screens in the order people move through them. Create flows when you upload.</p>
       </div>
 

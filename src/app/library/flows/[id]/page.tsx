@@ -40,7 +40,7 @@ export default async function FlowPage({ params }: { params: Promise<{ id: strin
           <ChevronLeft className="size-4" aria-hidden="true" />
           Flows
         </Link>
-        <h1 className="font-display text-3xl font-bold tracking-tight">{flow.name}</h1>
+        <h1 className="shout text-5xl">{flow.name}</h1>
         <p className="text-muted-foreground">{flow.app?.name}</p>
       </div>
       <FlowEditor

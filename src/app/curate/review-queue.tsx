@@ -4,7 +4,7 @@ import { AlertTriangle, EyeOff, Check, Sparkles, Undo2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Orb } from "@/components/effects";
+import { Spinner } from "@/components/motion";
 import type { ReviewAction, ReviewItem, ReviewQueueName } from "@/lib/db/showcase";
 import { cn } from "@/lib/utils";
 import { moreToReview, reviewAction } from "./actions";
@@ -84,7 +84,7 @@ export function ReviewQueue({ initial, queue }: { initial: ReviewItem[]; queue: 
         </button>
         {loading && (
           <span className="inline-flex items-center gap-1.5">
-            <Orb label="Loading more to review" /> Loading more…
+            <Spinner label="Loading more to review" /> Loading more…
           </span>
         )}
       </div>
