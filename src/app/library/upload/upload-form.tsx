@@ -393,7 +393,7 @@ export function UploadForm({ apps: initialApps, facets: initialFacets }: { apps:
         className={cn(
           "flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-12 text-center transition-colors hover:bg-accent/50",
           "has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring/50",
-          dragging && "border-primary bg-accent/50",
+          dragging && "border-ring bg-accent/50",
         )}
       >
         <ImageUp className="size-10 text-muted-foreground" aria-hidden="true" />
@@ -430,7 +430,7 @@ export function UploadForm({ apps: initialApps, facets: initialFacets }: { apps:
                   </p>
                 ) : item.status === "done" ? (
                   <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <Check className="size-4 shrink-0 text-link" aria-hidden="true" />
                     Uploaded
                   </p>
                 ) : item.status === "queued" ? (

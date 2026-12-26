@@ -97,7 +97,7 @@ function ScreenCard({ screen, selection, label }: { screen: GridScreen; selectio
       aria-checked={selection.selected}
       aria-label={label}
       onClick={(event) => selection.onToggle(event.shiftKey)}
-      className={cn(className, selection.selected && "ring-[3px] ring-primary")}
+      className={cn(className, selection.selected && "ring-[3px] ring-ring")}
       style={style}
     >
       {content}

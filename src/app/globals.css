@@ -5,7 +5,7 @@
 
 /*
   Openrefs tokens, in shadcn's variable names so `shadcn add` components pick them up.
-  Neutral charcoal and paper greys with one electric-blue accent; dark is the signature look.
+  Neutral charcoal and paper greys with one neon-lime accent (the logo's colour); dark is the signature look.
 */
 :root {
   --radius: 0.875rem;
@@ -15,19 +15,19 @@
   --card-foreground: oklch(0.2 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0 0);
-  --primary: oklch(0.55 0.21 258);
-  --primary-foreground: oklch(0.99 0 0);
-  --link: oklch(0.55 0.21 258);
+  --primary: oklch(0.908 0.185 117.4); /* the logo's lime: a fill under dark text, too pale for text or lines on white */
+  --primary-foreground: oklch(0.16 0 0);
+  --link: oklch(0.45 0.11 117); /* deep olive: lime text would vanish on white */
   --secondary: oklch(0.95 0 0);
   --secondary-foreground: oklch(0.2 0 0);
   --muted: oklch(0.955 0 0);
   --muted-foreground: oklch(0.48 0 0);
-  --accent: oklch(0.94 0.03 258);
-  --accent-foreground: oklch(0.42 0.17 258);
+  --accent: oklch(0.945 0.075 117);
+  --accent-foreground: oklch(0.36 0.085 117);
   --destructive: oklch(0.55 0.2 27);
   --border: oklch(0.91 0 0);
   --input: oklch(0.91 0 0);
-  --ring: oklch(0.55 0.21 258);
+  --ring: oklch(0.2 0 0); /* near-black, so focus shows on white */
   --warning: oklch(0.5 0.1 75);
   --warning-soft: oklch(0.96 0.035 85);
   --dot: oklch(0.2 0 0 / 0.14);
@@ -41,19 +41,19 @@
   --card-foreground: oklch(0.96 0 0);
   --popover: oklch(0.22 0 0);
   --popover-foreground: oklch(0.96 0 0);
-  --primary: oklch(0.55 0.21 258); /* white text on it stays above 4.5:1 */
-  --link: oklch(0.7 0.16 258); /* blue text on dark surfaces; --primary is too dark for that */
-  --primary-foreground: oklch(0.99 0 0);
+  --primary: oklch(0.908 0.185 117.4);
+  --link: oklch(0.908 0.185 117.4);
+  --primary-foreground: oklch(0.16 0 0);
   --secondary: oklch(0.25 0 0);
   --secondary-foreground: oklch(0.96 0 0);
   --muted: oklch(0.245 0 0);
   --muted-foreground: oklch(0.7 0 0);
-  --accent: oklch(0.28 0.06 258);
-  --accent-foreground: oklch(0.82 0.1 258);
+  --accent: oklch(0.3 0.055 117);
+  --accent-foreground: oklch(0.9 0.15 117);
   --destructive: oklch(0.65 0.19 25);
   --border: oklch(0.28 0 0);
   --input: oklch(0.3 0 0);
-  --ring: oklch(0.66 0.18 258);
+  --ring: oklch(0.908 0.185 117.4);
   --warning: oklch(0.8 0.11 80);
   --warning-soft: oklch(0.28 0.04 80);
   --dot: oklch(1 0 0 / 0.16);

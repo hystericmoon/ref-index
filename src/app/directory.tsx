@@ -87,7 +87,7 @@ function SearchField({
 }) {
   const [focused, setFocused] = useState(false);
   return (
-    <Beam size="line" colorVariant="ocean" active={focused || busy} strength={0.9}>
+    <Beam size="line" colorVariant="forest" active={focused || busy} strength={0.9}>
     <div className="flex items-center gap-2 rounded-full border bg-card px-4 shadow-sm transition-colors focus-within:border-ring/60">
       <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
       <label htmlFor={id} className="sr-only">
@@ -103,12 +103,15 @@ function SearchField({
         placeholder={placeholder}
         autoComplete="off"
         spellCheck={false}
-        className="h-12 min-w-0 flex-1 bg-transparent text-base font-medium outline-none placeholder:text-muted-foreground sm:text-lg"
+        className="h-12 min-w-0 flex-1 bg-transparent text-base font-medium outline-none placeholder:text-muted-foreground sm:text-lg [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button
           type="button"
-          onClick={() => onChange("")}
+          onClick={() => {
+            onChange("");
+            document.getElementById(id)?.focus();
+          }}
           className="min-h-11 rounded-full px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           Clear

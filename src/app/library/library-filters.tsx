@@ -54,7 +54,7 @@ function FacetList({ facets, counts, filters, onToggle, idPrefix }: Props & { on
                     type="checkbox"
                     checked={checked}
                     onChange={() => onToggle(tag.id)}
-                    className="size-4 accent-primary"
+                    className="size-4 accent-ring"
                   />
                   <span className={cn("flex-1", checked && "font-medium")}>{tag.label}</span>
                   <span className="text-xs text-muted-foreground tabular-nums">{counts[tag.id] ?? 0}</span>
