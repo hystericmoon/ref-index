@@ -21,7 +21,8 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   3. Retake: `scripts/capture-showcase.ts --ids <file> --prefix v4 --out tmp/showcase-popups/batch-1`. Compare old and new by eye, delete
      the retakes that aren't better, then `cdn-sync.ts --add`, `showcase-thumbs-sql.ts`, clear the cache, check live.
   4. Rerun `similar-sites.ipynb` and reload the matches.
-  5. Ask first: hidden descriptions from an open vision model so search understands phrases; try about 50 sites before all.
+  5. Approved 2026-12-26: 50-site trial of `scripts/describe-sites.ipynb` (hidden descriptions for search). Show the owner the results;
+     describing every site and adding the text to search needs another yes.
 - Later Colab ideas (ask first): tag and category suggestions, similar pages, scoring hidden sites for nightly promotion.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
   Tested 2026-12-17 on 2,309 saved addresses (only real problems flagged) and on the next 150 candidates (25 still pass).
