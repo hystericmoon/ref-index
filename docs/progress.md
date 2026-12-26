@@ -30,8 +30,9 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 - Fixed (2026-12-26): the search box lost the cursor after the first letters, because the glow (`Beam` in `effects.tsx`) wrapped and rebuilt
   it when it finished loading. The glow is now a layer over the box. Typing test: `tmp/type-check.mjs <url>` (PC only).
 - Colab balance: 192.45 units, disconnected. An L4 costs 2.73 units an hour, a T4 about 1.32, an A100 9.59.
-- Dead listings, rechecked 2026-12-26, waiting for the owner's yes to hide: Rally, Clockwise, Reworkd (closed), Bento (now Linktree),
-  Fontsmith Variable Fonts (now Monotype), Collage (error 522 since 12-17). The last two are staff picks. /zeroz is back and Tilton was retaken: keep.
+- Dead listings hidden for good (2026-12-26, owner approved): Rally, Clockwise, Reworkd, Bento, Fontsmith Variable Fonts, Collage.
+  Undo: `tmp/dec26-undo.sql` (PC only), then clear the cache. /zeroz is back and Tilton was retaken: both kept.
+- Colab: nothing left to run now. Only use planned is the monthly notebook below (not approved yet).
 - Later ideas (ask first): how Openrefs shows up in Google and landing pages such as "purple websites"; a monthly notebook that describes and
   matches new sites together; tag suggestions from the descriptions; similar pages; the App Store pages.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
