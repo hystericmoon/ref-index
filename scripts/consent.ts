@@ -9,7 +9,7 @@ import type { BrowserContext, Page } from "playwright";
 
 // Consent platforms served from their own hosts.
 const CONSENT_HOSTS =
-  /(^|\.)(cookielaw\.org|onetrust\.com|cookiebot\.(com|eu)|usercentrics\.(eu|com)|didomi\.io|privacy-mgmt\.com|consensu\.org|cmp\.quantcast\.com|trustarc\.com|truste\.com|iubenda\.com|termly\.io|osano\.com|cookieyes\.com|consentmanager\.net|cookie-script\.com|cookiefirst\.com|axept\.io|cookiehub\.(net|eu)|cookieinformation\.com|civiccomputing\.com|termsfeed\.com|enzuzo\.com|cookiepro\.com|consentmo\.com|pandectes\.io|termageddon\.com|secureprivacy\.ai|cookie-consent\.app)$/i;
+  /(^|\.)(cookielaw\.org|onetrust\.com|cookiebot\.(com|eu)|usercentrics\.(eu|com)|didomi\.io|privacy-mgmt\.com|consensu\.org|cmp\.quantcast\.com|trustarc\.com|truste\.com|iubenda\.com|termly\.io|osano\.com|cookieyes\.com|consentmanager\.net|cookie-script\.com|cookiefirst\.com|axept\.io|cookiehub\.(net|eu)|cookieinformation\.com|civiccomputing\.com|termsfeed\.com|enzuzo\.com|cookiepro\.com|consentmo\.com|transcend-cdn\.com|cdn\.transcend\.io|pandectes\.io|termageddon\.com|secureprivacy\.ai|cookie-consent\.app)$/i;
 // Consent plugins served from the site itself (WordPress, Shopify, Webflow and open-source banners).
 const CONSENT_PATHS =
   /(cookie-law-info|cookie-notice|complianz|gdpr-cookie-compliance|cookieyes|real-cookie-banner|borlabs-cookie|moove_gdpr|cookie-consent|cookieconsent|privacy-banner|tarteaucitron|klaro|cookie-banner)/i;
@@ -104,4 +104,68 @@ export async function hideBanners(page: Page, remove = true): Promise<Box[]> {
       { selectors: BANNER_SELECTORS, remove },
     )
     .catch(() => []);
+}
+
+/**
+ * The stronger version, for pages already known to show a pop-up (capture-showcase.ts --popups):
+ * removes dialogs, region pickers, age and terms notices, offers and app prompts of any wording, also
+ * inside shadow roots and frames, with their backdrops. It only takes them off the page; nothing is
+ * clicked, accepted or confirmed. It can remove real content on other pages, so look at the results.
+ */
+export async function hidePopups(page: Page): Promise<number> {
+  return page
+    .evaluate(() => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const everything: Element[] = [];
+      const walk = (root: ParentNode) => {
+        for (const el of root.querySelectorAll("*")) {
+          everything.push(el);
+          if (el.shadowRoot) walk(el.shadowRoot);
+        }
+      };
+      walk(document);
+      // Draws its banner in a closed shadow root, so there's no box or text to go by.
+      document.querySelector("#transcend-consent-manager")?.remove();
+      const named = /modal|pop-?up|dialog|lightbox|overlay|cookie|consent|gdpr|newsletter|klaviyo|age-?(gate|check|verif)|gate\b|geo|region|country|locali[sz]|location-|welcome|disclaimer|splash|intercom|crisp|drift|chat|notification|toast|announcement|interstitial|smart-?banner/i;
+      const talk = /\b(cookies?|consent|privacy|gdpr|newsletter|subscribe|sign up|\d+\s?% off|\$\d+ off|free shipping|region|country|location|shipping (to|destination)|browsing from|shopping in|legal age|years old|over (18|21)|are you|terms of (service|use)|evästeet|continue to|we use)\b/i;
+      const page = document.body.innerText.length;
+      const gone: Element[] = [];
+      for (const el of everything) {
+        if (el === document.documentElement || el === document.body || gone.some((g) => g.contains(el))) continue;
+        const s = getComputedStyle(el);
+        if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 60 || r.height < 24 || r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) continue;
+        const dialog = el.matches("dialog[open], [role='dialog'], [role='alertdialog'], [aria-modal='true']");
+        const floats = s.position === "fixed" || (s.position === "absolute" && Number(s.zIndex) >= 10) || (s.position === "sticky" && r.top > vh / 2);
+        if (!dialog && !floats) continue;
+        if (el.matches("header, nav, main") || el.querySelector("main, header nav")) continue;
+        // A country list's options aren't text on screen, but innerText counts them.
+        const options = [...el.querySelectorAll("select")].reduce((n, list) => n + list.innerText.length, 0);
+        const whole = ((el as HTMLElement).innerText ?? "").trim();
+        const text = options ? whole.slice(0, 200) : whole;
+        // Page wrappers hold most of the page's text; a box that long isn't a pop-up.
+        if (text.length > 2500 || (text.length > 400 && text.length > page * 0.8 && r.height > vh * 1.5)) continue;
+        const name = `${el.id} ${typeof el.className === "string" ? el.className : ""} ${el.tagName}`;
+        const frame = s.position === "fixed" && (el.tagName === "IFRAME" || Boolean(el.querySelector("iframe")));
+        // A plain see-through layer over most of the screen: a pop-up's backdrop.
+        const alpha = Number(s.backgroundColor.match(/(?:rgba\(.*,|\/)\s*([\d.]+)\)/)?.[1] ?? 1) * Number(s.opacity);
+        const backdrop = s.position === "fixed" && !text && r.width * r.height > vw * vh * 0.5 && !el.querySelector("canvas, video, img, svg") &&
+          !el.matches("canvas, video, img, svg") && ((alpha > 0.05 && alpha < 0.95) || (s.backdropFilter && s.backdropFilter !== "none"));
+        // Slim bars at the top (menus, announcements) are part of the design.
+        const topBar = r.top <= 5 && r.height < 120 && r.width > vw * 0.8;
+        if (dialog || backdrop || frame || (!topBar && text && (named.test(name) || talk.test(text)))) gone.push(el);
+      }
+      for (const el of gone) (el as HTMLElement).remove();
+      if (gone.length) {
+        for (const el of [document.documentElement, document.body]) el.style.setProperty("overflow", "visible", "important");
+        // Pages often blur or dim themselves behind a pop-up.
+        for (const el of document.querySelectorAll("body, body > *, main")) {
+          if (/blur|brightness/.test(getComputedStyle(el).filter)) (el as HTMLElement).style.setProperty("filter", "none", "important");
+        }
+      }
+      return gone.length;
+    })
+    .catch(() => 0);
 }

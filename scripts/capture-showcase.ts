@@ -26,7 +26,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, write
 import { join } from "node:path";
 import { chromium, type BrowserContext } from "playwright";
 import sharp from "sharp";
-import { blockConsent, hideBanners, type Box } from "./consent.ts";
+import { blockConsent, hideBanners, hidePopups, type Box } from "./consent.ts";
 import { ERROR_PAGE, waitForScreen } from "./screen.ts";
 
 type Item = { id: string; url: string; thumb_path?: string | null };
@@ -52,6 +52,8 @@ const workers = Number(arg("workers", "6"));
 // --wait <ms> gives slow intros and loaders longer to finish (default 2.5 s).
 const bannersOnly = process.argv.includes("--banners");
 const recheck = process.argv.includes("--recheck");
+// --popups (with --ids) also takes off pop-ups of any wording. For pages known to show one; check the results by eye.
+const popups = process.argv.includes("--popups");
 const idsFile = arg("ids", "") || arg("banners", "") || arg("recheck", "");
 const settle = Number(arg("wait", "2500"));
 const settleMax = Number(arg("settle-max", "12000"));
@@ -142,13 +144,20 @@ async function capture(context: BrowserContext, item: Item): Promise<{ failure: 
     if (bannersOnly && !(await hideBanners(page, false)).length) return fail(NO_BANNER);
     const boxes = await hideBanners(page);
     banners = boxes.length;
+    if (popups) banners += await hidePopups(page);
     if (banners) await page.waitForTimeout(400);
     await waitForScreen(page, settleMax);
     // Banners that came in late, while the intro played.
     const late = await hideBanners(page);
     boxes.push(...late);
-    banners = boxes.length;
+    banners = Math.max(banners, boxes.length);
     if (late.length) await page.waitForTimeout(400);
+    if (popups) {
+      // Offers often wait a few seconds before they show.
+      await page.waitForTimeout(3_000);
+      banners += await hidePopups(page);
+      await page.waitForTimeout(1_200);
+    }
     const title = await page.title().catch(() => "");
     const text = (await page.locator("body").innerText({ timeout: 3_000 }).catch(() => "")).slice(0, 1500);
     if (BOT_CHECK.test(title) || BOT_CHECK.test(text.slice(0, 400))) return fail("bot check page");
