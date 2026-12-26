@@ -4,13 +4,13 @@ Read this at the start of every session. Rewrite "Resume here" after each task (
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
 ## Resume here (2026-12-26; everything committed and pushed)
-- REDESIGN: built on branch `redesign`, NOT live. `main` is still the old design. Next: the owner looks at it and says yes, then merge to `main` (= deploy).
+- REDESIGN: LIVE since 2026-12-26 (owner approved), merged from branch `redesign`.
   Everything is a solid logo shape with a slit (`src/app/shapes.css`; `--o` 0 shut to 1 open). `components/wall.tsx` (`useWall`) opens shapes near the pointer,
   or mid-screen on touch; elsewhere `.shape-solo` opens on hover in CSS. Colour per section via `data-ground` (Sites lime, Pages lilac, UI libraries tomato);
   `lib/flood.ts` floods the change from the pressed button. The site panel opens out of the pressed shape (`lib/tile-origin.ts`, `detail-sheet.tsx`).
   Small pieces: `components/motion.tsx`. Lettering: Gasoek One (`shout`) and Onest. "Plain pictures" = `?look=plain`. Reduced motion shows a still version.
   Checks (PC only): `tmp/re/shots.mjs`, `checks.mjs` (axe, typing, SEO), `speed.mjs`, `film.mjs`. A phone slowed 4x scrolls at about 40 fps, 21 with 384 shapes loaded. Not tried on a real phone; signed-in library and curate pages not checked.
-  Undo after merging: revert the merge commit (no data changed).
+  Undo: `git revert -m 1` the commit "Merge the redesign" (no data changed).
 - "Similar sites" released: 6 cards at the bottom of /site/<id> (`similar-sites.tsx`), read from table `showcase_similar`
   (38,628 matches, 3,219 sites). Matches come from `scripts/similar-sites.ipynb` (source: `similar-sites.build.py`) on a Colab T4:
   about 7 minutes; the session used 0.66 units with idle time (199.34 left, about 1.32 an hour). A copy is in the owner's Drive.
