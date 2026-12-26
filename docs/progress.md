@@ -10,6 +10,7 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   similar-sites.ipynb. The result `similar-sites.json` is on the Colab machine only: if that has stopped, run the notebook again.
   To release (needs a yes): download the JSON to `tmp/`, `pnpm supabase db push`, run the SQL script (usage in its header), load
   the SQL, clear the cache, check a site page, merge to main and push. New nightly sites get no matches until the notebook is rerun.
+  807 of the 3,219 are App Store pages (apps.apple.com); they match each other well (NHL: NFL, MLS, NBA).
   Known weakness: screenshots with a popup match other popups (e.g. FRAMA); those captures need redoing.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
   Tested 2026-12-17 on 2,309 saved addresses (only real problems flagged) and on the next 150 candidates (25 still pass).

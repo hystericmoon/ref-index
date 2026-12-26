@@ -55,6 +55,9 @@ print("VECTORS", tuple(E.shape), "SECONDS", round(time.time() - started))
 C = torch.nn.functional.normalize(E - E.mean(0), dim=1)  # centring stops a few generic sites matching everything
 S = C @ C.T
 host = [(urlparse(s["url"] or "").hostname or s["id"]).removeprefix("www.") for s in rows]
+from collections import Counter
+n = Counter(host)  # listings on a shared domain (apps.apple.com) are different sites, so they go by full address
+host = [h if n[h] < 3 else s["url"] for h, s in zip(host, rows)]
 matches = {}
 for i, s in enumerate(rows):
     seen, best = {host[i]}, []
@@ -66,8 +69,8 @@ for i, s in enumerate(rows):
             break
     matches[s["id"]] = best
 json.dump(matches, open("similar-sites.json", "w"), separators=(",", ":"))
-from collections import Counter
 hubs = Counter(m[0] for b in matches.values() for m in b[:6])
+print("SHARED DOMAINS", [x for x in n.most_common(8) if x[1] > 2])
 print("SITES", len(matches), "PAIRS", sum(map(len, matches.values())))
 print("MOST SUGGESTED", [(sites[k]["name"], n) for k, n in hubs.most_common(5)], "NEVER SUGGESTED", len(rows) - len(hubs))
 ''', '''
