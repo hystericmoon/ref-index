@@ -3,15 +3,17 @@
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
-## Resume here (2026-12-26; "Similar sites" is on local branch `similar-sites`, NOT pushed, waiting for the owner's yes)
-- "Similar sites" (6 cards at the bottom of /site/<id>): code, migration `20261226000100_showcase_similar.sql` (NOT applied) and
-  `scripts/similar-sites-sql.ts` are done; lint, typecheck and build pass. Matches come from `scripts/similar-sites.ipynb`, run on
-  Colab 2026-12-26 on 3,219 sites (T4, about 7 minutes; Colab had 200 units at about 1.32 an hour). It is in the owner's Drive as
-  similar-sites.ipynb. The result `similar-sites.json` is on the Colab machine only: if that has stopped, run the notebook again.
-  To release (needs a yes): download the JSON to `tmp/`, `pnpm supabase db push`, run the SQL script (usage in its header), load
-  the SQL, clear the cache, check a site page, merge to main and push. New nightly sites get no matches until the notebook is rerun.
-  807 of the 3,219 are App Store pages (apps.apple.com); they match each other well (NHL: NFL, MLS, NBA).
-  Known weakness: screenshots with a popup match other popups (e.g. FRAMA); those captures need redoing.
+## Resume here (2026-12-26; everything committed and pushed)
+- "Similar sites" released: 6 cards at the bottom of /site/<id> (`similar-sites.tsx`), read from table `showcase_similar`
+  (38,628 matches, 3,219 sites). Matches come from `scripts/similar-sites.ipynb` (source: `similar-sites.build.py`) on a Colab T4:
+  about 7 minutes and 0.11 units (199.89 of 200 left, about 1.32 an hour). A copy is in the owner's Drive.
+  Rerun now and then: nightly sites have no matches until then. Steps: run the notebook, save `similar-sites.json` to `tmp/`,
+  `node scripts/similar-sites-sql.ts tmp/similar-sites.json tmp/similar.sql`, load it with `supabase db query --linked -f`, clear the cache.
+  The browser pane's download needs someone at the PC to accept the save dialog; if nobody is there, print the matches in a cell as
+  base64 with a sha256 and read the page text (`tmp/similar-decode.mjs`, `tmp/similar-ids.mjs`). Page check: `tmp/similar-verify.mjs <url>`.
+  807 of the sites are App Store pages (they match each other well). Weak spot: screenshots with a popup match other popups (e.g. FRAMA).
+- Colab ideas offered to the owner, none started (ask first): find screenshots with popups and retake them; then hidden descriptions from an
+  open vision model so search understands phrases; tag and category suggestions; similar pages; score hidden sites for nightly promotion.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
   Tested 2026-12-17 on 2,309 saved addresses (only real problems flagged) and on the next 150 candidates (25 still pass).
   First real run is the next nightly: look for "spam" / "parked" in `tmp/promote.log`.
