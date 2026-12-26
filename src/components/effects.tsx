@@ -4,7 +4,7 @@
 // border-beam for glowing edges, thinking-orbs for loading, liquid-gooey for switches.
 // None of them is in the first download: the beam loads on first use, the gooey switch when the
 // browser is idle, the orb when something is loading;
-// until it arrives the plain element shows (the beam's child, a plain pill, an empty orb box).
+// until it arrives the plain element shows (no beam, a plain pill, an empty orb box).
 
 import { useTheme } from "next-themes";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
@@ -67,11 +67,20 @@ export function Beam({ children, ...props }: BeamProps) {
   const { resolvedTheme } = useTheme();
   // The beam only shows while active (search focused or busy), so it downloads the first time it's needed.
   const lib = useLib(beamLib, Boolean(props.active));
-  if (!lib) return <>{children}</>;
+  // The beam is a layer over the child, never a wrapper around it: wrapping when the library arrives
+  // would rebuild the child, and a search box being typed in would lose its cursor.
   return (
-    <lib.BorderBeam theme={resolvedTheme === "light" ? "light" : "dark"} {...props}>
+    <div className="relative">
       {children}
-    </lib.BorderBeam>
+      {lib && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <lib.BorderBeam theme={resolvedTheme === "light" ? "light" : "dark"} style={{ height: "100%" }} {...props}>
+            {/* The beam copies its corner radius from this stand-in. */}
+            <div className="size-full rounded-full" />
+          </lib.BorderBeam>
+        </div>
+      )}
+    </div>
   );
 }
 
