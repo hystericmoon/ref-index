@@ -19,28 +19,28 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   known to show one, and check every result by eye. Tiled 2x2 pictures are a capture glitch: retake with 2 workers.
   Undo (PC only): old pictures in `tmp/popups/before/<id>.webp`, old paths in `tmp/popups/undo.sql`. Put the files back in
   `cdn/openrefs-thumbs/<old path>` and upload them before running the SQL (cdn-sync deletes unused pictures).
-- 50-site description trials done (`scripts/describe-sites.ipynb`, now Qwen3-VL 8B on an L4 or A100; review page `tmp/description-trial-3.html`).
-  Colours, picture and layout read right by eye. Lettering, scored against 42 labels made by eye (`tmp/describe-score.mjs`): 4B 30/42 (it just says
-  sans), 8B with a serif hint 8/42 (the hint broke it), 8B asked neutrally 28/42 and 29/42; no better than always answering sans (28/42). Where
-  both list orders agree it is 19/22, but that covers only half the sites. The "phrases" are often page text, so drop them.
-  Suggested next, needs a yes: describe the ~2,412 websites with colours, picture, layout and mood only, plus lettering only where both
-  answers agree and it isn't plain sans, then add that text to search. 5.2 s a site on an L4 with phrases (about 3.5 hours; less without).
-- Colab balance: 197.39 of 200 units, disconnected. A100 costs 9.59 units an hour; the L4 rate was not read.
-- To check (seen in the trial): Rally and Clockwise show closing notices, Bento now shows Linktree, Fontsmith shows Monotype.
-- Later Colab ideas (ask first): tag and category suggestions, similar pages, scoring hidden sites for nightly promotion.
+- Search by look is LIVE (2026-12-26): 2,412 websites have a written description (background, accents, picture, layout, mood, lettering)
+  in table `showcase_descriptions`, read by `search_showcase` (names, categories and tags still rank first). "red sweater", "purple background
+  with a sphere" work. Made by `scripts/describe-sites.ipynb` (source: `describe-sites.build.py`, Qwen3-VL 8B, L4, 1 h 46 min, 5 units).
+  Checked by eye: colours and picture right in 48 of 48 samples. Lettering is stored only where both answers agree and it isn't plain sans
+  (540 sites, about 4 in 5 right). Not described: the 807 App Store pages, tools, and sites added after today.
+  Rerun: run the notebook, save the PART output from the page, `node tmp/describe-decode.mjs <saved> tmp/descriptions.json` (PC only),
+  `node scripts/site-descriptions-sql.ts tmp/descriptions.json tmp/descriptions`, load each file with `supabase db query --linked -f`
+  (one command at a time), clear the cache. Undo: a new migration that restores `search_showcase` from `20261203000100` and drops the table.
+- Fixed (2026-12-26): the search box lost the cursor after the first letters, because the glow (`Beam` in `effects.tsx`) wrapped and rebuilt
+  it when it finished loading. The glow is now a layer over the box. Typing test: `tmp/type-check.mjs <url>` (PC only).
+- Colab balance: 192.45 units, disconnected. An L4 costs 2.73 units an hour, a T4 about 1.32, an A100 9.59.
+- Dead listings, rechecked 2026-12-26, waiting for the owner's yes to hide: Rally, Clockwise, Reworkd (closed), Bento (now Linktree),
+  Fontsmith Variable Fonts (now Monotype), Collage (error 522 since 12-17). The last two are staff picks. /zeroz is back and Tilton was retaken: keep.
+- Later ideas (ask first): how Openrefs shows up in Google and landing pages such as "purple websites"; a monthly notebook that describes and
+  matches new sites together; tag suggestions from the descriptions; similar pages; the App Store pages.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
   Tested 2026-12-17 on 2,309 saved addresses (only real problems flagged) and on the next 150 candidates (25 still pass).
   First real run is the next nightly: look for "spam" / "parked" in `tmp/promote.log`.
-- Tidy-up done (2026-12-17, owner approved): hidden for good: Vincent Tavano, CHRISTOPHER IRELAND CREATIVE (duplicate), Unmoth,
-  Qatalog, Alden, Dimension. Avant Mater now links to www.avantmater.com. Undo: `tmp/dec17c-undo.sql` (PC only), then clear the cache.
-- Full site check done (2026-12-17, all 3,129 listings; checker: `tmp/site-health.mjs`, PC only): 15 more hidden (Moderne hijacked by
-  gambling spam, 14 dead or closed). Undo: `tmp/dec17b-undo.sql`, then clear the cache. To hide a site for good ALSO set
-  `reviewed_at = now()`: nightly promotion relists hidden sites without it (set on all 26 hidden this day).
-  Not confirmed, they block automated visits: Laravel, Amrit Palace, Warren & Mahoney, Verba, Akson.
-- Category review done (data only, owner approved 2026-12-17): 55 fixes applied, 11 sites hidden (10X HUB was hijacked by gambling
-  spam; the others were dead, for sale, or had a broken certificate). Undo: `tmp/dec17-undo.sql` (PC only), then clear the cache.
-  Five moved to the tools list (Editorial New, PP Neue Montreal, Pryzm, ASCII Magic, Craftwork). Left alone: ViV Management,
-  Standout as a Web Designer, Dul Zorigoo (uncertain), and 34 sites with no category (mostly local services, or too little text).
+- Site and category review done (2026-12-17, owner approved): 26 dead, spam or duplicate listings hidden, 55 categories fixed. Undo (PC only):
+  `tmp/dec17-undo.sql`, `dec17b-undo.sql`, `dec17c-undo.sql`, then clear the cache. Checker: `tmp/site-health.mjs`.
+  To hide a site for good ALSO set `reviewed_at = now()`: nightly promotion relists hidden sites without it.
+  Block automated visits, not confirmed: Laravel, Amrit Palace, Warren & Mahoney, Verba, Akson. 34 sites have no category.
 - Now 3,041 websites and 67 tools listed. Daily jobs healthy. Nightly promotion still adds 25, but skips are rising
   (23 on Dec 4, 97 on Dec 17; mostly no category or redirects to another domain), so the hidden pool is thinning.
 - Pages cards on phones (commit 49b0967): `cdn-sync` also makes `<name>@1280.webp` (1280px 16:10 top crop) in
@@ -54,10 +54,7 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   `showcase-refresh` from the dashboard Code tab (CLI token lacks `edge_functions_read`). Speed work (a8124af): static
   header, ISR site pages, 24 home cards + auto-load; mobile Lighthouse site page 99, home 93–98. Phones: one sticky
   sideways-scrolling toolbar row, 44px targets. Pages cards use 720px copies (7adde68).
-- Next (ideas, ask first):
-  1. Around 2026-12-21: recheck Tilton, Collage (still 522 late on 12-17) and /zeroz Brand Site (maintenance); ask before hiding.
-     The 95 addresses that redirect to a new domain still work (list in `tmp/health-1.txt`); updating them is optional.
-  2. The one-off scripts are kept on purpose (they never ship). Nothing to do.
+- Optional: 95 addresses redirect to a new domain but still work (list in `tmp/health-1.txt`).
 
 ## What is live
 - https://openrefs.vercel.app (old ref-index.vercel.app redirects with a 308) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 3,041 listed websites
