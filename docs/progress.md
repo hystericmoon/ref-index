@@ -38,7 +38,9 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   "How it looks" on /site pages without a design note (`site-look.tsx`). 43 collections at /collections/<slug> (`src/lib/collections.ts`,
   intros by hand; colour ones use the described background, the rest the tags; App Store pages left out), linked from the footer and
   from category pills. `@modal/[...rest]` closes the site panel when a link inside it leads elsewhere. Check: `tmp/seo-check.mjs <url>` (PC only).
-  Still to do, needs the owner: verify the site in Google Search Console and submit the sitemap. Look at results after about 2 weeks.
+  Search Console (owner's Google account): https://openrefs.vercel.app/ verified by `public/google62d1ad27ce112163.html` (never delete it);
+  sitemap submitted 2026-12-26, read fine, 2,533 pages found. Look at Indexing > Pages around 2027-01-09.
+- Noticed: `src/app/favicon.ico` is the framework's default triangle, and Google shows it beside the site. A real icon needs the owner's yes.
 - Later ideas (ask first): a monthly notebook that describes and
   matches new sites together; tag suggestions from the descriptions; similar pages; the App Store pages.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
