@@ -6,14 +6,23 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 ## Resume here (2026-12-26; everything committed and pushed)
 - "Similar sites" released: 6 cards at the bottom of /site/<id> (`similar-sites.tsx`), read from table `showcase_similar`
   (38,628 matches, 3,219 sites). Matches come from `scripts/similar-sites.ipynb` (source: `similar-sites.build.py`) on a Colab T4:
-  about 7 minutes and 0.11 units (199.89 of 200 left, about 1.32 an hour). A copy is in the owner's Drive.
+  about 7 minutes; the session used 0.66 units with idle time (199.34 left, about 1.32 an hour). A copy is in the owner's Drive.
   Rerun now and then: nightly sites have no matches until then. Steps: run the notebook, save `similar-sites.json` to `tmp/`,
   `node scripts/similar-sites-sql.ts tmp/similar-sites.json tmp/similar.sql`, load it with `supabase db query --linked -f`, clear the cache.
   The browser pane's download needs someone at the PC to accept the save dialog; if nobody is there, print the matches in a cell as
   base64 with a sha256 and read the page text (`tmp/similar-decode.mjs`, `tmp/similar-ids.mjs`). Page check: `tmp/similar-verify.mjs <url>`.
   807 of the sites are App Store pages (they match each other well). Weak spot: screenshots with a popup match other popups (e.g. FRAMA).
-- Colab ideas offered to the owner, none started (ask first): find screenshots with popups and retake them; then hidden descriptions from an
-  open vision model so search understands phrases; tag and category suggestions; similar pages; score hidden sites for nightly promotion.
+- IN PROGRESS (2026-12-26): popup check. `scripts/find-popups.ipynb` (source: `find-popups.build.py`) is running on Colab over 2,412 sites
+  (Qwen3-VL 4B; A clean, B small banner, C large popup, D not loaded; the last cell prints the flagged list). The owner said yes to
+  retaking the bad ones. Plan, in order:
+  1. Check the flagged pictures by eye (`node tmp/popup-sheets.mjs <flagged.json> CD`, sheets in `tmp/popups/`).
+  2. Copy their current pictures from `cdn/openrefs-thumbs` to `tmp/popups/before/` and save their thumb_path values as undo SQL:
+     `cdn-sync` deletes pictures the site stops using, from the mirror and from R2.
+  3. Retake: `scripts/capture-showcase.ts --ids <file> --prefix v4 --out tmp/showcase-popups/batch-1`. Compare old and new by eye, delete
+     the retakes that aren't better, then `cdn-sync.ts --add`, `showcase-thumbs-sql.ts`, clear the cache, check live.
+  4. Rerun `similar-sites.ipynb` and reload the matches.
+  5. Ask first: hidden descriptions from an open vision model so search understands phrases; try about 50 sites before all.
+- Later Colab ideas (ask first): tag and category suggestions, similar pages, scoring hidden sites for nightly promotion.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
   Tested 2026-12-17 on 2,309 saved addresses (only real problems flagged) and on the next 150 candidates (25 still pass).
   First real run is the next nightly: look for "spam" / "parked" in `tmp/promote.log`.
