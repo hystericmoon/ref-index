@@ -33,10 +33,12 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 - Dead listings hidden for good (2026-12-26, owner approved): Rally, Clockwise, Reworkd, Bento, Fontsmith Variable Fonts, Collage.
   Undo: `tmp/dec26-undo.sql` (PC only), then clear the cache. /zeroz is back and Tilton was retaken: both kept.
 - Colab: nothing left to run now. Only use planned is the monthly notebook below (not approved yet).
-- Google check (2026-12-26, nothing changed yet): `site:openrefs.vercel.app` finds 0 pages. Nothing blocks Google (no noindex), but there is no
-  sitemap or robots.txt, no canonical links, every home view is titled "Openrefs", /site pages say only "screenshots and pages" (about 30 words on
-  lighter ones), and few pages are linked. Proposed, needs a yes: 1) sitemap, robots, canonicals, better titles, descriptions shown on /site
-  pages; owner verifies Google Search Console. 2) then landing pages by colour and category (black 426, blue 285, green 165, purple 144 sites).
+- Findable on Google (2026-12-26, live): before this, Google had 0 pages of the site. Now: `sitemap.ts` (2,533 addresses: site pages with a
+  description or inner pages, collections, main views), `robots.ts`, one title and canonical per kind of home view, richer /site titles, and
+  "How it looks" on /site pages without a design note (`site-look.tsx`). 43 collections at /collections/<slug> (`src/lib/collections.ts`,
+  intros by hand; colour ones use the described background, the rest the tags; App Store pages left out), linked from the footer and
+  from category pills. `@modal/[...rest]` closes the site panel when a link inside it leads elsewhere. Check: `tmp/seo-check.mjs <url>` (PC only).
+  Still to do, needs the owner: verify the site in Google Search Console and submit the sitemap. Look at results after about 2 weeks.
 - Later ideas (ask first): a monthly notebook that describes and
   matches new sites together; tag suggestions from the descriptions; similar pages; the App Store pages.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
@@ -51,10 +53,7 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 - Pages cards on phones (commit 49b0967): `cdn-sync` also makes `<name>@1280.webp` (1280px 16:10 top crop) in
   openrefs-thumbs-sm (15,920 of 20,000 files); /pages.json has `cropUrl`; srcSet = smallUrl 720w, cropUrl 1280w (only when
   both exist), original stays src/onError. iPhone 13 first 48 cards: 4,035 KB → 1,583 KB; desktop 732 KB; no errors.
-- Static home: SHELVED by the owner (2026-12-11). Kept as local branch `static-home` (3197df7, 255cd7e; worktree removed).
-  / prerenders the default view (revalidate 600) and reads filters from the URL on the client; search stays server-side.
-  Results match production, but local mobile Lighthouse TBT rose to ~1,100 ms (score ~70–77 vs 81–95 baseline; LCP same),
-  and filtered links hide the list ~0.3 s and show the default list without JS. Home stays rendered per request.
+- Static home: SHELVED by the owner (2026-12-11), kept as local branch `static-home`: slower on phones, and filtered links flashed.
 - Earlier (2026-12-10): domain moved to openrefs.vercel.app (old address 308s; Google/email sign-in work). Deploy
   `showcase-refresh` from the dashboard Code tab (CLI token lacks `edge_functions_read`). Speed work (a8124af): static
   header, ISR site pages, 24 home cards + auto-load; mobile Lighthouse site page 99, home 93–98. Phones: one sticky
