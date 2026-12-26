@@ -33,7 +33,11 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 - Dead listings hidden for good (2026-12-26, owner approved): Rally, Clockwise, Reworkd, Bento, Fontsmith Variable Fonts, Collage.
   Undo: `tmp/dec26-undo.sql` (PC only), then clear the cache. /zeroz is back and Tilton was retaken: both kept.
 - Colab: nothing left to run now. Only use planned is the monthly notebook below (not approved yet).
-- Later ideas (ask first): how Openrefs shows up in Google and landing pages such as "purple websites"; a monthly notebook that describes and
+- Google check (2026-12-26, nothing changed yet): `site:openrefs.vercel.app` finds 0 pages. Nothing blocks Google (no noindex), but there is no
+  sitemap or robots.txt, no canonical links, every home view is titled "Openrefs", /site pages say only "screenshots and pages" (about 30 words on
+  lighter ones), and few pages are linked. Proposed, needs a yes: 1) sitemap, robots, canonicals, better titles, descriptions shown on /site
+  pages; owner verifies Google Search Console. 2) then landing pages by colour and category (black 426, blue 285, green 165, purple 144 sites).
+- Later ideas (ask first): a monthly notebook that describes and
   matches new sites together; tag suggestions from the descriptions; similar pages; the App Store pages.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
   Tested 2026-12-17 on 2,309 saved addresses (only real problems flagged) and on the next 150 candidates (25 still pass).
