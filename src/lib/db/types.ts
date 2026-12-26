@@ -458,6 +458,48 @@ export type Database = {
           },
         ]
       }
+      showcase_descriptions: {
+        Row: {
+          accents: string
+          also: string
+          background: string
+          item_id: string
+          layout: string
+          lettering: string
+          mood: string
+          picture: string
+          search: unknown
+        }
+        Insert: {
+          accents?: string
+          also?: string
+          background?: string
+          item_id: string
+          layout?: string
+          lettering?: string
+          mood?: string
+          picture?: string
+        }
+        Update: {
+          accents?: string
+          also?: string
+          background?: string
+          item_id?: string
+          layout?: string
+          lettering?: string
+          mood?: string
+          picture?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "showcase_descriptions_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "showcase_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       showcase_similar: {
         Row: {
           item_id: string

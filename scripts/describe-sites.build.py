@@ -2,8 +2,8 @@
 import json, pathlib
 
 CELLS = ['''
-# 1. A fixed random sample of listed websites and their public 1280px pictures. LIMIT = None does every site.
-LIMIT = 50
+# 1. Listed websites and their public 1280px pictures. LIMIT = None does every site; a number does a fixed random sample.
+LIMIT = None
 import io, json, random, time, requests, torch
 from PIL import Image
 !nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
@@ -37,7 +37,7 @@ def letters(order):
     return "Look only at the largest text in this web page screenshot. Which lettering style is it? Choose one:\\n" + "\\n".join("- " + s for s in order) + "\\nAnswer with the style only."
 ASK = """This is the top of a website's home page. Describe how it looks so that a designer could find it by searching.
 Answer with one JSON object and nothing else, like this, every list in square brackets:
-{"background": "exact colour names, a few words", "accents": ["other prominent colours"], "layout": "how the page is arranged, under 12 words", "image": "the main picture or graphic, under 15 words, or null", "mood": ["2 or 3 specific words"], "phrases": ["6 to 10 different short phrases a designer would type to find this look"]}
+{"background": "exact colour names, a few words", "accents": ["other prominent colours"], "layout": "how the page is arranged, under 12 words", "image": "the main picture or graphic, under 15 words, or null", "mood": ["2 or 3 specific words"]}
 Don't mention fonts, typefaces or lettering anywhere. Never use these words: minimal, minimalist, modern, clean, sleek, professional, bold, simple, aesthetic, website, homepage. Don't name the brand, don't quote the page's text, don't mention what is absent."""
 def ask(question, pics, most):
     text = proc.apply_chat_template([{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": question}]}], tokenize=False, add_generation_prompt=True)
@@ -45,29 +45,47 @@ def ask(question, pics, most):
     y = model.generate(**x, max_new_tokens=most, do_sample=False)
     return [a.strip() for a in proc.batch_decode(y[:, x["input_ids"].shape[1]:], skip_special_tokens=True)]
 ''', '''
-# 3. Describe each picture.
-result, failed, started = {}, [], time.time()
-with torch.inference_mode():
-    for k in range(0, len(rows), 4):
-        part, pics = [], []
-        for s in rows[k:k + 4]:
-            try:
-                r = requests.get(s["thumbUrl"], timeout=30)
-                r.raise_for_status()
-                pics.append(Image.open(io.BytesIO(r.content)).convert("RGB"))
-                part.append(s)
-            except Exception:
-                failed.append(s["name"])
-        if not part:
-            continue
-        for s, *answers in zip(part, ask(ASK, pics, 400), ask(letters(STYLES), pics, 12), ask(letters(STYLES[::-1]), pics, 12)):
-            result[s["id"]] = answers
-        if k % 40 == 0:
-            print(k, round(time.time() - started), "s", flush=True)
+# 3. Describe each picture. Results are printed every 80 sites, so they can be copied while it runs: [id, description, lettering, lettering in reverse order].
+from concurrent.futures import ThreadPoolExecutor
+def fetch(s):
+    for wait in (0, 3, 10):
+        time.sleep(wait)
+        try:
+            r = requests.get(s["thumbUrl"], timeout=30)
+            r.raise_for_status()
+            return s, Image.open(io.BytesIO(r.content)).convert("RGB")
+        except Exception:
+            pass
+    return s, None
+def answers(pics):
+    try:
+        return list(zip(ask(ASK, pics, 220), ask(letters(STYLES), pics, 12), ask(letters(STYLES[::-1]), pics, 12)))
+    except torch.cuda.OutOfMemoryError:
+        torch.cuda.empty_cache()
+        if len(pics) == 1:
+            raise
+        return answers(pics[:len(pics) // 2]) + answers(pics[len(pics) // 2:])
+result, failed, out, started = {}, [], [], time.time()
+SIZE = 8
+with torch.inference_mode(), ThreadPoolExecutor(8) as pool:
+    batches = [rows[k:k + SIZE] for k in range(0, len(rows), SIZE)]
+    jobs = [[pool.submit(fetch, s) for s in b] for b in batches[:2]]
+    for n, b in enumerate(batches):
+        got = [j.result() for j in jobs[n]]
+        jobs[n] = None
+        if n + 2 < len(batches):
+            jobs.append([pool.submit(fetch, s) for s in batches[n + 2]])
+        failed += [s["name"] for s, pic in got if pic is None]
+        got = [g for g in got if g[1] is not None]
+        if got:
+            for (s, _), a in zip(got, answers([pic for _, pic in got])):
+                result[s["id"]] = a
+                out.append([s["id"], *a])
+        if (n + 1) % 10 == 0 or n + 1 == len(batches):
+            json.dump(result, open("/content/descriptions.json", "w"))
+            print("PART" + json.dumps(out, ensure_ascii=True, separators=(",", ":")) + ":END", len(result), round(time.time() - started), "s", flush=True)
+            out = []
 print("DONE", len(result), "FAILED", failed, "SECONDS", round(time.time() - started))
-''', '''
-# 4. The descriptions, as text to copy: [id, name, [description, lettering, lettering asked in reverse order]].
-print("DESCRIBED" + json.dumps([[k, sites[k]["name"], t] for k, t in result.items()], ensure_ascii=True, separators=(",", ":")) + ":END")
 ''']
 nb = {"nbformat": 4, "nbformat_minor": 5,
       "metadata": {"accelerator": "GPU", "colab": {"gpuType": "A100"}, "kernelspec": {"name": "python3", "display_name": "Python 3"}},

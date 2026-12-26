@@ -607,7 +607,7 @@ function ShowcaseView({
   return (
     <div className="flex flex-col gap-4" aria-busy={loading}>
       <BrowseSwitch current={browse} onSelect={onBrowse} />
-      <SearchField id="showcase-q" label={kind === "tools" ? "Search UI libraries and tools" : "Search showcase"} value={q} onChange={setQ} placeholder={kind === "tools" ? "Search libraries or tools…" : "Search sites or tags…"} busy={loading} />
+      <SearchField id="showcase-q" label={kind === "tools" ? "Search UI libraries and tools" : "Search showcase"} value={q} onChange={setQ} placeholder={kind === "tools" ? "Search libraries or tools…" : "Search names, colors, pictures…"} busy={loading} />
       {/* One toolbar that stays in view while the grid scrolls. On phones it is a single row that scrolls sideways. */}
       <div className="sticky top-0 z-30 -mx-4 flex flex-col gap-2 bg-background/95 px-4 py-2 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
         <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 lg:flex-nowrap [&::-webkit-scrollbar]:hidden">
