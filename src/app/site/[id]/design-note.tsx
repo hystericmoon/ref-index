@@ -21,7 +21,7 @@ function Line({ text }: { text: string }): ReactNode {
   const hex = text.match(HEX)?.[0];
   return (
     <li className="flex items-start gap-2">
-      {hex && <span aria-hidden="true" className="mt-1 size-4 shrink-0 rounded border" style={{ backgroundColor: hex }} />}
+      {hex && <span aria-hidden="true" className="mt-1 size-5 shrink-0 rounded-full border" style={{ backgroundColor: hex }} />}
       <span>{text}</span>
     </li>
   );
@@ -43,9 +43,9 @@ export async function DesignNote({ id }: { id: string }) {
   const shown = sections.filter((s) => s.title !== "Facts");
   if (!shown.length) return null;
   return (
-    <section aria-labelledby="design-note" className="flex max-w-3xl flex-col gap-4">
+    <section aria-labelledby="design-note" className="flex max-w-4xl flex-col gap-5 px-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="design-note" className="text-lg font-semibold tracking-tight">
+        <h2 id="design-note" className="shout text-3xl sm:text-5xl">
           Design notes
         </h2>
         <div className="flex flex-wrap items-center gap-3">
@@ -55,10 +55,10 @@ export async function DesignNote({ id }: { id: string }) {
           </a>
         </div>
       </div>
-      <div className="flex flex-col gap-4 text-sm leading-6">
+      <div className="flex flex-col gap-4 text-base leading-7">
         {shown.map((s) => (
           <div key={s.title} className="flex flex-col gap-1">
-            <h3 className="font-medium">{s.title}</h3>
+            <h3 className="text-lg font-bold">{s.title}</h3>
             {s.lines.every((l) => l.startsWith("- ")) ? (
               <ul className="flex flex-col gap-1 text-muted-foreground">
                 {s.lines.map((l) => (

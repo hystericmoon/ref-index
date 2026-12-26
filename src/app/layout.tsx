@@ -1,19 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Gasoek_One, Onest } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { AGENT_LINKS, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/brand";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LazyToaster } from "@/components/lazy";
+import { Roller } from "@/components/motion";
 import "./globals.css";
 
-const body = Geist({
+const body = Onest({
   variable: "--font-body",
   subsets: ["latin"],
 });
 
-const code = Geist_Mono({
-  variable: "--font-code",
+// Headlines: its letters are cut with the same thin slits as the logo.
+const shout = Gasoek_One({
+  variable: "--font-shout",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -29,23 +32,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#141414" },
-  ],
+  themeColor: "#d8f04a",
 };
 
 export default function RootLayout({ children, modal }: Readonly<{ children: React.ReactNode; modal: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${body.variable} ${code.variable}`}>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+      <body className={`${body.variable} ${shout.variable}`}>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
           <div className="flex min-h-dvh flex-col">
             <SiteHeader />
             {children}
             <SiteFooter />
           </div>
           {modal}
+          <Roller />
           <LazyToaster />
         </ThemeProvider>
       </body>

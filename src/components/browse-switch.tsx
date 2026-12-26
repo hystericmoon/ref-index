@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { flood } from "@/lib/flood";
 import { cn } from "@/lib/utils";
 
 export type BrowseView = "sites" | "pages" | "tools";
@@ -11,23 +12,23 @@ const OPTIONS: { id: BrowseView; label: string; href: string }[] = [
   { id: "tools", label: "UI libraries", href: "/?kind=tools" },
 ];
 
-const ITEM =
-  "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:min-h-9";
-
 /**
- * What you are browsing: whole sites, single pages (pricing, about, case studies), or UI libraries.
- * It sits first on the home page and on /pages, so the three always read as tabs. On the home page
- * all three switch in place (onSelect); without it they are plain links.
+ * What you are browsing: whole sites, single pages (pricing, about, case studies), or UI libraries. Each has
+ * its own colour, which floods the page from the pressed button. On the home page all three switch in place
+ * (onSelect); without it they are plain links.
  */
 export function BrowseSwitch({ current, onSelect }: { current: BrowseView; onSelect?: (view: BrowseView) => void }) {
   return (
-    <nav aria-label="Browse" className="inline-flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-muted p-1">
+    <nav aria-label="Browse" className="flex flex-wrap gap-2">
       {OPTIONS.map((o) => {
         const active = o.id === current;
-        const cls = cn(ITEM, active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground");
+        const cls = cn(
+          "inline-flex min-h-12 items-center rounded-full px-5 text-base font-bold whitespace-nowrap transition-[background-color,color,scale] duration-200 active:scale-95 sm:min-h-14 sm:px-7 sm:text-lg",
+          active ? "bg-foreground text-background" : "inset-ring-3 inset-ring-foreground hover:bg-foreground hover:text-background",
+        );
         if (onSelect) {
           return (
-            <button key={o.id} type="button" aria-pressed={active} onClick={() => onSelect(o.id)} className={cls}>
+            <button key={o.id} type="button" aria-pressed={active} onClick={(e) => !active && flood(e.currentTarget, () => onSelect(o.id))} className={cls}>
               {o.label}
             </button>
           );

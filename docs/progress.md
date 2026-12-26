@@ -4,6 +4,13 @@ Read this at the start of every session. Rewrite "Resume here" after each task (
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
 ## Resume here (2026-12-26; everything committed and pushed)
+- REDESIGN: built on branch `redesign`, NOT live. `main` is still the old design. Next: the owner looks at it and says yes, then merge to `main` (= deploy).
+  Everything is a solid logo shape with a slit (`src/app/shapes.css`; `--o` 0 shut to 1 open). `components/wall.tsx` (`useWall`) opens shapes near the pointer,
+  or mid-screen on touch; elsewhere `.shape-solo` opens on hover in CSS. Colour per section via `data-ground` (Sites lime, Pages lilac, UI libraries tomato);
+  `lib/flood.ts` floods the change from the pressed button. The site panel opens out of the pressed shape (`lib/tile-origin.ts`, `detail-sheet.tsx`).
+  Small pieces: `components/motion.tsx`. Lettering: Gasoek One (`shout`) and Onest. "Plain pictures" = `?look=plain`. Reduced motion shows a still version.
+  Checks (PC only): `tmp/re/shots.mjs`, `checks.mjs` (axe, typing, SEO), `speed.mjs`, `film.mjs`. A phone slowed 4x scrolls at about 40 fps, 21 with 384 shapes loaded. Not tried on a real phone; signed-in library and curate pages not checked.
+  Undo after merging: revert the merge commit (no data changed).
 - "Similar sites" released: 6 cards at the bottom of /site/<id> (`similar-sites.tsx`), read from table `showcase_similar`
   (38,628 matches, 3,219 sites). Matches come from `scripts/similar-sites.ipynb` (source: `similar-sites.build.py`) on a Colab T4:
   about 7 minutes; the session used 0.66 units with idle time (199.34 left, about 1.32 an hour). A copy is in the owner's Drive.
@@ -27,12 +34,9 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   Rerun: run the notebook, save the PART output from the page, `node tmp/describe-decode.mjs <saved> tmp/descriptions.json` (PC only),
   `node scripts/site-descriptions-sql.ts tmp/descriptions.json tmp/descriptions`, load each file with `supabase db query --linked -f`
   (one command at a time), clear the cache. Undo: a new migration that restores `search_showcase` from `20261203000100` and drops the table.
-- Fixed (2026-12-26): the search box lost the cursor after the first letters, because the glow (`Beam` in `effects.tsx`) wrapped and rebuilt
-  it when it finished loading. The glow is now a layer over the box. Typing test: `tmp/type-check.mjs <url>` (PC only).
 - Colab balance: 192.45 units, disconnected. An L4 costs 2.73 units an hour, a T4 about 1.32, an A100 9.59.
 - Dead listings hidden for good (2026-12-26, owner approved): Rally, Clockwise, Reworkd, Bento, Fontsmith Variable Fonts, Collage.
   Undo: `tmp/dec26-undo.sql` (PC only), then clear the cache. /zeroz is back and Tilton was retaken: both kept.
-- Colab: nothing left to run now. Only use planned is the monthly notebook below (not approved yet).
 - Findable on Google (2026-12-26, live): before this, Google had 0 pages of the site. Now: `sitemap.ts` (2,533 addresses: site pages with a
   description or inner pages, collections, main views), `robots.ts`, one title and canonical per kind of home view, richer /site titles, and
   "How it looks" on /site pages without a design note (`site-look.tsx`). 43 collections at /collections/<slug> (`src/lib/collections.ts`,
@@ -42,7 +46,6 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   sitemap submitted 2026-12-26, read fine, 2,533 pages found. Look at Indexing > Pages around 2027-01-09.
 - Logo (2026-12-26): "Footnote lettering", outlines in `src/lib/logo.ts`, shown by `src/components/logo.tsx`; icons in `src/app` (favicon.ico, icon.svg, apple-icon.png).
   Accent is the logo's lime (#d8f04a) in `globals.css`: only a fill under dark text. Lines and links use `ring`/`link`, which stay dark on the light theme.
-- Next: full redesign from scratch, heavily animated. Storyboard made 2026-12-26 (private): https://claude.ai/artifact/9XAX7nuLL5nX5padk1Ndq3, source in `tmp/story/site` (gitignored). Idea: a wall of solid logo shapes whose slits open near the pointer. Waiting for the owner's yes; don't build before it.
 - Later ideas (ask first): a monthly notebook that describes and
   matches new sites together; tag suggestions from the descriptions; similar pages; the App Store pages.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
@@ -54,15 +57,7 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   Block automated visits, not confirmed: Laravel, Amrit Palace, Warren & Mahoney, Verba, Akson. 34 sites have no category.
 - Now 3,041 websites and 67 tools listed. Daily jobs healthy. Nightly promotion still adds 25, but skips are rising
   (23 on Dec 4, 97 on Dec 17; mostly no category or redirects to another domain), so the hidden pool is thinning.
-- Pages cards on phones (commit 49b0967): `cdn-sync` also makes `<name>@1280.webp` (1280px 16:10 top crop) in
-  openrefs-thumbs-sm (15,920 of 20,000 files); /pages.json has `cropUrl`; srcSet = smallUrl 720w, cropUrl 1280w (only when
-  both exist), original stays src/onError. iPhone 13 first 48 cards: 4,035 KB → 1,583 KB; desktop 732 KB; no errors.
 - Static home: SHELVED by the owner (2026-12-11), kept as local branch `static-home`: slower on phones, and filtered links flashed.
-- Earlier (2026-12-10): domain moved to openrefs.vercel.app (old address 308s; Google/email sign-in work). Deploy
-  `showcase-refresh` from the dashboard Code tab (CLI token lacks `edge_functions_read`). Speed work (a8124af): static
-  header, ISR site pages, 24 home cards + auto-load; mobile Lighthouse site page 99, home 93–98. Phones: one sticky
-  sideways-scrolling toolbar row, 44px targets. Pages cards use 720px copies (7adde68).
-- Optional: 95 addresses redirect to a new domain but still work (list in `tmp/health-1.txt`).
 
 ## What is live
 - https://openrefs.vercel.app (old ref-index.vercel.app redirects with a 308) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 3,041 listed websites
@@ -88,7 +83,6 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 - Images: Cloudflare Pages (thumbs, thumbs-sm, details) plus R2. A changed capture needs a NEW image path (Pages caches a
   year). `cdn/` (1.1 GB mirror) exists only on the PC: never run `scripts/cdn-sync.ts` without it.
 - Local preview: `C:\Projects\.claude\launch.json` has `ref-index` (dev) and `ref-index-prod` (port 3001, after `pnpm build`). Commands: `pnpm lint`, `typecheck`, `build`.
-- Removed 2026-11-30 as dead (all in git history): Next starter svgs, old directory thumbnails (`public/sources`, `capture-sources.ts`, `lib/db/sources.ts`, `docs/sources.json`), `docs/showcase.json`, `curation-shortlist.tsv`, the home mockup, `ai-categorize.ts` and the Anthropic SDK dependency, `resolve-showcase-urls.ts`.
 - `tmp/` is local scratch (untracked): old superseded capture batches deleted 2026-11-30 (about 2.3 GB; their images live in `cdn/` and on Cloudflare). Still there and safe to remove if disk is needed: `tmp/ai-categorize` (205 MB, finished API job), older `showcase-details-v4..v8`, `details-v2-*` retries.
 - Local-only, untracked on purpose: `.claude/skills` (web-design-guidelines, ui-ux-pro-max), `.claude/launch.json`, `tmp/`.
 
@@ -97,8 +91,6 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 - The directory links out only; the screenshots are our own captures.
 - Models (rule changed 2026-12-10): Opus plans and coordinates, Sonnet subagents do the work, Haiku for simple checks.
 - Browser: built-in pane by default; `agent-browser` only for bulk or parallel browsing.
-- Home redesign: search stays on the page (not the header); Filters is a side panel; the toolbar is sticky at every width
-  (one sideways-scrolling row on phones, since 2026-12-10); Pages is in-place so the tabs behave alike.
 
 ## Known issues
 - Grids (429) and a few JS-only sites (Noomo, Stone and Style) capture flat after the hero; their notes are short.

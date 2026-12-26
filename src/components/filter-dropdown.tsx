@@ -19,7 +19,7 @@ import {
 // Several choices: a checkbox list that stays open while you tick items.
 
 const TRIGGER =
-  "inline-flex min-h-11 max-w-full shrink-0 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium whitespace-nowrap transition-colors hover:border-ring/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none data-[state=open]:border-ring";
+  "inline-flex min-h-11 max-w-full shrink-0 items-center gap-2 rounded-full bg-card px-4 text-[15px] font-medium whitespace-nowrap text-card-foreground transition-[background-color,color,scale] duration-200 active:scale-95 data-[state=open]:bg-foreground data-[state=open]:text-background";
 // Lists open downward from the sticky toolbar and never run past the bottom of the screen.
 const CONTENT =
   "max-h-[min(60vh,var(--radix-dropdown-menu-content-available-height))] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain p-1.5";
@@ -44,9 +44,9 @@ export function SelectDropdown({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className={TRIGGER}>
-        <span className="text-muted-foreground">{label}:</span>
-        <span className="truncate font-semibold">{picked}</span>
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span>{label}:</span>
+        <span className="truncate font-bold">{picked}</span>
+        <ChevronDown className="size-4 shrink-0 transition-[rotate] duration-300 ease-snap in-data-[state=open]:rotate-180 motion-reduce:transition-none" strokeWidth={3} aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent {...CONTENT_PROPS} className={CONTENT}>
         {options.some((o) => o.href) ? (
@@ -55,7 +55,7 @@ export function SelectDropdown({
               <Link href={o.href ?? "#"} aria-current={o.id === value ? "true" : undefined} scroll={false}>
                 {o.id === value && <Check className="absolute left-2 size-4" aria-hidden="true" />}
                 {o.label}
-                {o.hint && <span className="ml-auto font-mono text-xs text-muted-foreground">{o.hint}</span>}
+                {o.hint && <span className="ml-auto text-xs text-muted-foreground">{o.hint}</span>}
               </Link>
             </DropdownMenuItem>
           ))
@@ -87,14 +87,14 @@ export function MultiDropdown({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className={TRIGGER}>
-        <span className={value.length ? "font-semibold" : "text-muted-foreground"}>{label}</span>
+        <span className={value.length ? "font-bold" : undefined}>{label}</span>
         {value.length > 0 && (
-          <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 font-mono text-[11px] font-semibold text-primary-foreground">
+          <span className="inline-flex size-6 items-center justify-center rounded-full bg-tomato text-[13px] font-bold text-ink">
             {value.length}
             <span className="sr-only"> selected</span>
           </span>
         )}
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <ChevronDown className="size-4 shrink-0 transition-[rotate] duration-300 ease-snap in-data-[state=open]:rotate-180 motion-reduce:transition-none" strokeWidth={3} aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent {...CONTENT_PROPS} className={CONTENT}>
         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Pick up to four. A site needs at least one of them.</DropdownMenuLabel>

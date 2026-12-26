@@ -25,7 +25,7 @@ export default async function UploadPage() {
           <ArrowLeft className="size-4" aria-hidden="true" />
           Library
         </Link>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Upload screens</h1>
+        <h1 className="shout text-5xl">Upload screens</h1>
         <p className="text-muted-foreground">PNG, JPG or WebP, up to 10 MB each.</p>
       </div>
       <UploadForm apps={apps} facets={facets} />

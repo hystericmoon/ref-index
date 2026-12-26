@@ -124,7 +124,7 @@ function ScreenBody({ screen, facets, titleId }: { screen: ScreenDetail; facets:
 
       <div className="flex w-full shrink-0 flex-col gap-5 md:w-80 md:overflow-y-auto">
         <div className="space-y-1">
-          <h2 id={titleId} className="font-display text-2xl font-bold tracking-tight">
+          <h2 id={titleId} className="shout text-4xl">
             {screen.appName}
           </h2>
           <p className="text-sm text-muted-foreground">

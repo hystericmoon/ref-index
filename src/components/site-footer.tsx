@@ -1,24 +1,31 @@
 import Link from "next/link";
 import { AgentsDialog } from "@/components/agents-dialog";
+import { Logo } from "@/components/logo";
 
-const LINK = "inline-flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-foreground focus-visible:outline-2";
+const LINK = "inline-flex min-h-11 items-center text-lg font-bold underline-offset-4 hover:underline";
 
 export function SiteFooter() {
   return (
-    <footer className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 border-t px-4 py-4 text-sm text-muted-foreground">
-      {/* The header has no room for it on phones, so the agents link lives here below the md breakpoint. */}
-      <nav aria-label="For agents" className="md:hidden">
-        <AgentsDialog />
+    <footer className="mt-16 flex flex-col gap-10 overflow-hidden rounded-t-[2.5rem] bg-ink px-4 pt-10 text-white sm:rounded-t-[5rem] sm:px-10 sm:pt-16">
+      <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-8 gap-y-1">
+        <Link href="/collections" className={LINK}>
+          Collections
+        </Link>
+        <Link href="/privacy" className={LINK}>
+          Privacy
+        </Link>
+        <Link href="/terms" className={LINK}>
+          Terms
+        </Link>
+        {/* The header has no room for it on phones, so the agents link lives here below the md breakpoint. */}
+        <span className="md:hidden">
+          <AgentsDialog className="h-11 px-0 text-lg text-white" />
+        </span>
       </nav>
-      <Link href="/collections" className={LINK}>
-        Collections
-      </Link>
-      <Link href="/privacy" className={LINK}>
-        Privacy
-      </Link>
-      <Link href="/terms" className={LINK}>
-        Terms
-      </Link>
+      {/* Cut off by the bottom of the page, like a shape that is still closing. */}
+      <div data-roller-stop="" className="-mb-[5%]">
+        <Logo className="w-full text-(--ground)" />
+      </div>
     </footer>
   );
 }

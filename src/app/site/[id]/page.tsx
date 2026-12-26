@@ -38,9 +38,13 @@ export default async function SitePage({ params }: { params: Promise<{ id: strin
   if (!item) notFound();
 
   return (
-    <main className="mx-auto flex w-full max-w-[100rem] flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-10">
-      <BackLink />
-      <SiteDetail item={item} />
+    <main className="flex w-full flex-1 flex-col gap-12 px-2 pb-12 sm:gap-16 sm:px-2.5">
+      <div className="flex flex-col gap-2">
+        <BackLink />
+        <div className="flex flex-col gap-12 sm:gap-16">
+          <SiteDetail item={item} />
+        </div>
+      </div>
     </main>
   );
 }

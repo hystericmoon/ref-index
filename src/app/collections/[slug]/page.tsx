@@ -49,38 +49,38 @@ export default async function CollectionPage({ params }: Props) {
   const others = COLLECTIONS.filter((c) => c.group === collection.group && c.slug !== collection.slug);
 
   return (
-    <main className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-8 px-4 pb-24 sm:px-6 lg:px-10">
+    <main className="flex w-full flex-1 flex-col gap-10 px-3 pb-12 sm:px-5">
       <link rel="preconnect" href={THUMBS_SMALL} />
-      <header className="flex flex-col gap-2 sm:pt-4">
-        <Link href="/collections" className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-muted-foreground hover:text-foreground">
+      <header className="flex flex-col gap-4">
+        <Link href="/collections" className="inline-flex min-h-11 w-fit items-center font-bold underline-offset-4 hover:underline">
           All collections
         </Link>
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{collection.title}</h1>
-        <p className="max-w-[60ch] text-pretty text-muted-foreground sm:text-lg">{collection.intro}</p>
+        <h1 className="shout max-w-[16ch] text-[2.75rem] sm:text-7xl lg:text-8xl">{collection.title}</h1>
+        <p className="max-w-[60ch] text-lg text-pretty sm:text-xl">{collection.intro}</p>
       </header>
 
       <section aria-labelledby="sites" className="flex flex-col gap-4">
-        <h2 id="sites" className="text-sm font-medium text-muted-foreground">
+        <h2 id="sites" className="text-base font-medium">
           {total > sites.length ? `Showing ${sites.length} of ${total.toLocaleString("en-US")} sites, staff picks first` : `${total} sites, staff picks first`}
         </h2>
-        <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid gap-x-2.5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {sites.map((s, i) => (
             <li key={s.id} className="min-w-0">
-              <SiteCard site={s} scroll={false} eager={i < 4} alt={`${s.name} home page${s.look?.picture ? `: ${s.look.picture}` : ""}`} />
+              <SiteCard site={s} index={i} scroll={false} eager={i < 4} alt={`${s.name} home page${s.look?.picture ? `: ${s.look.picture}` : ""}`} />
             </li>
           ))}
         </ul>
         <Link
           href={directoryHref(collection)}
           prefetch={false}
-          className="mt-4 inline-flex min-h-11 w-fit items-center self-center rounded-full border bg-card px-5 text-sm font-semibold hover:border-ring/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="slit mt-6 inline-flex min-h-16 w-fit items-center self-center rounded-full bg-primary px-8 text-lg font-bold text-primary-foreground"
         >
           Search and filter these sites
         </Link>
       </section>
 
       <nav aria-labelledby="more" className="flex flex-col gap-3">
-        <h2 id="more" className="text-lg font-semibold tracking-tight">
+        <h2 id="more" className="shout text-3xl sm:text-5xl">
           More {group?.label.toLowerCase()}
         </h2>
         <ul className="flex flex-wrap gap-1.5">
@@ -89,7 +89,7 @@ export default async function CollectionPage({ params }: Props) {
               <Link
                 href={`/collections/${c.slug}`}
                 prefetch={false}
-                className="inline-flex min-h-11 items-center rounded-full border bg-card px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:min-h-9"
+                className="inline-flex min-h-11 items-center rounded-full bg-card px-4 text-[15px] font-medium text-card-foreground transition-colors duration-200 hover:bg-foreground hover:text-background"
               >
                 {c.label}
               </Link>
