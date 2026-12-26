@@ -19,11 +19,13 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   known to show one, and check every result by eye. Tiled 2x2 pictures are a capture glitch: retake with 2 workers.
   Undo (PC only): old pictures in `tmp/popups/before/<id>.webp`, old paths in `tmp/popups/undo.sql`. Put the files back in
   `cdn/openrefs-thumbs/<old path>` and upload them before running the SQL (cdn-sync deletes unused pictures).
-- 50-site description trial done (`scripts/describe-sites.ipynb`, results `tmp/describe-trial.json`, page `tmp/description-trial.html`): 2.3 s a
-  site on a T4, so all 2,412 would take about 1.5 hours and 2 units. Colours and images are right; lettering is not (45 of 50 "sans-serif",
-  wrong for AYR, Fallen Grape, Finding Ctrl, CUE; Heretic's blackletter missed), and most say "minimal", "modern", "clean". Don't run it on
-  all sites as it is. Suggested next, needs a yes: same 50 with a larger model, fixed lettering choices and those words banned.
-- Colab balance after all this: 197.86 of 200 units, disconnected.
+- 50-site description trials done (`scripts/describe-sites.ipynb`, now Qwen3-VL 8B on an L4 or A100; review page `tmp/description-trial-3.html`).
+  Colours, picture and layout read right by eye. Lettering, scored against 42 labels made by eye (`tmp/describe-score.mjs`): 4B 30/42 (it just says
+  sans), 8B with a serif hint 8/42 (the hint broke it), 8B asked neutrally 28/42 and 29/42; no better than always answering sans (28/42). Where
+  both list orders agree it is 19/22, but that covers only half the sites. The "phrases" are often page text, so drop them.
+  Suggested next, needs a yes: describe the ~2,412 websites with colours, picture, layout and mood only, plus lettering only where both
+  answers agree and it isn't plain sans, then add that text to search. 5.2 s a site on an L4 with phrases (about 3.5 hours; less without).
+- Colab balance: 197.39 of 200 units, disconnected. A100 costs 9.59 units an hour; the L4 rate was not read.
 - To check (seen in the trial): Rally and Clockwise show closing notices, Bento now shows Linktree, Fontsmith shows Monotype.
 - Later Colab ideas (ask first): tag and category suggestions, similar pages, scoring hidden sites for nightly promotion.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
