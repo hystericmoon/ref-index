@@ -42,7 +42,7 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   sitemap submitted 2026-12-26, read fine, 2,533 pages found. Look at Indexing > Pages around 2027-01-09.
 - Logo (2026-12-26): "Footnote lettering", outlines in `src/lib/logo.ts`, shown by `src/components/logo.tsx`; icons in `src/app` (favicon.ico, icon.svg, apple-icon.png).
   Accent is the logo's lime (#d8f04a) in `globals.css`: only a fill under dark text. Lines and links use `ring`/`link`, which stay dark on the light theme.
-- Next: full redesign from scratch, heavily animated. The owner wants to see a storyboard before any building.
+- Next: full redesign from scratch, heavily animated. Storyboard made 2026-12-26 (private): https://claude.ai/artifact/9XAX7nuLL5nX5padk1Ndq3, source in `tmp/story/site` (gitignored). Idea: a wall of solid logo shapes whose slits open near the pointer. Waiting for the owner's yes; don't build before it.
 - Later ideas (ask first): a monthly notebook that describes and
   matches new sites together; tag suggestions from the descriptions; similar pages; the App Store pages.
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
