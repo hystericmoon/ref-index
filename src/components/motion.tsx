@@ -30,7 +30,7 @@ export function Spinner({ label }: { label: string }) {
 /** The whole logo, squashing letter by letter while something bigger loads. */
 export function LogoLoader({ label, className }: { label: string; className?: string }) {
   return (
-    <svg viewBox={LOGO_VIEWBOX} fill="currentColor" fillRule="evenodd" role="img" aria-label={label} className={cn("squash overflow-visible", className)}>
+    <svg viewBox={LOGO_VIEWBOX} fill="currentColor" fillRule="evenodd" role="img" aria-label={label} className={cn("squash overflow-visible dark:text-lime", className)}>
       {LOGO_LETTERS.map(([x, d], i) => (
         <g key={x} transform={`translate(${x} 0)`} style={{ "--i": i } as React.CSSProperties}>
           <path d={d} />

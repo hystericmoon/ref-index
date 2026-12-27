@@ -12,7 +12,7 @@ export function SiteHeader() {
     <header className="flex w-full items-center justify-between gap-2 px-3 py-3 sm:px-5">
       {/* The home page has the logo at full width right below, so the small one steps aside there. */}
       <Link href="/" aria-label={`${SITE_NAME} home`} className="flex min-h-11 items-center rounded-full px-1 in-[:root:has([data-arrival])]:hidden">
-        <Logo className="h-8 w-auto" />
+        <Logo className="h-8 w-auto dark:text-lime" />
       </Link>
       <Link href="/collections" className="hidden min-h-11 items-center rounded-full px-3 text-[15px] font-bold underline-offset-4 hover:underline in-[:root:has([data-arrival])]:inline-flex">
         Collections

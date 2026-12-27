@@ -24,7 +24,7 @@ export function SiteFooter() {
       </nav>
       {/* Cut off by the bottom of the page, like a shape that is still closing. */}
       <div data-roller-stop="" className="-mb-[5%]">
-        <Logo className="w-full text-(--ground)" />
+        <Logo className="w-full text-(--ground) dark:text-lime" />
       </div>
     </footer>
   );

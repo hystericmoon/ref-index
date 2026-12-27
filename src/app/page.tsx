@@ -81,7 +81,7 @@ export default async function Home({ searchParams }: Props) {
         initialSection={section}
         pagesStart={{ type: pType, pattern: pPattern, data: pagesData }}
         pageTypeCounts={pageTypeCounts}
-        initialPlain={one("look") === "plain"}
+        initialPlain={one("look") !== "shapes"}
       />
     </main>
   );

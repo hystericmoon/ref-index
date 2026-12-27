@@ -69,7 +69,8 @@ function useUrlState({ kind, view, q, category, styles, section, pType, pPattern
       // Old links may still carry the gallery filter, which no longer exists.
       params.delete("gallery");
     }
-    set("look", plain ? "plain" : "");
+    // Plain pictures are the default; only the wall of shapes needs saying.
+    set("look", plain ? "" : "shapes");
     const search = params.toString();
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
   }, [kind, view, q, category, styles, section, pType, pPattern, plain]);

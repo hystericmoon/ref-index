@@ -21,7 +21,7 @@ export function ArrivalLogo({ className }: { className?: string }) {
       fillRule="evenodd"
       aria-hidden="true"
       data-arrival=""
-      className={`arrive ${className ?? ""}`}
+      className={`arrive dark:text-lime ${className ?? ""}`}
       // Letters only answer the pointer once the arrival has finished.
       onPointerEnter={() => performance.now() > 3000 && svg.current?.classList.add("done")}
     >

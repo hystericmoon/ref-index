@@ -3,14 +3,17 @@
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
-## Resume here (2026-12-26; everything committed and pushed)
-- NEXT: nothing half-done. Ask the owner how the redesign feels on a real phone (long scrolling is the weak spot) and whether the signed-in
+## Resume here (2026-12-27; everything committed and pushed)
+- NEW DEFAULTS, waiting for the owner's yes to go live: branch `dark-plain-defaults` (merging it to main deploys). Dark theme and "Plain pictures"
+  are on by default; the wall of shapes is now `?look=shapes` (old `?look=plain` links still work). In dark mode every logo is lime in all sections.
+  Visitors who already pressed the theme button keep their choice. Checks passed; quick check of the defaults: `tmp/re/defaults.mjs` (PC only).
+- NEXT: get that yes and merge. Then ask the owner how the redesign feels on a real phone (long scrolling is the weak spot) and whether the signed-in
   library and curate pages look right, then fix what they report. After that, the "Later ideas" below (each needs a yes).
 - REDESIGN: LIVE since 2026-12-26 (owner approved), merged from branch `redesign`.
   Everything is a solid logo shape with a slit (`src/app/shapes.css`; `--o` 0 shut to 1 open). `components/wall.tsx` (`useWall`) opens shapes near the pointer,
   or mid-screen on touch; elsewhere `.shape-solo` opens on hover in CSS. Colour per section via `data-ground` (Sites lime, Pages lilac, UI libraries tomato);
   `lib/flood.ts` floods the change from the pressed button. The site panel opens out of the pressed shape (`lib/tile-origin.ts`, `detail-sheet.tsx`).
-  Small pieces: `components/motion.tsx`. Lettering: Gasoek One (`shout`) and Onest. "Plain pictures" = `?look=plain`. Reduced motion shows a still version.
+  Small pieces: `components/motion.tsx`. Lettering: Gasoek One (`shout`) and Onest. "Plain pictures" is the plain grid. Reduced motion shows a still version.
   Checks (PC only): `tmp/re/shots.mjs`, `checks.mjs` (axe, typing, SEO), `speed.mjs`, `film.mjs`. A phone slowed 4x scrolls at about 40 fps, 21 with 384 shapes loaded. Not tried on a real phone; signed-in library and curate pages not checked.
   Undo: `git revert -m 1` the commit "Merge the redesign" (no data changed).
 - "Similar sites" released: 6 cards at the bottom of /site/<id> (`similar-sites.tsx`), read from table `showcase_similar`
