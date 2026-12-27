@@ -4,10 +4,10 @@ Read this at the start of every session. Rewrite "Resume here" after each task (
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
 ## Resume here (2026-12-27; everything committed and pushed)
-- NEW DEFAULTS, waiting for the owner's yes to go live: branch `dark-plain-defaults` (merging it to main deploys). Dark theme and "Plain pictures"
+- NEW DEFAULTS, LIVE since 2026-12-27 (owner approved, live site checked): dark theme and "Plain pictures"
   are on by default; the wall of shapes is now `?look=shapes` (old `?look=plain` links still work). In dark mode every logo is lime in all sections.
-  Visitors who already pressed the theme button keep their choice. Checks passed; quick check of the defaults: `tmp/re/defaults.mjs` (PC only).
-- NEXT: get that yes and merge. Then ask the owner how the redesign feels on a real phone (long scrolling is the weak spot) and whether the signed-in
+  Visitors who already pressed the theme button keep their choice. Quick checks (PC only): `tmp/re/defaults.mjs`, `tmp/re/live-defaults.mjs`.
+- NEXT: nothing half-done. Ask the owner how the redesign feels on a real phone (long scrolling is the weak spot) and whether the signed-in
   library and curate pages look right, then fix what they report. After that, the "Later ideas" below (each needs a yes).
 - REDESIGN: LIVE since 2026-12-26 (owner approved), merged from branch `redesign`.
   Everything is a solid logo shape with a slit (`src/app/shapes.css`; `--o` 0 shut to 1 open). `components/wall.tsx` (`useWall`) opens shapes near the pointer,
