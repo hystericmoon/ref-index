@@ -9,7 +9,7 @@ from PIL import Image
 !nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 sites, offset = {}, 0
 while True:
-    r = requests.get("https://openrefs.vercel.app/showcase.json", params={"view": "all", "kind": "website", "offset": offset}, timeout=60)
+    r = requests.get("https://openrefs.hahostudio.id/showcase.json", params={"view": "all", "kind": "website", "offset": offset}, timeout=60)
     r.raise_for_status()
     page = r.json()
     for s in page["items"]:

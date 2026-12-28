@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from urllib.parse import urlparse
 !nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
-SITE = "https://openrefs.vercel.app/showcase.json"
+SITE = "https://openrefs.hahostudio.id/showcase.json"
 sites, offset = {}, 0
 while True:
     r = requests.get(SITE, params={"view": "all", "kind": "website", "offset": offset}, timeout=60)
