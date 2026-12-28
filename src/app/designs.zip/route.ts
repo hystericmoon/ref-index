@@ -1,5 +1,6 @@
 import { strToU8, zipSync } from "fflate";
-import { SITE_URL, designFileName, loadDesignEntries } from "@/lib/db/designs";
+import { SITE_URL } from "@/lib/brand";
+import { designFileName, loadDesignEntries } from "@/lib/db/designs";
 
 // All design notes as one download: sites/<name>-<id8>.md per site plus an index (see /llms.txt).
 export async function GET() {

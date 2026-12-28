@@ -3,7 +3,10 @@
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
-## Resume here (2026-12-27; everything committed and pushed)
+## Resume here (2026-12-28; everything committed and pushed)
+- MAIN ADDRESS is now https://openrefs.hahostudio.id (`SITE_URL` in `src/lib/brand.ts`); openrefs.vercel.app still answers with the same site, no redirect.
+  Home page has `WebSite` JSON-LD (publisher Haho Studio); security headers, with `payment=()`, are in `vercel.json`; the contact address is
+  mail@hahostudio.id (`CONTACT_EMAIL`). Keep the `openrefs-thumbs*.pages.dev` picture hosts: Haho Ops allows them.
 - NEW DEFAULTS, LIVE since 2026-12-27 (owner approved, live site checked): dark theme and "Plain pictures"
   are on by default; the wall of shapes is now `?look=shapes` (old `?look=plain` links still work). In dark mode every logo is lime in all sections.
   Visitors who already pressed the theme button keep their choice. Quick checks (PC only): `tmp/re/defaults.mjs`, `tmp/re/live-defaults.mjs`.
@@ -65,7 +68,7 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 - Static home: SHELVED by the owner (2026-12-11), kept as local branch `static-home`: slower on phones, and filtered links flashed.
 
 ## What is live
-- https://openrefs.vercel.app (old ref-index.vercel.app redirects with a 308) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 3,041 listed websites
+- https://openrefs.hahostudio.id (old ref-index.vercel.app redirects with a 308) (Next.js on Vercel, Supabase Tokyo project `kolzsxfgqodulzteocnd`). 3,041 listed websites
   plus 67 UI libraries and tools (2026-12-17; grows nightly); 425 "top picks" (staff picks). About 321 curated sites have design notes and inner pages;
   the rest are a lighter tier (screenshot, tags, no note).
 - Home (`src/app/page.tsx`, `directory.tsx`, `pages-panel.tsx`, `view-toggle.tsx`): arrival logo, switch, search, wall or plain pictures, Top picks/Everything, category row,

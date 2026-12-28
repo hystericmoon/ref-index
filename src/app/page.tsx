@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AGENT_LINKS, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/brand";
+import { AGENT_LINKS, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, WEBSITE_JSON_LD } from "@/lib/brand";
 import { CATEGORY_IDS } from "@/lib/categories";
 import { collectionForFilter } from "@/lib/collections";
 import { parseStyles } from "@/lib/styles";
@@ -68,6 +68,7 @@ export default async function Home({ searchParams }: Props) {
 
   return (
     <main className="flex w-full flex-1 flex-col gap-5 px-3 pb-12 sm:gap-7 sm:px-5">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD) }} />
       {/* The first cards' pictures come from Cloudflare Pages: open that connection while the HTML streams (React moves it into <head>). */}
       <link rel="preconnect" href={THUMBS_SMALL} />
       <link rel="preconnect" href={THUMBS} />

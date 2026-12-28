@@ -1,9 +1,9 @@
 import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
+import { SITE_URL } from "@/lib/brand";
 import { DETAILS } from "./showcase";
 import { SHOWCASE_TAG } from "./showcase-cache";
 
-export const SITE_URL = "https://openrefs.vercel.app";
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 type Font = { family?: string } | null;

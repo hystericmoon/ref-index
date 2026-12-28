@@ -1,4 +1,5 @@
-import { SITE_URL, loadDesignEntries } from "@/lib/db/designs";
+import { SITE_URL } from "@/lib/brand";
+import { loadDesignEntries } from "@/lib/db/designs";
 
 // Every design note in one Markdown file, for agents that want it all at once (see /llms.txt).
 export async function GET() {

@@ -1,10 +1,10 @@
+import { SITE_URL } from "@/lib/brand";
 import { condenseFacts } from "@/lib/db/designs";
 import { THUMBS, DETAILS } from "@/lib/db/showcase";
 import { SHOWCASE_TAG } from "@/lib/db/showcase-cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { unstable_cache } from "next/cache";
 
-const SITE = "https://openrefs.vercel.app";
 const PAGE = 1000;
 
 /** Every live listed site as plain records, for AI agents and scripts (see /llms.txt). */
@@ -29,7 +29,7 @@ const loadAll = unstable_cache(
           id: r.id,
           name: r.name,
           url: r.url,
-          page: `${SITE}/site/${r.id}`,
+          page: `${SITE_URL}/site/${r.id}`,
           medium: r.platform,
           styles: r.styles,
           categories: r.categories,
@@ -73,7 +73,7 @@ const loadAll = unstable_cache(
     }
     for (const row of rows) {
       const facts = designs.get(row.id as string);
-      row.design = facts ? `${SITE}/site/${row.id}.md` : null;
+      row.design = facts ? `${SITE_URL}/site/${row.id}.md` : null;
       row.facts = facts ?? null;
     }
     return rows;

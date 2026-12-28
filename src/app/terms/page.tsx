@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
-import { SITE_NAME } from "@/lib/brand";
+import { CONTACT_EMAIL, SITE_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "Terms of use" };
 
@@ -28,7 +28,7 @@ export default function TermsPage() {
           The directory lists websites, apps and galleries run by other people, with links to them. We don&apos;t own or control
           those sites, and listing one isn&apos;t an endorsement. Names and trademarks belong to their owners. If you own a listed
           site and want it changed or removed, contact{" "}
-          <a className="underline" href="mailto:hosnirachmani@gmail.com">hosnirachmani@gmail.com</a>.
+          <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
         </p>
       </section>
       <section>
@@ -59,7 +59,7 @@ export default function TermsPage() {
       <section>
         <h2>Contact</h2>
         <p>
-          <a className="underline" href="mailto:hosnirachmani@gmail.com">hosnirachmani@gmail.com</a>
+          <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         </p>
       </section>
     </LegalPage>

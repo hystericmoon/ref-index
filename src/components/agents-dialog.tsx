@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { SITE_NAME } from "@/lib/brand";
+import { SITE_NAME, SITE_URL } from "@/lib/brand";
 
 /** Plain-text instructions for AI agents that open the site: how to search without scraping the gallery. */
 export function AgentsDialog({ className }: { className?: string }) {
@@ -24,12 +24,12 @@ export function AgentsDialog({ className }: { className?: string }) {
           <li>
             Search:{" "}
             <code className="break-all">
-              https://openrefs.vercel.app/showcase.json?q=dark+minimal&amp;style=dark,minimal&amp;category=portfolio&amp;view=all
+              {SITE_URL}/showcase.json?q=dark+minimal&amp;style=dark,minimal&amp;category=portfolio&amp;view=all
             </code>{" "}
             (JSON, 120 per page; parameters q, style, category, medium, view, kind=website|tools, offset).
           </li>
           <li>
-            Read the design note of the best 3 to 5 matches: <code className="break-all">https://openrefs.vercel.app/site/{"{id}"}.md</code> (palette, type,
+            Read the design note of the best 3 to 5 matches: <code className="break-all">{SITE_URL}/site/{"{id}"}.md</code> (palette, type,
             layout, motion).
           </li>
           <li>Look at the screenshots linked from each result, then link back to the site&apos;s own URL when you cite it.</li>

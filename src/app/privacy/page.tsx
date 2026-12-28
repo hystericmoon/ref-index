@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
-import { SITE_NAME } from "@/lib/brand";
+import { CONTACT_EMAIL, SITE_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "Privacy policy" };
 
@@ -9,7 +9,7 @@ export default function PrivacyPage() {
     <LegalPage title="Privacy policy" updated="6 December 2026">
       <p>
         {SITE_NAME} (&quot;we&quot;) is run by Hosni Rachmani, Indonesia. Contact:{" "}
-        <a className="underline" href="mailto:hosnirachmani@gmail.com">hosnirachmani@gmail.com</a>.
+        <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
       <section>
         <h2>What we collect</h2>
