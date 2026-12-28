@@ -4,10 +4,9 @@ Read this at the start of every session. Rewrite "Resume here" after each task (
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
 ## Resume here (2026-12-28; everything committed and pushed)
-- MAIN ADDRESS is now https://openrefs.hahostudio.id (`SITE_URL` in `src/lib/brand.ts`); openrefs.vercel.app still answers with the same site.
-  SIGN-IN IS BROKEN on the new address: Supabase Auth's redirect list lacks it, so sign-in lands on openrefs.vercel.app signed out (works on the old one).
-  NEXT, in this order: (1) with the owner's yes, add `https://openrefs.hahostudio.id/**` to the redirect URLs and make it the Site URL (keep the old one);
-  (2) only then redirect openrefs.vercel.app in `vercel.json` (308, except `/google62d1ad27ce112163.html`); (3) owner adds the new address to Search Console.
+- MAIN ADDRESS is now https://openrefs.hahostudio.id (`SITE_URL` in `src/lib/brand.ts`); openrefs.vercel.app redirects to it (308, `vercel.json`),
+  except `/google62d1ad27ce112163.html`. Supabase Auth's Site URL is the new address, which is what lets sign-in return there: don't change it back.
+  NEXT (owner): add the new address to Search Console and submit its `/sitemap.xml`.
   Home page has `WebSite` JSON-LD (publisher Haho Studio); security headers, with `payment=()`, are in `vercel.json`; the contact address is
   mail@hahostudio.id (`CONTACT_EMAIL`). Keep the `openrefs-thumbs*.pages.dev` picture hosts: Haho Ops allows them.
 - NEW DEFAULTS, LIVE since 2026-12-27 (owner approved, live site checked): dark theme and "Plain pictures"
