@@ -3,7 +3,8 @@
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
-## Resume here (2026-12-28; everything committed and pushed)
+## Resume here (2026-12-30; everything committed and pushed)
+- Edge caching added on `/` via `Vercel-CDN-Cache-Control` (`s-maxage=600, stale-while-revalidate=3600`) in `vercel.json` to prevent cold-start TTFB spikes.
 - MAIN ADDRESS is now https://openrefs.hahostudio.id (`SITE_URL` in `src/lib/brand.ts`); openrefs.vercel.app redirects to it (308, `vercel.json`),
   except `/google62d1ad27ce112163.html`. Supabase Auth's Site URL is the new address, which is what lets sign-in return there: don't change it back.
   NEXT (owner): add the new address to Search Console and submit its `/sitemap.xml`.
