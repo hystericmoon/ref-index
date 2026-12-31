@@ -3,17 +3,16 @@
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`, `git show 7bf9866:docs/progress.md`.
 
-## Resume here (2026-12-31; everything committed and pushed)
-- WAITING FOR A YES: branch `resources-tab` (pushed, NOT on main, so not live). Resources is now a tab on the home page like Sites and Pages,
+## Resume here (2027-01-01; everything committed and pushed)
+- RESOURCES TAB, LIVE since 2027-01-01 (owner approved, live site checked). Resources is a tab on the home page like Sites and Pages,
   with the same colour flood, instead of separate pages. One list of 143 sites, 10 types of our own as filter chips, "Free only", search, both views,
-  bigger pictures (960x600), and a note, type, price and tags per card. To release: ask the owner, run lint, typecheck and build, merge into main, push.
-  Then check on the live site: `/?show=resources`, a picture, `/resources` and `/resources/ui-kits` (they redirect), `/?kind=tools`, home.
+  bigger pictures (960x600), and a note, type, price and tags per card.
   URL: `/?show=resources&type=&free=1&q=&look=shapes`. Code: `src/app/resources-panel.tsx`; list: `src/lib/resource-list.ts`, types: `resources.ts`;
   pictures: `public/resources`. Never redirect `/resources/*` with a wildcard: the pictures live there. No database change.
   A tool added to the database does not show in Resources until it gets a line in `resource-list.ts`. "Free" means fully free, confirmed on the site;
   87 of 143 have no price label. 7 have no picture (they block automated visits): Behance, SaaSUI, MaxiBestOf, UI8, Flaticon, Icons8 Illustrations, Gradienta.
   Tested in headless Chromium at 1440, 800 and 390 px, both themes and views (`tmp/resources/check2.mjs`, PC only, server on port 3001). Not on a real phone.
-  Live today: the first version, separate `/resources` pages. Next (owner): name favourites to mark.
+  Old `/resources` addresses redirect to the tab. Undo: `git revert d072e66`. Next (owner): name favourites to mark.
 - Edge caching added on `/` via `Vercel-CDN-Cache-Control` (`s-maxage=600, stale-while-revalidate=3600`) in `vercel.json` to prevent cold-start TTFB spikes.
 - MAIN ADDRESS is now https://openrefs.hahostudio.id (`SITE_URL` in `src/lib/brand.ts`); openrefs.vercel.app redirects to it (308, `vercel.json`),
   except `/google62d1ad27ce112163.html`. Supabase Auth's Site URL is the new address, which is what lets sign-in return there: don't change it back.
@@ -23,7 +22,7 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 - NEW DEFAULTS, LIVE since 2026-12-27 (owner approved, live site checked): dark theme and "Plain pictures"
   are on by default; the wall of shapes is now `?look=shapes` (old `?look=plain` links still work). In dark mode every logo is lime in all sections.
   Visitors who already pressed the theme button keep their choice. Quick checks (PC only): `tmp/re/defaults.mjs`, `tmp/re/live-defaults.mjs`.
-- AFTER THE RELEASE: ask the owner how the redesign feels on a real phone (long scrolling is the weak spot) and whether the signed-in
+- NEXT: nothing half-done. Ask the owner how the redesign feels on a real phone (long scrolling is the weak spot) and whether the signed-in
   library and curate pages look right, then fix what they report. After that, the "Later ideas" below (each needs a yes).
 - REDESIGN: LIVE since 2026-12-26 (owner approved), merged from branch `redesign`.
   Everything is a solid logo shape with a slit (`src/app/shapes.css`; `--o` 0 shut to 1 open). `components/wall.tsx` (`useWall`) opens shapes near the pointer,
