@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { AGENT_LINKS, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, WEBSITE_JSON_LD } from "@/lib/brand";
 import { CATEGORY_IDS } from "@/lib/categories";
 import { collectionForFilter } from "@/lib/collections";
+import { RESOURCE_TYPE_IDS } from "@/lib/resources";
 import { parseStyles } from "@/lib/styles";
-import { SHOWCASE_KINDS, SHOWCASE_VIEWS, THUMBS, THUMBS_SMALL, type ShowcaseKind, type ShowcaseView } from "@/lib/db/showcase";
+import { SHOWCASE_VIEWS, THUMBS, THUMBS_SMALL, type ShowcaseView } from "@/lib/db/showcase";
 import { cachedDirectoryCounts, cachedPageTypeCounts, cachedShowcasePage, cachedShowcasePages } from "@/lib/db/showcase-cache";
 import { PAGE_PATTERN_IDS, PAGE_TYPE_IDS } from "@/lib/page-types";
 import { ArrivalLogo } from "@/components/arrival-logo";
@@ -32,7 +33,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   });
   if (params.show === "pages")
     return view(`Web page designs by type · ${SITE_NAME}`, "Screenshots of pricing, about, contact and other pages from well-designed websites, sorted by page type. Free to browse.", "/?show=pages");
-  if (params.kind === "tools") return view(`UI libraries and design tools · ${SITE_NAME}`, "Component libraries, animated components and design tools for building websites, in one free list.", "/?kind=tools");
+  // ?kind=tools is the old address of the resources.
+  if (params.show === "resources" || params.kind === "tools")
+    return view(`Design resources · ${SITE_NAME}`, "Sites that help you design: inspiration, components, icons, fonts, illustrations, backgrounds and handy tools, in one list.", "/?show=resources");
   const styles = parseStyles(typeof params.style === "string" ? params.style : "");
   const { category, q } = params;
   const collection =
@@ -45,22 +48,27 @@ export default async function Home({ searchParams }: Props) {
   // Filters live in the URL, so a shared link or the Back button shows the same results.
   const params = await searchParams;
   const one = (k: string) => (typeof params[k] === "string" ? params[k] : "");
-  const kind: ShowcaseKind = SHOWCASE_KINDS.includes(one("kind") as ShowcaseKind) ? (one("kind") as ShowcaseKind) : "website";
+  // Pages (single page screenshots) and Resources are the same screen with another list in it.
+  const section = one("show") === "pages" ? ("pages" as const) : one("show") === "resources" || one("kind") === "tools" ? ("resources" as const) : ("sites" as const);
+  // Each list has its own filters, though they share some parameter names.
+  const sites = (k: string) => (section === "sites" ? one(k) : "");
+  const resources = (k: string) => (section === "resources" ? one(k) : "");
   const filters = {
-    kind,
-    q: one("q").slice(0, 100),
-    styles: parseStyles(one("style")),
-    // Tools have no staff picks yet, so they always show everything.
-    view: kind === "tools" ? ("all" as const) : SHOWCASE_VIEWS.includes(one("view") as ShowcaseView) ? (one("view") as ShowcaseView) : "top",
-    category: CATEGORY_IDS.has(one("category")) ? one("category") : "",
+    q: sites("q").slice(0, 100),
+    styles: parseStyles(sites("style")),
+    view: SHOWCASE_VIEWS.includes(sites("view") as ShowcaseView) ? (sites("view") as ShowcaseView) : "top",
+    category: CATEGORY_IDS.has(sites("category")) ? sites("category") : "",
   };
-  // The Pages list (single page screenshots) is the same screen with another list in it: ?show=pages.
-  const section = one("show") === "pages" ? ("pages" as const) : ("sites" as const);
+  const resourcesStart = {
+    type: RESOURCE_TYPE_IDS.has(resources("type")) ? resources("type") : "",
+    free: resources("free") === "1",
+    q: resources("q").slice(0, 100),
+  };
   const pType = PAGE_TYPE_IDS.has(one("type")) ? one("type") : "";
   const pPattern = PAGE_PATTERN_IDS.has(one("pattern")) ? one("pattern") : "";
   // Galleries are not credited on the public site, so their names and counts are not shown here.
   const [showcase, counts, pageTypeCounts, pagesData] = await Promise.all([
-    cachedShowcasePage({ ...filters, limit: FIRST_SCREEN }),
+    cachedShowcasePage({ ...filters, kind: "website", limit: FIRST_SCREEN }),
     cachedDirectoryCounts(),
     cachedPageTypeCounts(),
     section === "pages" ? cachedShowcasePages({ type: pType || undefined, pattern: pPattern || undefined, offset: 0, limit: 48 }) : Promise.resolve(null),
@@ -76,12 +84,13 @@ export default async function Home({ searchParams }: Props) {
       <Directory
         heading={<h1 className="text-xl font-medium text-balance sm:text-3xl">{SITE_TAGLINE}</h1>}
         showcase={showcase.items}
-        counts={counts}
+        counts={counts.website}
         initialFilters={filters}
         initialTotal={showcase.total}
         initialSection={section}
         pagesStart={{ type: pType, pattern: pPattern, data: pagesData }}
         pageTypeCounts={pageTypeCounts}
+        resourcesStart={resourcesStart}
         initialPlain={one("look") !== "shapes"}
       />
     </main>

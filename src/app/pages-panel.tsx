@@ -86,7 +86,7 @@ export function PagesPanel({
   const items = data?.items ?? [];
   const gridRef = useRef<HTMLUListElement>(null);
   const total = data?.total ?? 0;
-  useWall(gridRef, `${plain}:${items.length}:${items[0]?.imageUrl}`, { rest: type || pattern ? 0.4 : 0.14, shut: replacing });
+  useWall(gridRef, `${plain}:${items.length}:${items[0]?.imageUrl}`, { rest: type || pattern ? 0.4 : 0.14, shut: replacing, on: items.length > 0 });
 
   return (
     <div className="flex flex-col gap-4" aria-busy={loading}>

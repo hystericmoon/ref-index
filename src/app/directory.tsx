@@ -1,44 +1,63 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { memo, useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { amEditor } from "@/app/curate/actions";
 import { mightBeSignedIn } from "@/components/header-account";
-import { BrowseSwitch } from "@/components/browse-switch";
+import { BrowseSwitch, type BrowseView } from "@/components/browse-switch";
 import { MultiDropdown, SelectDropdown } from "@/components/filter-dropdown";
-import { Chip, FlipText, LogoLoader, SlideSwitch, Spinner, Star, Watchers } from "@/components/motion";
+import { Chip, LogoLoader, SlideSwitch, Spinner, Star, Watchers } from "@/components/motion";
+import { SearchField } from "@/components/search-field";
 import { useWall, WallFill } from "@/components/wall";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CATEGORIES } from "@/lib/categories";
-import type { CategoryCounts, ShowcaseEntry, ShowcaseKind, ShowcaseView as Curation, StyleCounts } from "@/lib/db/showcase";
-import { shapeProps, type Ground } from "@/lib/shapes";
+import type { CategoryCounts, ShowcaseEntry, ShowcaseView as Curation, StyleCounts } from "@/lib/db/showcase";
+import { shapeProps } from "@/lib/shapes";
 import { STYLE_GROUPS, STYLES } from "@/lib/styles";
 import { rememberTile } from "@/lib/tile-origin";
 import { PagesPanel, type PagesResult } from "./pages-panel";
+import type { ResourcesPanelProps } from "./resources-panel";
 import { ViewToggle } from "./view-toggle";
 
 // Curation controls only load for editors, so visitors don't download them.
 const EditorTools = dynamic(() => import("@/app/curate/editor-tools").then((m) => m.EditorTools));
+
+// The resources list is written into the code, so it only downloads with its tab.
+let loadedPanel: ComponentType<ResourcesPanelProps> | null = null;
+const loadResources = () => import("./resources-panel").then((m) => (loadedPanel = m.ResourcesPanel));
+const LazyResourcesPanel = dynamic(() => import("./resources-panel").then((m) => m.ResourcesPanel), { loading: () => <div aria-hidden="true" className="min-h-[200vh]" /> });
+
+/** Once downloaded, the tab renders at once: a lazy component would show its blank placeholder for 300 ms, in the middle of the flood. */
+function ResourcesPanel(props: ResourcesPanelProps) {
+  const [Panel] = useState<ComponentType<ResourcesPanelProps>>(() => loadedPanel ?? LazyResourcesPanel);
+  return <Panel {...props} />;
+}
 
 /** How wide a card's picture shows: one column fills the screen on phones; in the grid a card is at most ~420px. */
 const CARD_SIZES = "(max-width: 600px) calc(100vw - 2rem), 420px";
 
 const PLATFORM_LABEL: Record<string, string> = { web: "Web", "3d": "3D", ios: "iOS", android: "Android", mobile: "App" };
 
-type Filters = { kind: ShowcaseKind; view: Curation; q: string; category: string; styles: string[] };
+type Filters = { view: Curation; q: string; category: string; styles: string[] };
 
-/** Which list the page shows: whole sites (or UI libraries), or single pages. */
-export type Section = "sites" | "pages";
+/** Which list the page shows: whole sites, single pages, or design resources. */
+export type Section = BrowseView;
+
+/** The Resources list's filters from the address. */
+export type ResourcesStart = { type: string; free: boolean; q: string };
+
+/** The list an address asks for. `?kind=tools` is the old address of the resources. */
+const sectionOf = (params: { get: (k: string) => string | null }): Section =>
+  params.get("show") === "pages" ? "pages" : params.get("show") === "resources" || params.get("kind") === "tools" ? "resources" : "sites";
 
 /** The Pages list's filters from the address, and the server's first batch for them (only when the address asks for Pages). */
 export type PagesStart = { type: string; pattern: string; data: PagesResult | null };
 
-/** Everything the directory shows besides the cards, for one kind of entry. */
+/** Everything the directory shows besides the cards. */
 type KindCounts = { viewCounts: Record<Curation, number>; categoryCounts: CategoryCounts; styleCounts: StyleCounts };
-
 
 function hostOf(url: string | null) {
   if (!url) return "";
@@ -50,86 +69,52 @@ function hostOf(url: string | null) {
 }
 
 /** Keep the filters in the URL so a link, a reload or the Back button reproduces what you see. */
-function useUrlState({ kind, view, q, category, styles, section, pType, pPattern, plain }: Filters & { section: Section; pType: string; pPattern: string; plain: boolean }) {
+function useUrlState({
+  view,
+  q,
+  category,
+  styles,
+  section,
+  pType,
+  pPattern,
+  rType,
+  rFree,
+  rQ,
+  plain,
+}: Filters & { section: Section; pType: string; pPattern: string; rType: string; rFree: boolean; rQ: string; plain: boolean }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const set = (k: string, v: string) => (v ? params.set(k, v) : params.delete(k));
-    if (section === "pages") {
-      set("show", "pages");
-      set("type", pType);
-      set("pattern", pPattern);
-      for (const k of ["kind", "view", "q", "category", "style", "gallery", "offset"]) params.delete(k);
-    } else {
-      for (const k of ["show", "type", "pattern"]) params.delete(k);
-      set("kind", kind === "website" ? "" : kind);
-      set("view", kind === "tools" || view === "top" ? "" : view);
+    // Old links may still carry the gallery filter or the tools list, which no longer exist.
+    for (const k of ["kind", "gallery"]) params.delete(k);
+    if (section === "sites") {
+      for (const k of ["show", "type", "pattern", "free"]) params.delete(k);
+      set("view", view === "top" ? "" : view);
       set("q", q.trim());
       set("category", category);
       set("style", styles.join(","));
-      // Old links may still carry the gallery filter, which no longer exists.
-      params.delete("gallery");
+    } else {
+      set("show", section);
+      for (const k of ["view", "category", "style", "offset"]) params.delete(k);
+      set("type", section === "pages" ? pType : rType);
+      set("pattern", section === "pages" ? pPattern : "");
+      set("free", section === "resources" && rFree ? "1" : "");
+      set("q", section === "resources" ? rQ.trim() : "");
     }
     // Plain pictures are the default; only the wall of shapes needs saying.
     set("look", plain ? "" : "shapes");
     const search = params.toString();
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
-  }, [kind, view, q, category, styles, section, pType, pPattern, plain]);
+  }, [view, q, category, styles, section, pType, pPattern, rType, rFree, rQ, plain]);
 }
 
 /** What the search box suggests while it is empty, one after another. */
 const HINTS = ["Try red", "Try calm", "Try mountains", "Try big type", "Try a purple sphere"];
 
-function SearchField({ id, label, value, onChange, hints, busy = false }: { id: string; label: string; value: string; onChange: (v: string) => void; hints: string[]; busy?: boolean }) {
-  const [hint, setHint] = useState(0);
-  useEffect(() => {
-    if (value || hints.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = window.setInterval(() => !document.hidden && setHint((h) => h + 1), 2800);
-    return () => window.clearInterval(t);
-  }, [value, hints]);
-  return (
-    <div className="relative flex h-16 items-center gap-3 rounded-full bg-foreground pr-2 pl-5 text-background transition-[border-radius] duration-500 ease-snap focus-within:rounded-2xl has-[input:focus-visible]:outline-4 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-foreground motion-reduce:transition-none sm:h-24 sm:gap-5 sm:pr-4 sm:pl-9">
-      {busy ? <Star className="star-spin size-6 shrink-0 sm:size-9" /> : <Search className="size-6 shrink-0 sm:size-9" strokeWidth={3} aria-hidden="true" />}
-      <label htmlFor={id} className="sr-only">
-        {label}
-      </label>
-      <div className="relative h-full min-w-0 flex-1">
-        <input
-          id={id}
-          type="search"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          autoComplete="off"
-          spellCheck={false}
-          className="size-full bg-transparent font-display text-[1.375rem] outline-none sm:text-5xl [&::-webkit-search-cancel-button]:hidden"
-        />
-        {!value && (
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center overflow-hidden font-display text-[1.375rem] whitespace-nowrap opacity-70 sm:text-5xl">
-            <FlipText text={hints[hint % hints.length]} />
-          </span>
-        )}
-      </div>
-      {value && (
-        <button
-          type="button"
-          onClick={() => {
-            onChange("");
-            document.getElementById(id)?.focus();
-          }}
-          aria-label="Clear search"
-          className="x-turn grid size-12 shrink-0 place-items-center rounded-full bg-background text-foreground outline-offset-[-5px] outline-foreground sm:size-16"
-        >
-          <X className="size-6 sm:size-8" strokeWidth={3} aria-hidden="true" />
-        </button>
-      )}
-    </div>
-  );
-}
-
 type ShowcasePage = { items: ShowcaseEntry[]; total: number };
 
-function showcaseUrl(kind: ShowcaseKind, view: Curation, q: string, category: string, styles: string[], offset: number) {
+function showcaseUrl(view: Curation, q: string, category: string, styles: string[], offset: number) {
   const params = new URLSearchParams();
-  if (kind !== "website") params.set("kind", kind);
   if (view !== "top") params.set("view", view);
   if (q.trim()) params.set("q", q.trim());
   if (category) params.set("category", category);
@@ -221,7 +206,7 @@ function styleGroups(value: string[], counts: Record<string, number>) {
 }
 
 /** The Filters button and its side panel (full width on phones). Hidden until tags exist. */
-function FiltersMenu({ value, onChange, counts, matches, noun }: { value: string[]; onChange: (ids: string[]) => void; counts: Record<string, number>; matches: number; noun: string }) {
+function FiltersMenu({ value, onChange, counts, matches }: { value: string[]; onChange: (ids: string[]) => void; counts: Record<string, number>; matches: number }) {
   const groups = styleGroups(value, counts);
   if (!groups.length) return null;
   return (
@@ -281,7 +266,7 @@ function FiltersMenu({ value, onChange, counts, matches, noun }: { value: string
               type="button"
               className="slit min-h-12 rounded-full bg-primary px-6 font-bold text-primary-foreground"
             >
-              Show {matches.toLocaleString("en-US")} {noun}
+              Show {matches.toLocaleString("en-US")} sites
             </button>
           </SheetClose>
         </SheetFooter>
@@ -322,14 +307,12 @@ function ActiveFilters({ value, onChange }: { value: string[]; onChange: (ids: s
 const ShowcaseCard = memo(function ShowcaseCard({
   entry: e,
   index,
-  ground,
   plain,
   editor,
   onHidden,
 }: {
   entry: ShowcaseEntry;
   index: number;
-  ground: Ground;
   plain: boolean;
   editor: boolean;
   onHidden: (id: string) => void;
@@ -383,7 +366,7 @@ const ShowcaseCard = memo(function ShowcaseCard({
   );
   if (!plain)
     return (
-      <li className="shape" {...shapeProps(index, { ground, dark: e.tags.includes("dark") })}>
+      <li className="shape" {...shapeProps(index, { dark: e.tags.includes("dark") })}>
         <Link {...link} className="shape-face">
           <span className="shape-slit">{picture}</span>
           <span aria-hidden="true" className="shape-tag">
@@ -455,8 +438,6 @@ function useRovingGrid(grid: React.RefObject<HTMLUListElement | null>, items: un
   return { onFocus, onKeyDown };
 }
 
-const TOOL_HINTS = ["Try buttons", "Try icons", "Try charts", "Try motion"];
-
 const CURATION_LABEL: Record<Curation, string> = { top: "Top picks", all: "Everything" };
 const CURATION_NOTE: Record<Curation, string> = {
   top: "Staff picks and the sites design curators pick most.",
@@ -471,16 +452,18 @@ function ShowcaseView({
   initialSection,
   pagesStart,
   pageTypeCounts,
+  resourcesStart,
   initialPlain,
   heading,
 }: {
   initial: ShowcaseEntry[];
-  allCounts: Record<ShowcaseKind, KindCounts>;
+  allCounts: KindCounts;
   initialFilters: Filters;
   initialTotal: number;
   initialSection: Section;
   pagesStart: PagesStart;
   pageTypeCounts: Record<string, number>;
+  resourcesStart: ResourcesStart;
   initialPlain: boolean;
   heading: ReactNode;
 }) {
@@ -488,14 +471,13 @@ function ShowcaseView({
   const [section, setSection] = useState<Section>(initialSection);
   const [pType, setPType] = useState(pagesStart.type);
   const [pPattern, setPPattern] = useState(pagesStart.pattern);
+  const [rType, setRType] = useState(resourcesStart.type);
+  const [rFree, setRFree] = useState(resourcesStart.free);
+  const [rQ, setRQ] = useState(resourcesStart.q);
   // Filtering and paging run in the database; the page ships the first 24 matches for the URL's filters.
-  const [kind, setKind] = useState<ShowcaseKind>(initialFilters.kind);
-  // Tools have no staff picks yet, so that menu always lists everything.
-  const [pickedCuration, setCuration] = useState<Curation>(initialFilters.view);
-  const curation: Curation = kind === "tools" ? "all" : pickedCuration;
-  const { viewCounts: counts, categoryCounts, styleCounts } = allCounts[kind];
+  const [curation, setCuration] = useState<Curation>(initialFilters.view);
+  const { viewCounts: counts, categoryCounts, styleCounts } = allCounts;
   const total = counts[curation];
-  const noun = kind === "tools" ? "UI libraries and tools" : "sites and apps";
   const [entries, setEntries] = useState(initial);
   const [matchTotal, setMatchTotal] = useState(initialTotal);
   const [loading, setLoading] = useState(false);
@@ -504,13 +486,26 @@ function ShowcaseView({
   const [q, setQ] = useState(initialFilters.q);
   const [category, setCategory] = useState(initialFilters.category);
   const [styles, setStyles] = useState(initialFilters.styles);
-  useUrlState({ kind, view: curation, q, category, styles, section, pType, pPattern, plain });
-  const switchKind = (next: ShowcaseKind) => {
-    // Categories and style tags differ between the two menus, so they start clean.
-    setCategory("");
-    setStyles([]);
-    setKind(next);
-  };
+  useUrlState({ view: curation, q, category, styles, section, pType, pPattern, rType, rFree, rQ, plain });
+  // A link to another list while already here (the footer's Resources) keeps this component, so follow the
+  // address. Other paths are a site's panel open over the list, which stays as it is.
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const asked = pathname === "/" ? sectionOf(search) : null;
+  const [lastAsked, setLastAsked] = useState(asked);
+  if (asked !== lastAsked) {
+    setLastAsked(asked);
+    if (asked) setSection(asked);
+  }
+  // Fetch the resources tab when the browser has nothing else to do, so switching to it is quick.
+  useEffect(() => {
+    if (typeof window.requestIdleCallback !== "function") {
+      const t = window.setTimeout(loadResources, 2000);
+      return () => window.clearTimeout(t);
+    }
+    const id = window.requestIdleCallback(() => void loadResources());
+    return () => window.cancelIdleCallback(id);
+  }, []);
   const firstRender = useRef(true);
   const lastQ = useRef(initialFilters.q);
   const request = useRef(0);
@@ -530,7 +525,7 @@ function ShowcaseView({
     setLoading(true);
     if (!offset) setReplacing(true);
     try {
-      const res = await fetch(showcaseUrl(kind, curation, q, category, styles, offset));
+      const res = await fetch(showcaseUrl(curation, q, category, styles, offset));
       if (!res.ok) throw new Error(String(res.status));
       const page = (await res.json()) as ShowcasePage;
       if (id !== request.current) return;
@@ -557,7 +552,7 @@ function ShowcaseView({
     const timer = window.setTimeout(() => load(0), typed ? 250 : 0);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the filters change
-  }, [kind, curation, q, category, styles]);
+  }, [curation, q, category, styles]);
 
   const list = entries;
   const gridRef = useRef<HTMLUListElement>(null);
@@ -567,6 +562,7 @@ function ShowcaseView({
     // A search asks "which ones?", so its answers stand open; browsing keeps them ajar.
     rest: typing ? 0.84 : category || styles.length ? 0.4 : 0.1,
     shut: replacing,
+    on: section === "sites" && list.length > 0,
   });
 
   // The next batch loads by itself when the "Show more" button comes within about a screen of view.
@@ -581,23 +577,16 @@ function ShowcaseView({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-arm after each batch
   }, [hasMore, loading, list.length]);
 
-  // The UI libraries list (?kind=tools) belongs to Resources in the switch.
-  const browse = section === "pages" ? "pages" : kind === "tools" ? "resources" : "sites";
-  const onBrowse = (v: "sites" | "pages") => {
-    if (v === "pages") {
-      setSection("pages");
-      return;
-    }
-    setSection("sites");
-    if (kind !== "website") switchKind("website");
-  };
+  const top = (
+    <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+      {heading}
+      <BrowseSwitch current={section} onSelect={setSection} />
+    </div>
+  );
   if (section === "pages") {
     return (
       <div data-ground="pages" className="flex flex-col gap-5">
-        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          {heading}
-          <BrowseSwitch current={browse} onSelect={onBrowse} />
-        </div>
+        {top}
         <PagesPanel
           type={pType}
           pattern={pPattern}
@@ -612,32 +601,35 @@ function ShowcaseView({
       </div>
     );
   }
+  if (section === "resources") {
+    return (
+      <div data-ground="tools" className="flex flex-col gap-4 sm:gap-5">
+        {top}
+        <ResourcesPanel q={rQ} onQ={setRQ} type={rType} onType={setRType} free={rFree} onFree={setRFree} plain={plain} onPlain={setPlain} />
+      </div>
+    );
+  }
 
   return (
-    <div data-ground={kind === "tools" ? "tools" : "sites"} className="flex flex-col gap-4 sm:gap-5" aria-busy={loading}>
-      <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          {heading}
-          <BrowseSwitch current={browse} onSelect={onBrowse} />
-        </div>
-      <SearchField id="showcase-q" label={kind === "tools" ? "Search UI libraries and tools" : "Search showcase"} value={q} onChange={setQ} hints={kind === "tools" ? TOOL_HINTS : HINTS} busy={replacing} />
+    <div data-ground="sites" className="flex flex-col gap-4 sm:gap-5" aria-busy={loading}>
+      {top}
+      <SearchField id="showcase-q" label="Search showcase" value={q} onChange={setQ} hints={HINTS} busy={replacing} />
       {/* One toolbar that stays in view while the grid scrolls. On phones it is a single row that scrolls sideways. */}
       <div className="sticky top-0 z-30 -mx-3 flex flex-col gap-2 bg-background px-3 py-2 sm:-mx-5 sm:px-5">
         <div className="-mx-3 flex items-center gap-2 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 lg:flex-nowrap [&::-webkit-scrollbar]:hidden">
-          {kind === "website" && (
-            <SlideSwitch
-              label="Collection"
-              value={pickedCuration}
-              onChange={setCuration}
-              options={(["top", "all"] as const).map((c) => ({
-                value: c,
-                label: (
-                  <>
-                    {CURATION_LABEL[c]} <span className="ml-1 hidden text-sm opacity-75 sm:inline">{counts[c].toLocaleString("en-US")}</span>
-                  </>
-                ),
-              }))}
-            />
-          )}
+          <SlideSwitch
+            label="Collection"
+            value={curation}
+            onChange={setCuration}
+            options={(["top", "all"] as const).map((c) => ({
+              value: c,
+              label: (
+                <>
+                  {CURATION_LABEL[c]} <span className="ml-1 hidden text-sm opacity-75 sm:inline">{counts[c].toLocaleString("en-US")}</span>
+                </>
+              ),
+            }))}
+          />
           <CategoryChips
             value={category}
             onChange={setCategory}
@@ -650,7 +642,6 @@ function ShowcaseView({
               onChange={setStyles}
               counts={Object.fromEntries(Object.entries(styleCounts).map(([id, n]) => [id, n[curation]]))}
               matches={matchTotal}
-              noun={kind === "tools" ? "tools" : "sites"}
             />
           </div>
           {/* Phones: one dropdown per filter instead of rows of chips, in the same row as the switch. */}
@@ -681,14 +672,14 @@ function ShowcaseView({
       <p aria-live="polite" className="flex min-h-6 flex-wrap items-center gap-x-2 text-base tabular-nums">
         {matchTotal === total ? (
           <span>
-            <b className="font-bold">{total.toLocaleString("en-US")}</b> {noun}.
+            <b className="font-bold">{total.toLocaleString("en-US")}</b> sites and apps.
           </span>
         ) : (
           <span>
-            <b className="font-bold">{matchTotal.toLocaleString("en-US")}</b> of {total.toLocaleString("en-US")} {noun}.
+            <b className="font-bold">{matchTotal.toLocaleString("en-US")}</b> of {total.toLocaleString("en-US")} sites and apps.
           </span>
         )}
-        <span className="hidden sm:inline">{kind === "tools" ? "Component libraries, generators and design tools. Not website references." : CURATION_NOTE[curation]}</span>
+        <span className="hidden sm:inline">{CURATION_NOTE[curation]}</span>
         {loading && (
           <span className="inline-flex items-center gap-1.5">
             <Spinner label="Updating results" /> Updating…
@@ -707,7 +698,6 @@ function ShowcaseView({
               key={e.id}
               entry={e}
               index={i}
-              ground={kind === "tools" ? "tools" : "sites"}
               plain={plain}
               editor={editor}
               onHidden={onHidden}
@@ -748,16 +738,18 @@ export function Directory({
   initialSection,
   pagesStart,
   pageTypeCounts,
+  resourcesStart,
   initialPlain,
   heading,
 }: {
   showcase: ShowcaseEntry[];
-  counts: Record<ShowcaseKind, KindCounts>;
+  counts: KindCounts;
   initialFilters: Filters;
   initialTotal: number;
   initialSection: Section;
   pagesStart: PagesStart;
   pageTypeCounts: Record<string, number>;
+  resourcesStart: ResourcesStart;
   initialPlain: boolean;
   heading: ReactNode;
 }) {
@@ -770,6 +762,7 @@ export function Directory({
       initialSection={initialSection}
       pagesStart={pagesStart}
       pageTypeCounts={pageTypeCounts}
+      resourcesStart={resourcesStart}
       initialPlain={initialPlain}
       heading={heading}
     />

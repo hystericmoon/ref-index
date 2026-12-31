@@ -11,10 +11,11 @@ const DOZE_MS = 20_000;
 /**
  * Brings a `.wall` of `.shape` items to life: slits widen towards the pointer, and on touch screens
  * whatever is in the middle of the screen opens. `rest` is how open shapes are when nobody is near.
- * `shut` slams them all closed (used while new results load). Written straight to the DOM: React never
+ * `shut` slams them all closed (used while new results load). `on` says the wall is on the page, so it
+ * starts again each time the wall comes back. Written straight to the DOM: React never
  * re-renders for it. Under reduced motion it does nothing and the CSS shows every shape half open.
  */
-export function useWall(ref: RefObject<HTMLElement | null>, items: unknown, { rest, shut }: { rest: number; shut: boolean }) {
+export function useWall(ref: RefObject<HTMLElement | null>, items: unknown, { rest, shut, on }: { rest: number; shut: boolean; on: boolean }) {
   const mood = useRef({ rest, shut });
   const wake = useRef(() => {});
   const refresh = useRef(() => {});
@@ -26,7 +27,7 @@ export function useWall(ref: RefObject<HTMLElement | null>, items: unknown, { re
 
   useEffect(() => {
     const root = ref.current;
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!on || !root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const touch = window.matchMedia("(hover: none)").matches;
     const tiles = new Map<HTMLElement, Tile>();
     const near = new Set<HTMLElement>();
@@ -170,7 +171,7 @@ export function useWall(ref: RefObject<HTMLElement | null>, items: unknown, { re
       wake.current = () => {};
       refresh.current = () => {};
     };
-  }, [ref]);
+  }, [ref, on]);
 
   useEffect(() => refresh.current(), [items]);
 }

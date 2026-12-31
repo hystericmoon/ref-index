@@ -1,15 +1,19 @@
 # Progress
 
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
-and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
+and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`, `git show 7bf9866:docs/progress.md`.
 
 ## Resume here (2026-12-31; everything committed and pushed)
-- RESOURCES, LIVE since 2026-12-31 (owner approved): `/resources` plus five pages (inspiration galleries, UI kits, icons and fonts, illustrations and gradients,
-  design tools), 143 hand-described sites: 76 from the owner's bookmarks and the 67 listed tools. Entries: `src/lib/resource-list.ts` (categories in `resources.ts`);
-  pictures: `public/resources` (640x400 WebP). No database change. The "UI libraries" tab is now "Resources"; the searchable list stays at `/?kind=tools`.
-  A tool added to the database does not show on /resources until it gets a line in `resource-list.ts`. "Free" means fully free, confirmed on the site.
-  Left out: Glaze and Fonts in the Wild (now gambling sites), Ingradients, OpenUI, MC2 UI, UserStock (down on 2026-12-31).
-  Checks (PC only): `tmp/resources/check.mjs` against a server on port 3001. Next (owner): name favourites to mark.
+- WAITING FOR A YES: branch `resources-tab` (pushed, NOT on main, so not live). Resources is now a tab on the home page like Sites and Pages,
+  with the same colour flood, instead of separate pages. One list of 143 sites, 10 types of our own as filter chips, "Free only", search, both views,
+  bigger pictures (960x600), and a note, type, price and tags per card. To release: ask the owner, run lint, typecheck and build, merge into main, push.
+  Then check on the live site: `/?show=resources`, a picture, `/resources` and `/resources/ui-kits` (they redirect), `/?kind=tools`, home.
+  URL: `/?show=resources&type=&free=1&q=&look=shapes`. Code: `src/app/resources-panel.tsx`; list: `src/lib/resource-list.ts`, types: `resources.ts`;
+  pictures: `public/resources`. Never redirect `/resources/*` with a wildcard: the pictures live there. No database change.
+  A tool added to the database does not show in Resources until it gets a line in `resource-list.ts`. "Free" means fully free, confirmed on the site;
+  87 of 143 have no price label. 7 have no picture (they block automated visits): Behance, SaaSUI, MaxiBestOf, UI8, Flaticon, Icons8 Illustrations, Gradienta.
+  Tested in headless Chromium at 1440, 800 and 390 px, both themes and views (`tmp/resources/check2.mjs`, PC only, server on port 3001). Not on a real phone.
+  Live today: the first version, separate `/resources` pages. Next (owner): name favourites to mark.
 - Edge caching added on `/` via `Vercel-CDN-Cache-Control` (`s-maxage=600, stale-while-revalidate=3600`) in `vercel.json` to prevent cold-start TTFB spikes.
 - MAIN ADDRESS is now https://openrefs.hahostudio.id (`SITE_URL` in `src/lib/brand.ts`); openrefs.vercel.app redirects to it (308, `vercel.json`),
   except `/google62d1ad27ce112163.html`. Supabase Auth's Site URL is the new address, which is what lets sign-in return there: don't change it back.
@@ -19,11 +23,11 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 - NEW DEFAULTS, LIVE since 2026-12-27 (owner approved, live site checked): dark theme and "Plain pictures"
   are on by default; the wall of shapes is now `?look=shapes` (old `?look=plain` links still work). In dark mode every logo is lime in all sections.
   Visitors who already pressed the theme button keep their choice. Quick checks (PC only): `tmp/re/defaults.mjs`, `tmp/re/live-defaults.mjs`.
-- NEXT: nothing half-done. Ask the owner how the redesign feels on a real phone (long scrolling is the weak spot) and whether the signed-in
+- AFTER THE RELEASE: ask the owner how the redesign feels on a real phone (long scrolling is the weak spot) and whether the signed-in
   library and curate pages look right, then fix what they report. After that, the "Later ideas" below (each needs a yes).
 - REDESIGN: LIVE since 2026-12-26 (owner approved), merged from branch `redesign`.
   Everything is a solid logo shape with a slit (`src/app/shapes.css`; `--o` 0 shut to 1 open). `components/wall.tsx` (`useWall`) opens shapes near the pointer,
-  or mid-screen on touch; elsewhere `.shape-solo` opens on hover in CSS. Colour per section via `data-ground` (Sites lime, Pages lilac, UI libraries tomato);
+  or mid-screen on touch; elsewhere `.shape-solo` opens on hover in CSS. Colour per section via `data-ground` (Sites lime, Pages lilac, Resources tomato);
   `lib/flood.ts` floods the change from the pressed button. The site panel opens out of the pressed shape (`lib/tile-origin.ts`, `detail-sheet.tsx`).
   Small pieces: `components/motion.tsx`. Lettering: Gasoek One (`shout`) and Onest. "Plain pictures" is the plain grid. Reduced motion shows a still version.
   Checks (PC only): `tmp/re/shots.mjs`, `checks.mjs` (axe, typing, SEO), `speed.mjs`, `film.mjs`. A phone slowed 4x scrolls at about 40 fps, 21 with 384 shapes loaded. Not tried on a real phone; signed-in library and curate pages not checked.
@@ -36,13 +40,9 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   The browser pane's download needs someone at the PC to accept the save dialog; if nobody is there, print the matches in a cell as
   base64 with a sha256 and read the page text (`tmp/similar-decode.mjs`, `tmp/similar-ids.mjs`). Page check: `tmp/similar-verify.mjs <url>`.
   807 of the sites are App Store pages (they match each other well).
-- Popup check and retakes done (2026-12-26): `scripts/find-popups.ipynb` (source: `find-popups.build.py`, Qwen3-VL 4B, about 1 s a picture)
-  checked 2,412 sites; 162 looked bad by eye; 126 retaken pictures are live under `img/v5/`, 36 kept their old one because the retake was
-  no better or failed (e.g. Control, Flying Papers, NAMESAKE, Bink, Charlie, Noomo Beat, CLOU). Then matches were rerun and loaded.
-  `capture-showcase.ts --ids <file> --popups --prefix <new>` takes off pop-ups of any wording (`hidePopups` in `consent.ts`): only for pages
-  known to show one, and check every result by eye. Tiled 2x2 pictures are a capture glitch: retake with 2 workers.
-  Undo (PC only): old pictures in `tmp/popups/before/<id>.webp`, old paths in `tmp/popups/undo.sql`. Put the files back in
-  `cdn/openrefs-thumbs/<old path>` and upload them before running the SQL (cdn-sync deletes unused pictures).
+- Popup retakes (126 pictures, `img/v5/`), six dead listings hidden and the category review (26 hidden, 55 fixed) are done and live.
+  How they were made and how to undo them: `git show 7bf9866:docs/progress.md`. To hide a site for good ALSO set `reviewed_at = now()`:
+  nightly promotion relists hidden sites without it.
 - Search by look is LIVE (2026-12-26): 2,412 websites have a written description (background, accents, picture, layout, mood, lettering)
   in table `showcase_descriptions`, read by `search_showcase` (names, categories and tags still rank first). "red sweater", "purple background
   with a sphere" work. Made by `scripts/describe-sites.ipynb` (source: `describe-sites.build.py`, Qwen3-VL 8B, L4, 1 h 46 min, 5 units).
@@ -52,8 +52,6 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
   `node scripts/site-descriptions-sql.ts tmp/descriptions.json tmp/descriptions`, load each file with `supabase db query --linked -f`
   (one command at a time), clear the cache. Undo: a new migration that restores `search_showcase` from `20261203000100` and drops the table.
 - Colab balance: 192.45 units, disconnected. An L4 costs 2.73 units an hour, a T4 about 1.32, an A100 9.59.
-- Dead listings hidden for good (2026-12-26, owner approved): Rally, Clockwise, Reworkd, Bento, Fontsmith Variable Fonts, Collage.
-  Undo: `tmp/dec26-undo.sql` (PC only), then clear the cache. /zeroz is back and Tilton was retaken: both kept.
 - Findable on Google (2026-12-26, live): before this, Google had 0 pages of the site. Now: `sitemap.ts` (2,533 addresses: site pages with a
   description or inner pages, collections, main views), `robots.ts`, one title and canonical per kind of home view, richer /site titles, and
   "How it looks" on /site pages without a design note (`site-look.tsx`). 43 collections at /collections/<slug> (`src/lib/collections.ts`,
@@ -68,10 +66,6 @@ and keep the whole file under about 100 lines. Older history is in git: `git sho
 - Nightly promotion now rejects spam (gambling etc.) and parked pages: `scripts/live-check.mjs`, used by `promote-nightly.mjs`.
   Tested 2026-12-17 on 2,309 saved addresses (only real problems flagged) and on the next 150 candidates (25 still pass).
   First real run is the next nightly: look for "spam" / "parked" in `tmp/promote.log`.
-- Site and category review done (2026-12-17, owner approved): 26 dead, spam or duplicate listings hidden, 55 categories fixed. Undo (PC only):
-  `tmp/dec17-undo.sql`, `dec17b-undo.sql`, `dec17c-undo.sql`, then clear the cache. Checker: `tmp/site-health.mjs`.
-  To hide a site for good ALSO set `reviewed_at = now()`: nightly promotion relists hidden sites without it.
-  Block automated visits, not confirmed: Laravel, Amrit Palace, Warren & Mahoney, Verba, Akson. 34 sites have no category.
 - Now 3,041 websites and 67 tools listed. Daily jobs healthy. Nightly promotion still adds 25, but skips are rising
   (23 on Dec 4, 97 on Dec 17; mostly no category or redirects to another domain), so the hidden pool is thinning.
 - Static home: SHELVED by the owner (2026-12-11), kept as local branch `static-home`: slower on phones, and filtered links flashed.
