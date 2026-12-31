@@ -581,15 +581,15 @@ function ShowcaseView({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-arm after each batch
   }, [hasMore, loading, list.length]);
 
-  const browse = section === "pages" ? "pages" : kind === "tools" ? "tools" : "sites";
-  const onBrowse = (v: "sites" | "pages" | "tools") => {
+  // The UI libraries list (?kind=tools) belongs to Resources in the switch.
+  const browse = section === "pages" ? "pages" : kind === "tools" ? "resources" : "sites";
+  const onBrowse = (v: "sites" | "pages") => {
     if (v === "pages") {
       setSection("pages");
       return;
     }
     setSection("sites");
-    const next: ShowcaseKind = v === "tools" ? "tools" : "website";
-    if (next !== kind) switchKind(next);
+    if (kind !== "website") switchKind("website");
   };
   if (section === "pages") {
     return (
@@ -614,7 +614,7 @@ function ShowcaseView({
   }
 
   return (
-    <div data-ground={browse} className="flex flex-col gap-4 sm:gap-5" aria-busy={loading}>
+    <div data-ground={kind === "tools" ? "tools" : "sites"} className="flex flex-col gap-4 sm:gap-5" aria-busy={loading}>
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           {heading}
           <BrowseSwitch current={browse} onSelect={onBrowse} />

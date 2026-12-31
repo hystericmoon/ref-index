@@ -26,6 +26,7 @@ Use `view=top` for the hand-picked best-of, or `view=all` for every live site. A
 - All design notes in one Markdown file: https://openrefs.hahostudio.id/designs.md
 - All design notes as a zip, one file per site: https://openrefs.hahostudio.id/designs.zip
 - One human page per site: https://openrefs.hahostudio.id/site/{id}
+- Design resources (inspiration galleries, UI kits, icons and fonts, illustrations, design tools), as web pages: https://openrefs.hahostudio.id/resources
 
 ## Item fields (references.json)
 

@@ -3,7 +3,13 @@
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`.
 
-## Resume here (2026-12-30; everything committed and pushed)
+## Resume here (2026-12-31; Resources is on branch `resources`, NOT pushed or live)
+- RESOURCES, WAITING FOR THE OWNER'S YES: `/resources` plus five pages (inspiration galleries, UI kits, icons and fonts, illustrations and gradients,
+  design tools), 143 hand-described sites: 76 from the owner's bookmarks and the 67 listed tools. Entries: `src/lib/resource-list.ts` (categories in `resources.ts`);
+  pictures: `public/resources` (640x400 WebP). No database change. The "UI libraries" tab is now "Resources"; the searchable list stays at `/?kind=tools`.
+  A tool added to the database does not show on /resources until it gets a line in `resource-list.ts`. "Free" means fully free, confirmed on the site.
+  Left out: Glaze and Fonts in the Wild (now gambling sites), Ingradients, OpenUI, MC2 UI, UserStock (down on 2026-12-31).
+  Checks (PC only): `tmp/resources/check.mjs` against a server on port 3001. To release: merge into main and push.
 - Edge caching added on `/` via `Vercel-CDN-Cache-Control` (`s-maxage=600, stale-while-revalidate=3600`) in `vercel.json` to prevent cold-start TTFB spikes.
 - MAIN ADDRESS is now https://openrefs.hahostudio.id (`SITE_URL` in `src/lib/brand.ts`); openrefs.vercel.app redirects to it (308, `vercel.json`),
   except `/google62d1ad27ce112163.html`. Supabase Auth's Site URL is the new address, which is what lets sign-in return there: don't change it back.

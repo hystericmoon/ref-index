@@ -11,6 +11,9 @@ export function SiteFooter() {
         <Link href="/collections" className={LINK}>
           Collections
         </Link>
+        <Link href="/resources" className={LINK}>
+          Resources
+        </Link>
         <Link href="/privacy" className={LINK}>
           Privacy
         </Link>
