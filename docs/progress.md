@@ -3,7 +3,11 @@
 Read this at the start of every session. Rewrite "Resume here" after each task (replace it, don't append),
 and keep the whole file under about 100 lines. Older history is in git: `git show 37a5b74:docs/progress.md`, `git show 7bf9866:docs/progress.md`.
 
-## Resume here (2027-01-01; everything committed and pushed)
+## Resume here (2027-01-02; the faster first visit below waits in a pull request, the rest is on main)
+- FASTER FIRST VISIT, NOT LIVE until the pull request of `claude/jolly-cori-1ok9xg` is merged. `src/proxy.ts` started for every page, and after a
+  quiet spell that start took about 0.6 s, also in front of a stored page. Now it only runs for a visitor with a session cookie, and on `/library` and
+  `/curate` (a new protected path goes in `PROTECTED` and in that matcher). Checked locally with stand-in data: signed out, signed in, protected paths.
+  After the deploy: open `/` after 15 quiet minutes, and sign in once. Undo: revert the commit. No data changed.
 - RESOURCES TAB, LIVE since 2027-01-01 (owner approved, live site checked). Resources is a tab on the home page like Sites and Pages,
   with the same colour flood, instead of separate pages. One list of 143 sites, 10 types of our own as filter chips, "Free only", search, both views,
   bigger pictures (960x600), and a note, type, price and tags per card.
